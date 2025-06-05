@@ -1,45 +1,72 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
 
-const NORMALIZE_API_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/normalize-csv`;
-
 /**
- * Normalize a single row of CSV data using the Edge Function
+ * Normalize a single row of CSV data locally
  */
-async function normalizeRow(headers: string[], row: Record<string, any>): Promise<Contact> {
-  try {
-    const formData = new FormData();
-    formData.append('headers', JSON.stringify(headers));
-    formData.append('row', JSON.stringify(row));
+function normalizeRow(row: Record<string, any>): Contact {
+  // Normalize field names (case-insensitive)
+  const normalizedRow = Object.keys(row).reduce((acc, key) => {
+    acc[key.toLowerCase()] = row[key];
+    return acc;
+  }, {} as Record<string, any>);
 
-    const response = await fetch(NORMALIZE_API_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
-      body: formData
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`API Error (${response.status}): ${errorText}`);
-    }
-
-    const normalizedData = await response.json();
+  // Handle various name field formats
+  let firstName = 
+    normalizedRow['first name'] || 
+    normalizedRow['firstname'] || 
+    normalizedRow['fname'] ||
+    normalizedRow['given name'] ||
+    '';
     
-    if (!normalizedData || typeof normalizedData !== 'object') {
-      throw new Error('Invalid response format from normalization API');
-    }
+  let lastName = 
+    normalizedRow['last name'] || 
+    normalizedRow['lastname'] || 
+    normalizedRow['lname'] ||
+    normalizedRow['surname'] ||
+    normalizedRow['family name'] ||
+    '';
 
-    return {
-      id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      ...normalizedData,
-      ...row // Keep original fields
-    };
-  } catch (error) {
-    console.error('Row normalization error:', error);
-    throw new Error(`Failed to normalize row: ${error.message}`);
+  // If we have both first and last name, combine them
+  let name = firstName && lastName 
+    ? `${firstName} ${lastName}`
+    : normalizedRow.name || 
+      normalizedRow.fullname || 
+      normalizedRow['full name'] ||
+      'Blank';
+
+  // If we only have full name, try to split it
+  if (name !== 'Blank' && (!firstName || !lastName)) {
+    const nameParts = name.split(' ');
+    firstName = firstName || nameParts[0] || 'Blank';
+    lastName = lastName || nameParts.slice(1).join(' ') || 'Blank';
   }
+
+  return {
+    id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    name,
+    firstName: firstName || 'Blank',
+    lastName: lastName || 'Blank',
+    email: normalizedRow.email || 
+           normalizedRow.emailaddress || 
+           normalizedRow['email address'] || 
+           'Blank',
+    company: normalizedRow.company || 
+            normalizedRow.organization || 
+            normalizedRow.companyname || 
+            'Blank',
+    role: normalizedRow.role || 
+          normalizedRow.position || 
+          normalizedRow.title || 
+          normalizedRow.jobtitle || 
+          'Blank',
+    profile: normalizedRow.profile || 
+            normalizedRow.bio || 
+            normalizedRow.about || 
+            'Blank',
+    notes: normalizedRow.notes || 'Blank',
+    ...row // Keep original fields
+  };
 }
 
 /**
@@ -49,7 +76,7 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     
-    reader.onload = async (e) => {
+    reader.onload = (e) => {
       try {
         const data = e.target?.result;
         const workbook = XLSX.read(data, { type: 'binary' });
@@ -63,26 +90,9 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
           throw new Error('No data found in spreadsheet');
         }
 
-        // Get headers from first row
-        const headers = Object.keys(jsonData[0]);
-
-        // Normalize each row through the API
-        const normalizedContacts: Contact[] = [];
-        const errors: Array<{ row: number; error: string }> = [];
+        // Normalize each row locally
+        const normalizedContacts = jsonData.map((row) => normalizeRow(row));
         
-        for (let i = 0; i < jsonData.length; i++) {
-          try {
-            const normalizedContact = await normalizeRow(headers, jsonData[i]);
-            normalizedContacts.push(normalizedContact);
-          } catch (error) {
-            errors.push({ row: i + 1, error: error.message });
-          }
-        }
-
-        if (errors.length > 0) {
-          console.error('Some rows failed to normalize:', errors);
-        }
-
         if (normalizedContacts.length === 0) {
           throw new Error('Failed to normalize any contacts from the spreadsheet');
         }
