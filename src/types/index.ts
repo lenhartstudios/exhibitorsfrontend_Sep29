@@ -1,0 +1,41 @@
+export interface Contact {
+  id: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  company: string;
+  role: string;
+  profile: string;
+  notes: string;
+  [key: string]: any; // For additional fields from spreadsheet
+}
+
+export interface ContactList {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;
+  contacts: Contact[];
+}
+
+export interface GeneratedEmail {
+  contactId: string;
+  emailContent: string;
+  lastGeneratedAt: string;
+  parameters: EmailGenerationParams;
+}
+
+export interface EmailGenerationParams {
+  userCompanyProfile: string;
+  userProfile: string;
+  prospectName: string;
+  prospectProfile: string;
+  prospectCompany: string;
+  prospectEmail: string;
+  prospectNotes: string;
+  prospectRole: string;
+  tone?: 'Formal' | 'Casual' | 'Pirate';
+  phrasesToInclude?: string[];
+  phrasesToExclude?: string[];
+}

@@ -1,0 +1,22 @@
+import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Dashboard from './views/Dashboard';
+import ListsView from './views/ListsView';
+import ContactsView from './views/ContactsView';
+import EmailsView from './views/EmailsView';
+import SettingsView from './views/SettingsView';
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/lists" element={<ListsView />} />
+      <Route path="/contacts/:listId" element={<ContactsView />} />
+      <Route path="/emails/:listId" element={<EmailsView />} />
+      <Route path="/settings" element={<SettingsView />} />
+      <Route path="*" element={<Navigate to="/\" replace />} />
+    </Routes>
+  );
+}
+
+export default App;
