@@ -1,11 +1,10 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
 
-const NORMALIZE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
-const API_KEY = import.meta.env.VITE_API_KEY;
+const NORMALIZE_API_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/normalize-csv`;
 
 /**
- * Normalize a single row of CSV data using the API
+ * Normalize a single row of CSV data using the Edge Function
  */
 async function normalizeRow(headers: string[], row: Record<string, any>): Promise<Contact> {
   try {
@@ -16,7 +15,7 @@ async function normalizeRow(headers: string[], row: Record<string, any>): Promis
     const response = await fetch(NORMALIZE_API_ENDPOINT, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${API_KEY}`,
+        'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
       },
       body: formData
     });
@@ -34,15 +33,8 @@ async function normalizeRow(headers: string[], row: Record<string, any>): Promis
 
     return {
       id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      name: normalizedData.name || 'Blank',
-      firstName: normalizedData.firstName || 'Blank',
-      lastName: normalizedData.lastName || 'Blank',
-      email: normalizedData.email || 'Blank',
-      company: normalizedData.company || 'Blank',
-      role: normalizedData.role || 'Blank',
-      profile: normalizedData.profile || 'Blank',
-      notes: normalizedData.notes || 'Blank',
-      ...normalizedData
+      ...normalizedData,
+      ...row // Keep original fields
     };
   } catch (error) {
     console.error('Row normalization error:', error);
