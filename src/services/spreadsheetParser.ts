@@ -1,36 +1,52 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
 
-const API_ENDPOINT = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/normalize-csv';
-
 /**
- * Normalize a single row using the API
+ * Normalize contact data fields
  */
-async function normalizeRow(row: Record<string, any>): Promise<Contact> {
-  const formData = new FormData();
-  formData.append('headers', JSON.stringify(Object.keys(row)));
-  formData.append('row', JSON.stringify(row));
+function normalizeRow(row: Record<string, any>): Contact {
+  const normalized: Record<string, string> = {};
+  
+  // Normalize common field variations
+  for (const [key, value] of Object.entries(row)) {
+    const lowerKey = key.toLowerCase().trim();
+    const strValue = String(value).trim();
 
-  const response = await fetch(API_ENDPOINT, {
-    method: 'POST',
-    body: formData,
-    headers: {
-      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
+    // Name fields
+    if (lowerKey.includes('first') && lowerKey.includes('name')) {
+      normalized.firstName = strValue;
+    } else if (lowerKey.includes('last') && lowerKey.includes('name')) {
+      normalized.lastName = strValue;
+    } else if (lowerKey === 'name' || lowerKey === 'full name') {
+      const nameParts = strValue.split(' ');
+      normalized.firstName = nameParts[0] || '';
+      normalized.lastName = nameParts.slice(1).join(' ') || '';
     }
-  });
 
-  if (!response.ok) {
-    throw new Error(`Failed to normalize row: ${response.statusText}`);
+    // Email field
+    if (lowerKey.includes('email') || lowerKey === 'e-mail') {
+      normalized.email = strValue.toLowerCase();
+    }
+
+    // Phone field
+    if (lowerKey.includes('phone') || lowerKey.includes('mobile') || lowerKey.includes('cell')) {
+      // Remove non-numeric characters except + for country code
+      normalized.phone = strValue.replace(/[^\d+]/g, '');
+    }
   }
 
-  const normalizedData = await response.json();
-  
-  return {
+  // Ensure required fields exist
+  const contact: Contact = {
     id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    ...normalizedData,
+    firstName: normalized.firstName || '',
+    lastName: normalized.lastName || '',
+    email: normalized.email || '',
+    phone: normalized.phone || '',
     // Keep original fields as extra data
     ...row
   };
+
+  return contact;
 }
 
 /**
@@ -57,10 +73,8 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
           throw new Error('No data found in spreadsheet');
         }
 
-        // Normalize each row using the API
-        const normalizedContacts = await Promise.all(
-          jsonData.map(row => normalizeRow(row))
-        );
+        // Normalize each row locally
+        const normalizedContacts = jsonData.map(row => normalizeRow(row));
         
         if (normalizedContacts.length === 0) {
           throw new Error('Failed to normalize any contacts from the spreadsheet');
