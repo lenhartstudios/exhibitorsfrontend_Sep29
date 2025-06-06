@@ -1,6 +1,6 @@
 import { EmailGenerationParams } from '../types';
 
-const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
+const API_ENDPOINT = '/api/api/v1/emails/generate';
 
 interface ApiResponse {
   data: {
@@ -30,7 +30,6 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Origin': window.location.origin
       },
       body: JSON.stringify({
         userCompanyProfile: params.userCompanyProfile,
