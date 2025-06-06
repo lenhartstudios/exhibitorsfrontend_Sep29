@@ -10,7 +10,8 @@ interface ApiResponse {
     prospectRole: string;
     prospectProfile: string;
     prospectNotes: string;
-    EmailBody: string;
+    subject: string;
+    body: string;  // Changed from EmailBody to body to match API response
   };
 }
 
@@ -65,7 +66,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     const data = (await response.json()) as ApiResponse;
     
     // Validate that we received a valid email body
-    if (!data?.data?.EmailBody) {
+    if (!data?.data?.body) {  // Changed from EmailBody to body
       console.error('Invalid API Response:', {
         received: data
       });
@@ -73,11 +74,11 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     }
     
     console.log('API Success:', {
-      emailLength: data.data.EmailBody.length,
-      preview: data.data.EmailBody.substring(0, 100) + '...'
+      emailLength: data.data.body.length,  // Changed from EmailBody to body
+      preview: data.data.body.substring(0, 100) + '...'  // Changed from EmailBody to body
     });
     
-    return data.data.EmailBody;
+    return data.data.body;  // Changed from EmailBody to body
   } catch (error) {
     console.error('API Request Failed:', {
       name: error.name,
