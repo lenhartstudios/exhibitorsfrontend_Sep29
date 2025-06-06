@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
-import { generateEmail } from '../services/api';
+import { emailService } from '../services/api';
 
 interface ContactState {
   lists: ContactList[];
@@ -144,7 +144,7 @@ export const useContactStore = create<ContactState>()(
           };
           
           try {
-            const emailContent = await generateEmail(params);
+            const emailContent = await emailService.generateEmail(params);
               
             set((state) => ({
               emails: {
@@ -190,7 +190,7 @@ export const useContactStore = create<ContactState>()(
         if (!emailData) return;
         
         try {
-          const emailContent = await generateEmail(emailData.parameters);
+          const emailContent = await emailService.generateEmail(emailData.parameters);
             
           set((state) => ({
             emails: {

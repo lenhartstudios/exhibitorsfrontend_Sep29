@@ -17,7 +17,7 @@ interface ApiResponse {
 /**
  * Generate an email using the Exhibitors AI API
  */
-export async function generateEmail(params: EmailGenerationParams): Promise<string> {
+async function generateEmail(params: EmailGenerationParams): Promise<string> {
   console.log('API Configuration:', {
     endpoint: API_ENDPOINT,
     environment: import.meta.env.MODE
@@ -109,7 +109,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
 /**
  * Mock API call for development/testing
  */
-export async function mockGenerateEmail(params: EmailGenerationParams): Promise<string> {
+async function mockGenerateEmail(params: EmailGenerationParams): Promise<string> {
   console.log('Using mock email generation with params:', {
     ...params,
     userProfile: params.userProfile.substring(0, 50) + '...',
@@ -139,3 +139,8 @@ export async function mockGenerateEmail(params: EmailGenerationParams): Promise<
   
   return emailContent;
 }
+
+// Export a single service that switches between mock and real implementation
+export const emailService = {
+  generateEmail: import.meta.env.DEV ? mockGenerateEmail : generateEmail
+};

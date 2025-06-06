@@ -34,8 +34,7 @@ const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }
     setIsRegenerating(true);
     
     try {
-      // Use mock in development, real API in production
-      await regenerateEmail(contact.id, true);
+      await regenerateEmail(contact.id);
     } catch (error) {
       console.error('Failed to regenerate email:', error);
     } finally {
