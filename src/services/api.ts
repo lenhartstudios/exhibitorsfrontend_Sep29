@@ -63,6 +63,15 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     }
 
     const data = (await response.json()) as ApiResponse;
+    
+    // Validate that we received a valid email body
+    if (!data?.data?.EmailBody) {
+      console.error('Invalid API Response:', {
+        received: data
+      });
+      throw new Error('API returned an invalid response: Missing email body');
+    }
+    
     console.log('API Success:', {
       emailLength: data.data.EmailBody.length,
       preview: data.data.EmailBody.substring(0, 100) + '...'
