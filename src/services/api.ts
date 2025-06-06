@@ -1,6 +1,6 @@
 import { EmailGenerationParams } from '../types';
 
-const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT || 'https://api.exhibitors.ai/api/v1/emails/generate';
+const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
 const API_KEY = import.meta.env.VITE_API_KEY;
 
 interface ApiResponse {
@@ -27,7 +27,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
 
   console.log('Request Parameters:', {
     ...params,
-    userProfile: params.userProfile.substring(0, 50) + '...',  // Truncate for logging
+    userProfile: params.userProfile.substring(0, 50) + '...',
     userCompanyProfile: params.userCompanyProfile.substring(0, 50) + '...'
   });
 
