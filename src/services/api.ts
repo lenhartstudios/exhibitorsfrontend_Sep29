@@ -19,11 +19,26 @@ interface ApiResponse {
  * Generate an email using the Exhibitors AI API
  */
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
-  console.log('Generating email with params:', params);
-  console.log('API Endpoint:', API_ENDPOINT);
-  console.log('Using API Key:', API_KEY ? 'Yes' : 'No');
+  console.log('API Configuration:', {
+    endpoint: API_ENDPOINT,
+    hasApiKey: !!API_KEY,
+    environment: import.meta.env.MODE
+  });
+
+  console.log('Request Parameters:', {
+    ...params,
+    userProfile: params.userProfile.substring(0, 50) + '...',  // Truncate for logging
+    userCompanyProfile: params.userCompanyProfile.substring(0, 50) + '...'
+  });
+
+  if (!API_KEY) {
+    console.error('API Key is missing! Check your environment variables.');
+    throw new Error('API Key is required');
+  }
 
   try {
+    console.log('Sending request to API...');
+    
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: {
@@ -42,11 +57,20 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       }),
     });
 
-    console.log('API Response Status:', response.status);
-    
+    console.log('API Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      headers: Object.fromEntries(response.headers.entries())
+    });
+
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
-      console.error('API Error Response:', errorData);
+      console.error('API Error:', {
+        status: response.status,
+        statusText: response.statusText,
+        error: errorData
+      });
+      
       throw new Error(
         `Failed to generate email: ${response.status} ${
           errorData?.message || response.statusText
@@ -55,10 +79,18 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     }
 
     const data = (await response.json()) as ApiResponse;
-    console.log('API Response Data:', data);
+    console.log('API Success:', {
+      emailLength: data.data.EmailBody.length,
+      preview: data.data.EmailBody.substring(0, 100) + '...'
+    });
+    
     return data.data.EmailBody;
   } catch (error) {
-    console.error('Error generating email:', error);
+    console.error('API Request Failed:', {
+      name: error.name,
+      message: error.message,
+      stack: error.stack
+    });
     throw error;
   }
 }
@@ -67,7 +99,11 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
  * Mock API call for development/testing
  */
 export async function mockGenerateEmail(params: EmailGenerationParams): Promise<string> {
-  console.log('Using mock email generation with params:', params);
+  console.log('Using mock email generation with params:', {
+    ...params,
+    userProfile: params.userProfile.substring(0, 50) + '...',
+    userCompanyProfile: params.userCompanyProfile.substring(0, 50) + '...'
+  });
   
   // Simulate network delay
   await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -85,6 +121,10 @@ export async function mockGenerateEmail(params: EmailGenerationParams): Promise<
     emailContent = `Subject: Ahoy from TradeShow\n\nAhoy ${prospectName}!\n\nShiver me timbers! I spotted yer fine vessel ${prospectCompany} on the high seas and was mighty impressed with yer plunder! Our treasure could be combined for even greater bounty.\n\nWould ye be willin' to parley by phone next week to discuss joinin' forces?\n\nYarr!\nCapt. Sales Team`;
   }
   
-  console.log('Generated mock email:', emailContent);
+  console.log('Generated mock email:', {
+    length: emailContent.length,
+    preview: emailContent.substring(0, 100) + '...'
+  });
+  
   return emailContent;
 }
