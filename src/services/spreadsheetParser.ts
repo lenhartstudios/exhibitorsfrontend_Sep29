@@ -95,25 +95,56 @@ const FIELD_MAPPINGS = {
  */
 function findMatchingHeader(headers: string[], field: keyof typeof FIELD_MAPPINGS): string | undefined {
   const synonyms = FIELD_MAPPINGS[field];
-  const normalizedHeaders = headers.map(h => h.toLowerCase().trim());
   
-  return synonyms.find(synonym => 
-    normalizedHeaders.includes(synonym) || 
-    normalizedHeaders.includes(synonym.replace(/\s+/g, '_')) ||
-    normalizedHeaders.includes(synonym.replace(/[_\s]+/g, ''))
-  );
+  // First try exact matches
+  for (const header of headers) {
+    const normalizedHeader = header.toLowerCase().trim();
+    if (synonyms.includes(normalizedHeader)) {
+      return header;
+    }
+  }
+  
+  // Then try variations
+  for (const header of headers) {
+    const normalizedHeader = header.toLowerCase().trim();
+    for (const synonym of synonyms) {
+      if (
+        normalizedHeader === synonym.replace(/\s+/g, '_') ||
+        normalizedHeader === synonym.replace(/[_\s]+/g, '') ||
+        normalizedHeader.includes(synonym)
+      ) {
+        return header;
+      }
+    }
+  }
+  
+  return undefined;
 }
 
 /**
- * Get field value using synonyms
+ * Get field value using synonyms, with proper type handling
  */
 function getFieldValue(row: Record<string, any>, field: keyof typeof FIELD_MAPPINGS): string {
   const headers = Object.keys(row);
   const matchingHeader = findMatchingHeader(headers, field);
   
   if (matchingHeader) {
-    const value = row[matchingHeader] || row[matchingHeader.toLowerCase()];
-    return String(value || '').trim() || 'Blank';
+    const value = row[matchingHeader];
+    
+    // Handle different value types
+    if (value === null || value === undefined || value === '') {
+      return 'Blank';
+    }
+    
+    if (typeof value === 'number') {
+      return value.toString();
+    }
+    
+    if (typeof value === 'boolean') {
+      return value ? 'true' : 'false';
+    }
+    
+    return String(value).trim() || 'Blank';
   }
   
   return 'Blank';
@@ -146,7 +177,7 @@ function normalizeRow(row: Record<string, any>): Contact {
   // Create contact object with required fields for email generation
   const contact: Contact = {
     id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    name: name,
+    name: name === 'Blank' && firstName !== 'Blank' ? firstName : name,
     firstName: firstName,
     lastName: lastName,
     email: getFieldValue(row, 'email').toLowerCase(),
@@ -156,8 +187,15 @@ function normalizeRow(row: Record<string, any>): Contact {
     notes: getFieldValue(row, 'notes'),
   };
 
-  // Add any additional fields from the original row
-  return { ...contact, ...row };
+  // Add any additional fields from the original row as extras
+  const extras = Object.entries(row).reduce((acc, [key, value]) => {
+    if (value !== null && value !== undefined && value !== '') {
+      acc[key] = String(value);
+    }
+    return acc;
+  }, {} as Record<string, string>);
+
+  return { ...contact, ...extras };
 }
 
 /**
@@ -174,10 +212,10 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         
-        // Convert to JSON with header row
+        // Convert to JSON with raw values
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
-          raw: false, // Convert all cells to strings
-          defval: 'Blank' // Use 'Blank' for empty cells
+          raw: true, // Keep original values
+          defval: null // Use null for empty cells
         });
         
         if (jsonData.length === 0) {
@@ -185,7 +223,7 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         }
 
         // Normalize each row
-        const contacts = jsonData.map(row => normalizeRow(row));
+        const contacts = jsonData.map(row => normalizeRow(row as Record<string, any>));
         
         if (contacts.length === 0) {
           throw new Error('Failed to normalize contacts from the spreadsheet');
@@ -193,7 +231,8 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         
         resolve(contacts);
       } catch (error) {
-        reject(error);
+        console.error('Error parsing spreadsheet:', error);
+        reject(new Error('Failed to parse spreadsheet: ' + error.message));
       }
     };
     
