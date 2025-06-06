@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail } from 'lucide-react';
+import { ArrowLeft, Users, Mail, AlertCircle } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
@@ -12,6 +12,7 @@ const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
   const navigate = useNavigate();
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const { getList, generateEmails } = useContactStore();
   
@@ -31,16 +32,15 @@ const ContactsView: React.FC = () => {
     if (contactIds.length === 0) return;
     
     setIsGeneratingEmails(true);
+    setError(null);
     
     try {
-      // Use mock in development, real API in production
-      await generateEmails(list.id, contactIds, true);
+      await generateEmails(list.id, contactIds);
       toast.success(`${contactIds.length} emails generated`);
-      
-      // Navigate to emails view
       navigate(`/emails/${list.id}`);
     } catch (error) {
       console.error('Failed to generate emails:', error);
+      setError(error.message);
       toast.error('Failed to generate emails');
     } finally {
       setIsGeneratingEmails(false);
@@ -58,6 +58,16 @@ const ContactsView: React.FC = () => {
         </div>
         
         <p className="text-gray-600 mb-6">{list.description}</p>
+        
+        {error && (
+          <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg flex items-start">
+            <AlertCircle className="text-error mr-3 mt-0.5 flex-shrink-0" size={18} />
+            <div>
+              <h3 className="font-medium text-error mb-1">Failed to generate emails</h3>
+              <p className="text-sm text-error/80">{error}</p>
+            </div>
+          </div>
+        )}
         
         <div className="flex flex-col md:flex-row gap-6">
           {list.contacts.length === 0 ? (

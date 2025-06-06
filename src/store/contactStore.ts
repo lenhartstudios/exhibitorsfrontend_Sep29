@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
-import { generateEmail, mockGenerateEmail } from '../services/api';
+import { generateEmail } from '../services/api';
 
 interface ContactState {
   lists: ContactList[];
@@ -21,9 +21,9 @@ interface ContactState {
   deleteContact: (listId: string, contactId: string) => void;
   
   // Email actions
-  generateEmails: (listId: string, contactIds: string[], useMock?: boolean) => Promise<void>;
+  generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
-  regenerateEmail: (contactId: string, useMock?: boolean) => Promise<void>;
+  regenerateEmail: (contactId: string) => Promise<void>;
   
   // User profile actions
   setUserProfile: (profile: string) => void;
@@ -120,7 +120,7 @@ export const useContactStore = create<ContactState>()(
       },
       
       // Email actions
-      generateEmails: async (listId, contactIds, useMock = false) => {
+      generateEmails: async (listId, contactIds) => {
         const { lists, userCompanyProfile, userProfile } = get();
         const list = lists.find((l) => l.id === listId);
         
@@ -144,9 +144,7 @@ export const useContactStore = create<ContactState>()(
           };
           
           try {
-            const emailContent = useMock 
-              ? await mockGenerateEmail(params)
-              : await generateEmail(params);
+            const emailContent = await generateEmail(params);
               
             set((state) => ({
               emails: {
@@ -160,7 +158,7 @@ export const useContactStore = create<ContactState>()(
               },
             }));
           } catch (error) {
-            console.error(`Failed to generate email for ${contact.name}:`, error);
+            throw new Error(`Failed to generate email for ${contact.name}: ${error.message}`);
           }
         }
       },
@@ -185,16 +183,14 @@ export const useContactStore = create<ContactState>()(
         });
       },
       
-      regenerateEmail: async (contactId, useMock = false) => {
+      regenerateEmail: async (contactId) => {
         const { emails } = get();
         const emailData = emails[contactId];
         
         if (!emailData) return;
         
         try {
-          const emailContent = useMock 
-            ? await mockGenerateEmail(emailData.parameters)
-            : await generateEmail(emailData.parameters);
+          const emailContent = await generateEmail(emailData.parameters);
             
           set((state) => ({
             emails: {
@@ -207,7 +203,7 @@ export const useContactStore = create<ContactState>()(
             },
           }));
         } catch (error) {
-          console.error(`Failed to regenerate email for ${contactId}:`, error);
+          throw new Error(`Failed to regenerate email: ${error.message}`);
         }
       },
       
