@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
-import { emailService } from '../services/api';
+import { generateEmail } from '../services/api';
 
 interface ContactState {
   lists: ContactList[];
@@ -38,7 +38,6 @@ export const useContactStore = create<ContactState>()(
       userCompanyProfile: '',
       userProfile: '',
       
-      // List actions
       createList: (name, description) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
@@ -74,7 +73,6 @@ export const useContactStore = create<ContactState>()(
         return get().lists.find((list) => list.id === id);
       },
       
-      // Contact actions
       addContactsToList: (listId, contacts) => {
         set((state) => ({
           lists: state.lists.map((list) => {
@@ -119,7 +117,6 @@ export const useContactStore = create<ContactState>()(
         }));
       },
       
-      // Email actions
       generateEmails: async (listId, contactIds) => {
         const { lists, userCompanyProfile, userProfile } = get();
         const list = lists.find((l) => l.id === listId);
@@ -130,7 +127,6 @@ export const useContactStore = create<ContactState>()(
           contactIds.includes(contact.id)
         );
         
-        // Generate emails in sequence
         for (const contact of selectedContacts) {
           const params: EmailGenerationParams = {
             userCompanyProfile,
@@ -144,8 +140,8 @@ export const useContactStore = create<ContactState>()(
           };
           
           try {
-            const emailContent = await emailService.generateEmail(params);
-              
+            const emailContent = await generateEmail(params);
+            
             set((state) => ({
               emails: {
                 ...state.emails,
@@ -190,8 +186,8 @@ export const useContactStore = create<ContactState>()(
         if (!emailData) return;
         
         try {
-          const emailContent = await emailService.generateEmail(emailData.parameters);
-            
+          const emailContent = await generateEmail(emailData.parameters);
+          
           set((state) => ({
             emails: {
               ...state.emails,
@@ -207,7 +203,6 @@ export const useContactStore = create<ContactState>()(
         }
       },
       
-      // User profile actions
       setUserProfile: (profile) => {
         set({ userProfile: profile });
       },

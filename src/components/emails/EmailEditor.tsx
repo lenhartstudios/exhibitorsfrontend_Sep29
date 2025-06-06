@@ -4,6 +4,7 @@ import Button from '../ui/Button';
 import { useContactStore } from '../../store/contactStore';
 import { Contact, GeneratedEmail } from '../../types';
 import Spinner from '../ui/Spinner';
+import toast from 'react-hot-toast';
 
 interface EmailEditorProps {
   contact: Contact;
@@ -20,11 +21,11 @@ const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }
     emailData.parameters.phrasesToExclude?.join(', ') || ''
   );
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const { updateEmailParams, regenerateEmail } = useContactStore();
   
   const handleRegenerate = async () => {
-    // Update parameters
     updateEmailParams(contact.id, {
       tone,
       phrasesToInclude: phrasesToInclude.split(',').map(p => p.trim()).filter(Boolean),
@@ -32,11 +33,15 @@ const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }
     });
     
     setIsRegenerating(true);
+    setError(null);
     
     try {
       await regenerateEmail(contact.id);
+      toast.success('Email regenerated successfully');
     } catch (error) {
       console.error('Failed to regenerate email:', error);
+      setError(error.message);
+      toast.error('Failed to regenerate email');
     } finally {
       setIsRegenerating(false);
     }
@@ -108,6 +113,12 @@ const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }
                 Separate phrases with commas
               </p>
             </div>
+            
+            {error && (
+              <div className="p-3 bg-error/10 border border-error/20 rounded-md text-error text-sm">
+                {error}
+              </div>
+            )}
             
             <Button
               onClick={handleRegenerate}
