@@ -32,7 +32,6 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
         'Content-Type': 'application/json',
         'Origin': window.location.origin
       },
-      credentials: 'include',
       body: JSON.stringify({
         userCompanyProfile: params.userCompanyProfile,
         userProfile: params.userProfile,
