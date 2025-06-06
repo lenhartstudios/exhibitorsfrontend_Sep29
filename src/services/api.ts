@@ -1,7 +1,6 @@
 import { EmailGenerationParams } from '../types';
 
 const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
-const API_KEY = import.meta.env.VITE_API_KEY;
 
 interface ApiResponse {
   data: {
@@ -21,7 +20,6 @@ interface ApiResponse {
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
   console.log('API Configuration:', {
     endpoint: API_ENDPOINT,
-    hasApiKey: !!API_KEY,
     environment: import.meta.env.MODE
   });
 
@@ -31,19 +29,13 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     userCompanyProfile: params.userCompanyProfile.substring(0, 50) + '...'
   });
 
-  if (!API_KEY) {
-    console.error('API Key is missing! Check your environment variables.');
-    throw new Error('API Key is required');
-  }
-
   try {
     console.log('Sending request to API...');
     
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${API_KEY}`,
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         userCompanyProfile: params.userCompanyProfile,
