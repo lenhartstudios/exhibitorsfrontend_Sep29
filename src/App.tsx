@@ -14,7 +14,7 @@ function App() {
       <Route path="/contacts/:listId" element={<ContactsView />} />
       <Route path="/emails/:listId" element={<EmailsView />} />
       <Route path="/settings" element={<SettingsView />} />
-      <Route path="*" element={<Navigate to="/\" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
