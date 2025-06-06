@@ -1,71 +1,32 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
 
+const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
+
 /**
- * Normalize a single row of CSV data locally
+ * Normalize a single row using the API
  */
-function normalizeRow(row: Record<string, any>): Contact {
-  // Normalize field names (case-insensitive)
-  const normalizedRow = Object.keys(row).reduce((acc, key) => {
-    acc[key.toLowerCase()] = row[key];
-    return acc;
-  }, {} as Record<string, any>);
+async function normalizeRow(row: Record<string, any>): Promise<Contact> {
+  const formData = new FormData();
+  formData.append('headers', JSON.stringify(Object.keys(row)));
+  formData.append('row', JSON.stringify(row));
 
-  // Handle various name field formats
-  let firstName = 
-    normalizedRow['first name'] || 
-    normalizedRow['firstname'] || 
-    normalizedRow['fname'] ||
-    normalizedRow['given name'] ||
-    '';
-    
-  let lastName = 
-    normalizedRow['last name'] || 
-    normalizedRow['lastname'] || 
-    normalizedRow['lname'] ||
-    normalizedRow['surname'] ||
-    normalizedRow['family name'] ||
-    '';
+  const response = await fetch(API_ENDPOINT, {
+    method: 'POST',
+    body: formData
+  });
 
-  // If we have both first and last name, combine them
-  let name = firstName && lastName 
-    ? `${firstName} ${lastName}`
-    : normalizedRow.name || 
-      normalizedRow.fullname || 
-      normalizedRow['full name'] ||
-      'Blank';
-
-  // If we only have full name, try to split it
-  if (name !== 'Blank' && (!firstName || !lastName)) {
-    const nameParts = name.split(' ');
-    firstName = firstName || nameParts[0] || 'Blank';
-    lastName = lastName || nameParts.slice(1).join(' ') || 'Blank';
+  if (!response.ok) {
+    throw new Error(`Failed to normalize row: ${response.statusText}`);
   }
 
+  const normalizedData = await response.json();
+  
   return {
     id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    name,
-    firstName: firstName || 'Blank',
-    lastName: lastName || 'Blank',
-    email: normalizedRow.email || 
-           normalizedRow.emailaddress || 
-           normalizedRow['email address'] || 
-           'Blank',
-    company: normalizedRow.company || 
-            normalizedRow.organization || 
-            normalizedRow.companyname || 
-            'Blank',
-    role: normalizedRow.role || 
-          normalizedRow.position || 
-          normalizedRow.title || 
-          normalizedRow.jobtitle || 
-          'Blank',
-    profile: normalizedRow.profile || 
-            normalizedRow.bio || 
-            normalizedRow.about || 
-            'Blank',
-    notes: normalizedRow.notes || 'Blank',
-    ...row // Keep original fields
+    ...normalizedData,
+    // Keep original fields as extra data
+    ...row
   };
 }
 
@@ -76,22 +37,27 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
         const data = e.target?.result;
         const workbook = XLSX.read(data, { type: 'binary' });
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         
-        // Convert to JSON
-        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+        // Convert to JSON with header row
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+          raw: false, // Convert all cells to strings
+          defval: 'Blank' // Use 'Blank' for empty cells
+        });
         
         if (jsonData.length === 0) {
           throw new Error('No data found in spreadsheet');
         }
 
-        // Normalize each row locally
-        const normalizedContacts = jsonData.map((row) => normalizeRow(row));
+        // Normalize each row using the API
+        const normalizedContacts = await Promise.all(
+          jsonData.map(row => normalizeRow(row))
+        );
         
         if (normalizedContacts.length === 0) {
           throw new Error('Failed to normalize any contacts from the spreadsheet');
