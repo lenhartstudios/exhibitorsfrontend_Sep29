@@ -19,6 +19,10 @@ interface ApiResponse {
  * Generate an email using the Exhibitors AI API
  */
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
+  console.log('Generating email with params:', params);
+  console.log('API Endpoint:', API_ENDPOINT);
+  console.log('Using API Key:', API_KEY ? 'Yes' : 'No');
+
   try {
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
@@ -38,8 +42,11 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       }),
     });
 
+    console.log('API Response Status:', response.status);
+    
     if (!response.ok) {
       const errorData = await response.json().catch(() => null);
+      console.error('API Error Response:', errorData);
       throw new Error(
         `Failed to generate email: ${response.status} ${
           errorData?.message || response.statusText
@@ -48,6 +55,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     }
 
     const data = (await response.json()) as ApiResponse;
+    console.log('API Response Data:', data);
     return data.data.EmailBody;
   } catch (error) {
     console.error('Error generating email:', error);
@@ -59,6 +67,8 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
  * Mock API call for development/testing
  */
 export async function mockGenerateEmail(params: EmailGenerationParams): Promise<string> {
+  console.log('Using mock email generation with params:', params);
+  
   // Simulate network delay
   await new Promise((resolve) => setTimeout(resolve, 1000));
   
@@ -75,5 +85,6 @@ export async function mockGenerateEmail(params: EmailGenerationParams): Promise<
     emailContent = `Subject: Ahoy from TradeShow\n\nAhoy ${prospectName}!\n\nShiver me timbers! I spotted yer fine vessel ${prospectCompany} on the high seas and was mighty impressed with yer plunder! Our treasure could be combined for even greater bounty.\n\nWould ye be willin' to parley by phone next week to discuss joinin' forces?\n\nYarr!\nCapt. Sales Team`;
   }
   
+  console.log('Generated mock email:', emailContent);
   return emailContent;
 }
