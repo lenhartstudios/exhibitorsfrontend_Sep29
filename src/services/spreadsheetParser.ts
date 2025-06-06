@@ -5,45 +5,67 @@ import { Contact } from '../types';
  * Normalize contact data fields
  */
 function normalizeRow(row: Record<string, any>): Contact {
-  const normalized: Record<string, string> = {};
+  // Normalize field names (case-insensitive)
+  const normalizedRow = Object.keys(row).reduce((acc, key) => {
+    acc[key.toLowerCase()] = String(row[key]).trim();
+    return acc;
+  }, {} as Record<string, any>);
   
-  // Normalize common field variations
-  for (const [key, value] of Object.entries(row)) {
-    const lowerKey = key.toLowerCase().trim();
-    const strValue = String(value).trim();
+  // Handle various name field formats
+  let firstName = 
+    normalizedRow['first name'] || 
+    normalizedRow['firstname'] || 
+    normalizedRow['fname'] ||
+    normalizedRow['given name'] ||
+    '';
+    
+  let lastName = 
+    normalizedRow['last name'] || 
+    normalizedRow['lastname'] || 
+    normalizedRow['lname'] ||
+    normalizedRow['surname'] ||
+    normalizedRow['family name'] ||
+    '';
 
-    // Name fields
-    if (lowerKey.includes('first') && lowerKey.includes('name')) {
-      normalized.firstName = strValue;
-    } else if (lowerKey.includes('last') && lowerKey.includes('name')) {
-      normalized.lastName = strValue;
-    } else if (lowerKey === 'name' || lowerKey === 'full name') {
-      const nameParts = strValue.split(' ');
-      normalized.firstName = nameParts[0] || '';
-      normalized.lastName = nameParts.slice(1).join(' ') || '';
-    }
+  // If we have both first and last name, combine them
+  let name = firstName && lastName 
+    ? `${firstName} ${lastName}`
+    : normalizedRow.name || 
+      normalizedRow.fullname || 
+      normalizedRow['full name'] ||
+      'Blank';
 
-    // Email field
-    if (lowerKey.includes('email') || lowerKey === 'e-mail') {
-      normalized.email = strValue.toLowerCase();
-    }
-
-    // Phone field
-    if (lowerKey.includes('phone') || lowerKey.includes('mobile') || lowerKey.includes('cell')) {
-      // Remove non-numeric characters except + for country code
-      normalized.phone = strValue.replace(/[^\d+]/g, '');
-    }
+  // If we only have full name, try to split it
+  if (name !== 'Blank' && (!firstName || !lastName)) {
+    const nameParts = name.split(' ');
+    firstName = firstName || nameParts[0] || 'Blank';
+    lastName = lastName || nameParts.slice(1).join(' ') || 'Blank';
   }
 
-  // Ensure required fields exist
+  // Create contact object with required fields for email generation
   const contact: Contact = {
     id: `contact-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    firstName: normalized.firstName || '',
-    lastName: normalized.lastName || '',
-    email: normalized.email || '',
-    phone: normalized.phone || '',
-    // Keep original fields as extra data
-    ...row
+    name: name || 'Blank',
+    firstName: firstName || 'Blank',
+    lastName: lastName || 'Blank',
+    email: (normalizedRow.email || 
+            normalizedRow.emailaddress || 
+            normalizedRow['email address'] || 
+            'Blank').toLowerCase(),
+    company: normalizedRow.company || 
+            normalizedRow.organization || 
+            normalizedRow.companyname || 
+            'Blank',
+    role: normalizedRow.role || 
+          normalizedRow.position || 
+          normalizedRow.title || 
+          normalizedRow.jobtitle || 
+          'Blank',
+    profile: normalizedRow.profile || 
+            normalizedRow.bio || 
+            normalizedRow.about || 
+            'Blank',
+    notes: normalizedRow.notes || 'Blank',
   };
 
   return contact;
@@ -73,14 +95,14 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
           throw new Error('No data found in spreadsheet');
         }
 
-        // Normalize each row locally
-        const normalizedContacts = jsonData.map(row => normalizeRow(row));
+        // Normalize each row
+        const contacts = jsonData.map(row => normalizeRow(row));
         
-        if (normalizedContacts.length === 0) {
-          throw new Error('Failed to normalize any contacts from the spreadsheet');
+        if (contacts.length === 0) {
+          throw new Error('Failed to normalize contacts from the spreadsheet');
         }
         
-        resolve(normalizedContacts);
+        resolve(contacts);
       } catch (error) {
         reject(error);
       }
