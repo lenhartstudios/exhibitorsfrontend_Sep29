@@ -53,6 +53,11 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
       return bValue.localeCompare(aValue);
     }
   });
+
+  // Get all unique field names from contacts
+  const allFields = Array.from(new Set(
+    contacts.flatMap(contact => Object.keys(contact))
+  )).filter(field => !['id'].includes(field)); // Exclude internal fields
   
   return (
     <div className="bg-white rounded-lg border shadow-sm">
@@ -84,58 +89,34 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
         </div>
       </div>
       
-      <div className="overflow-x-auto">
-        <table className="data-grid w-full">
-          <thead>
+      <div className="overflow-x-auto max-h-[70vh]">
+        <table className="w-full border-collapse min-w-max">
+          <thead className="sticky top-0 bg-white z-10">
             <tr>
-              <th className="w-10">
+              <th className="w-10 px-4 py-3 border-b bg-gray-50">
                 <span className="sr-only">Select</span>
               </th>
-              <th 
-                className="cursor-pointer"
-                onClick={() => handleSort('name')}
-              >
-                Name
-                {sortField === 'name' && (
-                  <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                )}
-              </th>
-              <th 
-                className="cursor-pointer"
-                onClick={() => handleSort('email')}
-              >
-                Email
-                {sortField === 'email' && (
-                  <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                )}
-              </th>
-              <th 
-                className="cursor-pointer"
-                onClick={() => handleSort('company')}
-              >
-                Company
-                {sortField === 'company' && (
-                  <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                )}
-              </th>
-              <th 
-                className="cursor-pointer"
-                onClick={() => handleSort('role')}
-              >
-                Role
-                {sortField === 'role' && (
-                  <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                )}
-              </th>
-              <th className="w-10">
+              {allFields.map((field) => (
+                <th 
+                  key={field}
+                  className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                  onClick={() => handleSort(field as keyof Contact)}
+                >
+                  {field}
+                  {sortField === field && (
+                    <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                  )}
+                </th>
+              ))}
+              <th className="w-10 px-4 py-3 border-b bg-gray-50">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {sortedContacts.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center py-8 text-gray-500">
+                <td colSpan={allFields.length + 2} className="text-center py-8 text-gray-500">
                   No contacts found. Import contacts to get started.
                 </td>
               </tr>
@@ -143,9 +124,9 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
               sortedContacts.map((contact) => (
                 <tr 
                   key={contact.id} 
-                  className={selectedContactIds.includes(contact.id) ? 'selected' : ''}
+                  className={`hover:bg-gray-50 ${selectedContactIds.includes(contact.id) ? 'bg-primary/5' : ''}`}
                 >
-                  <td className="w-10 text-center">
+                  <td className="w-10 px-4 py-3 text-center">
                     <input 
                       type="checkbox" 
                       className="rounded border-gray-300 text-primary focus:ring-primary"
@@ -153,31 +134,16 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                       onChange={() => toggleSelectContact(contact.id)}
                     />
                   </td>
-                  <td>
-                    <div className="font-medium">{contact.name}</div>
-                  </td>
-                  <td>
-                    {contact.email === 'Blank' ? (
-                      <span className="text-gray-400 italic">Blank</span>
-                    ) : (
-                      contact.email
-                    )}
-                  </td>
-                  <td>
-                    {contact.company === 'Blank' ? (
-                      <span className="text-gray-400 italic">Blank</span>
-                    ) : (
-                      contact.company
-                    )}
-                  </td>
-                  <td>
-                    {contact.role === 'Blank' ? (
-                      <span className="text-gray-400 italic">Blank</span>
-                    ) : (
-                      contact.role
-                    )}
-                  </td>
-                  <td>
+                  {allFields.map((field) => (
+                    <td key={field} className="px-4 py-3 text-sm whitespace-nowrap">
+                      {contact[field] === 'Blank' ? (
+                        <span className="text-gray-400 italic">Blank</span>
+                      ) : (
+                        contact[field]
+                      )}
+                    </td>
+                  ))}
+                  <td className="w-10 px-4 py-3">
                     <button className="p-1 rounded-full text-gray-400 hover:text-gray-600">
                       <MoreHorizontal size={16} />
                     </button>
