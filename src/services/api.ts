@@ -32,11 +32,30 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
   try {
     console.log('Sending request to API...');
     
+    // First, send a preflight request
+    const preflightResponse = await fetch(API_ENDPOINT, {
+      method: 'OPTIONS',
+      headers: {
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'Content-Type',
+        'Origin': window.location.origin
+      }
+    });
+
+    console.log('Preflight Response:', {
+      status: preflightResponse.status,
+      statusText: preflightResponse.statusText,
+      headers: Object.fromEntries(preflightResponse.headers.entries())
+    });
+
+    // Send the actual request
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Origin': window.location.origin
       },
+      credentials: 'include',
       body: JSON.stringify({
         userCompanyProfile: params.userCompanyProfile,
         userProfile: params.userProfile,
