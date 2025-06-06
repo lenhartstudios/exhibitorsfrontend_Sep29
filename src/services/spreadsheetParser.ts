@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
 
-const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
+const API_ENDPOINT = import.meta.env.VITE_SUPABASE_URL + '/functions/v1/normalize-csv';
 
 /**
  * Normalize a single row using the API
@@ -13,7 +13,10 @@ async function normalizeRow(row: Record<string, any>): Promise<Contact> {
 
   const response = await fetch(API_ENDPOINT, {
     method: 'POST',
-    body: formData
+    body: formData,
+    headers: {
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
+    }
   });
 
   if (!response.ok) {
