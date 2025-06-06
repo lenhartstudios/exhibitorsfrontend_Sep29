@@ -119,6 +119,16 @@ export const useContactStore = create<ContactState>()(
       
       generateEmails: async (listId, contactIds) => {
         const { lists, userCompanyProfile, userProfile } = get();
+        
+        // Add validation for user profiles
+        if (!userProfile.trim()) {
+          throw new Error('Please set up your personal profile in Settings before generating emails');
+        }
+        
+        if (!userCompanyProfile.trim()) {
+          throw new Error('Please set up your company profile in Settings before generating emails');
+        }
+        
         const list = lists.find((l) => l.id === listId);
         
         if (!list) return;
@@ -180,7 +190,17 @@ export const useContactStore = create<ContactState>()(
       },
       
       regenerateEmail: async (contactId) => {
-        const { emails } = get();
+        const { emails, userCompanyProfile, userProfile } = get();
+        
+        // Add validation for user profiles
+        if (!userProfile.trim()) {
+          throw new Error('Please set up your personal profile in Settings before regenerating emails');
+        }
+        
+        if (!userCompanyProfile.trim()) {
+          throw new Error('Please set up your company profile in Settings before regenerating emails');
+        }
+        
         const emailData = emails[contactId];
         
         if (!emailData) return;
