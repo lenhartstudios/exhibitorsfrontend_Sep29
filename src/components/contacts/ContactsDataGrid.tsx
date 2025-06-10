@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Check, Mail, MoreHorizontal, Globe } from 'lucide-react';
+import { Check, Mail, MoreHorizontal, Globe, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import { Contact } from '../../types';
 
 interface ContactsDataGridProps {
-  contacts: Contact[];
+  contacts: (Contact & { listId?: string; listName?: string })[];
   onGenerateEmails: (contactIds: string[]) => void;
   isGeneratingEmails?: boolean;
 }
@@ -54,10 +55,13 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
     }
   });
 
-  // Get all unique field names from contacts
+  // Get all unique field names from contacts, including list info if present
   const allFields = Array.from(new Set(
     contacts.flatMap(contact => Object.keys(contact))
   )).filter(field => !['id'].includes(field)); // Exclude internal fields
+  
+  // Show list info if we have contacts from multiple lists
+  const showListInfo = contacts.some(contact => contact.listName);
   
   return (
     <div className="bg-white rounded-lg border shadow-sm">
@@ -103,7 +107,12 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
               <th className="w-10 px-4 py-3 border-b bg-gray-50">
                 <span className="sr-only">Select</span>
               </th>
-              {allFields.map((field) => (
+              {showListInfo && (
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap">
+                  List
+                </th>
+              )}
+              {allFields.filter(field => !['listId', 'listName'].includes(field)).map((field) => (
                 <th 
                   key={field}
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100"
@@ -123,7 +132,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
           <tbody className="divide-y divide-gray-200">
             {sortedContacts.length === 0 ? (
               <tr>
-                <td colSpan={allFields.length + 2} className="text-center py-8 text-gray-500">
+                <td colSpan={allFields.length + (showListInfo ? 3 : 2)} className="text-center py-8 text-gray-500">
                   No contacts found. Import contacts to get started.
                 </td>
               </tr>
@@ -141,7 +150,22 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                       onChange={() => toggleSelectContact(contact.id)}
                     />
                   </td>
-                  {allFields.map((field) => (
+                  {showListInfo && (
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {contact.listName && contact.listId ? (
+                        <Link 
+                          to={`/contacts/${contact.listId}`}
+                          className="text-primary hover:text-primary/80 flex items-center"
+                        >
+                          {contact.listName}
+                          <ExternalLink size={12} className="ml-1" />
+                        </Link>
+                      ) : (
+                        <span className="text-gray-400 italic">Unknown</span>
+                      )}
+                    </td>
+                  )}
+                  {allFields.filter(field => !['listId', 'listName'].includes(field)).map((field) => (
                     <td key={field} className="px-4 py-3 text-sm whitespace-nowrap">
                       {contact[field] === 'Blank' ? (
                         <span className="text-gray-400 italic">Blank</span>
