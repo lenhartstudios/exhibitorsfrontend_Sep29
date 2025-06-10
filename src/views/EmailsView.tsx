@@ -5,14 +5,16 @@ import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
 import EmailsViewToggle from '../components/emails/EmailsViewToggle';
+import EmailsDataGrid from '../components/emails/EmailsDataGrid';
 import EmailCard from '../components/emails/EmailCard';
-import EmailsCardView from '../components/emails/EmailsCardView';
 import toast from 'react-hot-toast';
 
 const EmailsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
   const navigate = useNavigate();
-  const [view, setView] = useState<'grid' | 'cards'>('cards');
+  const [view, setView] = useState<'grid' | 'cards'>('grid');
+  const [sortField, setSortField] = useState<'name' | 'company' | 'listName' | 'lastGeneratedAt'>('lastGeneratedAt');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   
   const { getList, emails } = useContactStore();
   
@@ -31,7 +33,7 @@ const EmailsView: React.FC = () => {
   // Get contacts with generated emails for this specific list
   const contactsWithEmails = list.contacts.filter(contact => emails[contact.id]);
   
-  // Format data for the card view component
+  // Format data for the data grid component
   const emailsData = contactsWithEmails.map(contact => ({
     contactId: contact.id,
     emailData: emails[contact.id],
@@ -41,6 +43,15 @@ const EmailsView: React.FC = () => {
   
   // Check if any emails have been generated
   const hasGeneratedEmails = contactsWithEmails.length > 0;
+  
+  const handleSort = (field: typeof sortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
   
   return (
     <AppLayout>
@@ -83,7 +94,14 @@ const EmailsView: React.FC = () => {
               </div>
             </div>
             
-            {view === 'cards' ? (
+            {view === 'grid' ? (
+              <EmailsDataGrid 
+                emailsData={emailsData}
+                sortField={sortField}
+                sortDirection={sortDirection}
+                onSort={handleSort}
+              />
+            ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {contactsWithEmails.map(contact => (
                   <EmailCard 
@@ -93,8 +111,6 @@ const EmailsView: React.FC = () => {
                   />
                 ))}
               </div>
-            ) : (
-              <EmailsCardView emailsData={emailsData} />
             )}
           </>
         )}
