@@ -14,10 +14,10 @@ function App() {
       <Route path="/lists" element={<ListsView />} />
       <Route path="/contacts" element={<AllContactsView />} />
       <Route path="/contacts/:listId" element={<ContactsView />} />
-      <Route path="/emails" element={<Navigate to="/lists" replace />} />
+      <Route path="/emails" element={<Navigate to="/lists\" replace />} />
       <Route path="/emails/:listId" element={<EmailsView />} />
       <Route path="/settings" element={<SettingsView />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/\" replace />} />
     </Routes>
   );
 }
