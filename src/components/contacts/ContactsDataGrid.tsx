@@ -189,6 +189,23 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
     return contact.originalRecords && Array.isArray(contact.originalRecords) && contact.originalRecords.length > 1;
   };
   
+  // Helper function to safely render field values
+  const renderFieldValue = (value: any): string => {
+    if (value === null || value === undefined || value === '') {
+      return 'Blank';
+    }
+    
+    if (Array.isArray(value)) {
+      return value.join(', ');
+    }
+    
+    if (typeof value === 'object') {
+      return JSON.stringify(value);
+    }
+    
+    return String(value);
+  };
+  
   return (
     <div className="bg-white rounded-lg border shadow-sm">
       <div className="flex items-center justify-between p-4 border-b">
@@ -316,15 +333,18 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                         )}
                       </td>
                     )}
-                    {displayFields.map((field) => (
-                      <td key={field} className="px-4 py-3 text-sm whitespace-nowrap">
-                        {contact[field] === 'Blank' ? (
-                          <span className="text-gray-400 italic">Blank</span>
-                        ) : (
-                          contact[field]
-                        )}
-                      </td>
-                    ))}
+                    {displayFields.map((field) => {
+                      const value = renderFieldValue(contact[field]);
+                      return (
+                        <td key={field} className="px-4 py-3 text-sm whitespace-nowrap">
+                          {value === 'Blank' ? (
+                            <span className="text-gray-400 italic">Blank</span>
+                          ) : (
+                            value
+                          )}
+                        </td>
+                      );
+                    })}
                     <td className="w-10 px-4 py-3">
                       <button className="p-1 rounded-full text-gray-400 hover:text-gray-600">
                         <MoreHorizontal size={16} />
@@ -359,7 +379,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                               
                               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
                                 {displayFields.map((field) => {
-                                  const value = originalRecord[field];
+                                  const value = renderFieldValue(originalRecord[field]);
                                   if (!value || value === 'Blank') return null;
                                   
                                   return (
