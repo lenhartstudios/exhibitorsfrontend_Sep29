@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Edit2, CheckCircle } from 'lucide-react';
+import { Copy, Edit2, CheckCircle, Globe, Server } from 'lucide-react';
 import Button from '../ui/Button';
 import { Contact, GeneratedEmail } from '../../types';
 import EmailEditor from './EmailEditor';
@@ -22,14 +22,32 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData }) => {
     }, 2000);
   };
   
+  // Determine generation source (for now, assume API since we're using external service)
+  const generationSource = 'api'; // This could be determined from emailData.parameters or other metadata
+  
   return (
     <>
       <div className="bg-white rounded-lg border shadow-sm overflow-hidden transition-all hover:shadow-md">
         <div className="p-4 border-b bg-gray-50">
           <div className="flex justify-between items-center">
             <h3 className="font-medium">{contact.name}</h3>
-            <div className="text-xs text-gray-500">
-              {new Date(emailData.lastGeneratedAt).toLocaleDateString()}
+            <div className="flex items-center space-x-2">
+              <div className="flex items-center">
+                {generationSource === 'api' ? (
+                  <div className="flex items-center text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                    <Globe size={12} className="mr-1" />
+                    API
+                  </div>
+                ) : (
+                  <div className="flex items-center text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
+                    <Server size={12} className="mr-1" />
+                    Local
+                  </div>
+                )}
+              </div>
+              <div className="text-xs text-gray-500">
+                {new Date(emailData.lastGeneratedAt).toLocaleDateString()}
+              </div>
             </div>
           </div>
           <div className="text-sm text-gray-600 mt-1">

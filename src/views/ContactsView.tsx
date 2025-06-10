@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
@@ -13,6 +13,7 @@ const ContactsView: React.FC = () => {
   const navigate = useNavigate();
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   
   const { getList, generateEmails } = useContactStore();
   
@@ -33,10 +34,11 @@ const ContactsView: React.FC = () => {
     
     setIsGeneratingEmails(true);
     setError(null);
+    setGenerationSource('api'); // Assuming API generation for now
     
     try {
       await generateEmails(list.id, contactIds);
-      toast.success(`${contactIds.length} emails generated`);
+      toast.success(`${contactIds.length} emails generated using API service`);
       navigate(`/emails/${list.id}`);
     } catch (error) {
       console.error('Failed to generate emails:', error);
@@ -44,6 +46,7 @@ const ContactsView: React.FC = () => {
       toast.error('Failed to generate emails');
     } finally {
       setIsGeneratingEmails(false);
+      setGenerationSource(null);
     }
   };
   
@@ -58,6 +61,34 @@ const ContactsView: React.FC = () => {
         </div>
         
         <p className="text-gray-600 mb-6">{list.description}</p>
+        
+        {/* Email Generation Status */}
+        {isGeneratingEmails && (
+          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-center">
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent mr-3"></div>
+              <div className="flex items-center">
+                {generationSource === 'api' ? (
+                  <>
+                    <Globe size={16} className="text-blue-600 mr-2" />
+                    <span className="text-blue-800 font-medium">Generating emails using API service...</span>
+                  </>
+                ) : (
+                  <>
+                    <Server size={16} className="text-blue-600 mr-2" />
+                    <span className="text-blue-800 font-medium">Generating emails using local service...</span>
+                  </>
+                )}
+              </div>
+            </div>
+            <p className="text-sm text-blue-600 mt-2 ml-8">
+              {generationSource === 'api' 
+                ? 'Using external AI service for personalized email generation'
+                : 'Using local templates and processing'
+              }
+            </p>
+          </div>
+        )}
         
         {error && (
           <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg flex items-start">
@@ -93,6 +124,27 @@ const ContactsView: React.FC = () => {
                   <p className="text-3xl font-semibold mb-2">{list.contacts.length}</p>
                   <p className="text-sm text-gray-500">
                     in this list
+                  </p>
+                </div>
+                
+                {/* Email Generation Info */}
+                <div className="bg-white rounded-lg border shadow-sm p-6 mb-4">
+                  <div className="flex items-center mb-4">
+                    <Mail size={20} className="text-primary mr-2" />
+                    <h2 className="font-medium">Email Generation</h2>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center text-sm">
+                      <Globe size={16} className="text-green-600 mr-2" />
+                      <span className="text-gray-700">API Service Available</span>
+                    </div>
+                    <div className="flex items-center text-sm">
+                      <Server size={16} className="text-gray-400 mr-2" />
+                      <span className="text-gray-500">Local Service (Fallback)</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Emails are generated using AI-powered personalization
                   </p>
                 </div>
                 

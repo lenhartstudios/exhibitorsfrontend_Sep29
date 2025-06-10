@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Mail, MoreHorizontal } from 'lucide-react';
+import { Check, Mail, MoreHorizontal, Globe } from 'lucide-react';
 import Button from '../ui/Button';
 import { Contact } from '../../types';
 
@@ -79,11 +79,18 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
         <div className="flex items-center space-x-3">
           {selectedContactIds.length > 0 && (
             <Button
-              leftIcon={<Mail size={16} />}
+              leftIcon={isGeneratingEmails ? (
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+              ) : (
+                <div className="flex items-center">
+                  <Mail size={14} className="mr-1" />
+                  <Globe size={12} />
+                </div>
+              )}
               onClick={() => onGenerateEmails(selectedContactIds)}
-              isLoading={isGeneratingEmails}
+              disabled={isGeneratingEmails}
             >
-              Generate Emails
+              {isGeneratingEmails ? 'Generating...' : 'Generate Emails (API)'}
             </Button>
           )}
         </div>
