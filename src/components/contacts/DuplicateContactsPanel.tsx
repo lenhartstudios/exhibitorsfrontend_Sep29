@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Users, Eye, EyeOff, ExternalLink, Building, Mail, User, GitMerge, X } from 'lucide-react';
+import { AlertTriangle, Users, Eye, EyeOff, ExternalLink, Building, Mail, User, UserCheck, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import MergeContactsModal from './MergeContactsModal';
@@ -141,13 +141,13 @@ const DuplicateContactsPanel: React.FC<DuplicateContactsPanelProps> = ({
                         <Button
                           variant="outline"
                           size="sm"
-                          leftIcon={<GitMerge size={14} />}
+                          leftIcon={<UserCheck size={14} />}
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedGroupForMerge(group);
                           }}
                         >
-                          Merge
+                          Merge Contacts
                         </Button>
                         <Button
                           variant="ghost"
@@ -222,7 +222,7 @@ const DuplicateContactsPanel: React.FC<DuplicateContactsPanelProps> = ({
                       
                       <div className="mt-3 p-3 bg-blue-50 rounded-lg">
                         <div className="text-sm text-blue-800">
-                          <strong>Actions:</strong> Use "Merge" to combine these contacts into one, or "Ignore" if they are intentionally separate contacts.
+                          <strong>Actions:</strong> Use "Merge Contacts" to combine these contacts into one, or "Ignore" if they are intentionally separate contacts.
                         </div>
                       </div>
                     </div>
