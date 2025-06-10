@@ -55,10 +55,32 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
     }
   });
 
-  // Get all unique field names from contacts, including list info if present
+  // Define core fields in the order we want them displayed
+  const coreFields = ['name', 'email', 'company', 'role', 'profile', 'notes'];
+  
+  // Get all unique field names from contacts, excluding duplicates and internal fields
   const allFields = Array.from(new Set(
     contacts.flatMap(contact => Object.keys(contact))
-  )).filter(field => !['id'].includes(field)); // Exclude internal fields
+  )).filter(field => {
+    // Exclude internal fields and duplicate variations
+    const excludedFields = [
+      'id', 'listId', 'listName',
+      'firstName', 'lastName', // These are redundant with 'name'
+      'first name', 'last name', 'fullname', 'full name', // Common variations
+      'emailaddress', 'email address', 'email_address', // Variations of email
+      'companyname', 'company name', 'company_name', 'organization', // Variations of company
+      'jobtitle', 'job title', 'job_title', 'position', 'title', // Variations of role
+      'bio', 'biography', 'about', 'description', 'background' // Variations of profile
+    ];
+    
+    return !excludedFields.includes(field.toLowerCase());
+  });
+  
+  // Combine core fields with any additional unique fields, maintaining order
+  const displayFields = [
+    ...coreFields.filter(field => allFields.includes(field)),
+    ...allFields.filter(field => !coreFields.includes(field))
+  ];
   
   // Show list info if we have contacts from multiple lists
   const showListInfo = contacts.some(contact => contact.listName);
@@ -112,7 +134,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                   List
                 </th>
               )}
-              {allFields.filter(field => !['listId', 'listName'].includes(field)).map((field) => (
+              {displayFields.map((field) => (
                 <th 
                   key={field}
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100"
@@ -132,7 +154,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
           <tbody className="divide-y divide-gray-200">
             {sortedContacts.length === 0 ? (
               <tr>
-                <td colSpan={allFields.length + (showListInfo ? 3 : 2)} className="text-center py-8 text-gray-500">
+                <td colSpan={displayFields.length + (showListInfo ? 3 : 2)} className="text-center py-8 text-gray-500">
                   No contacts found. Import contacts to get started.
                 </td>
               </tr>
@@ -165,7 +187,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                       )}
                     </td>
                   )}
-                  {allFields.filter(field => !['listId', 'listName'].includes(field)).map((field) => (
+                  {displayFields.map((field) => (
                     <td key={field} className="px-4 py-3 text-sm whitespace-nowrap">
                       {contact[field] === 'Blank' ? (
                         <span className="text-gray-400 italic">Blank</span>
