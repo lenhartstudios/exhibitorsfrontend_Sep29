@@ -16,7 +16,7 @@ const AllContactsView: React.FC = () => {
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [showDuplicates, setShowDuplicates] = useState(true);
   
-  const { lists, generateEmails } = useContactStore();
+  const { lists, generateEmails, isGroupIgnored } = useContactStore();
   
   // Aggregate all contacts from all lists with list information
   const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap(list => 
@@ -32,9 +32,12 @@ const AllContactsView: React.FC = () => {
     return findDuplicateContacts(allContacts);
   }, [allContacts]);
   
+  // Filter out ignored groups for stats
+  const visibleDuplicateGroups = duplicateGroups.filter(group => !isGroupIgnored(group.id));
+  
   const duplicateStats = useMemo(() => {
-    return getDuplicateStats(duplicateGroups);
-  }, [duplicateGroups]);
+    return getDuplicateStats(visibleDuplicateGroups);
+  }, [visibleDuplicateGroups]);
   
   const totalContacts = allContacts.length;
   const totalLists = lists.length;

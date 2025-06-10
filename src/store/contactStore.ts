@@ -8,6 +8,7 @@ interface ContactState {
   emails: Record<string, GeneratedEmail>;
   userCompanyProfile: string;
   userProfile: string;
+  ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
   
   // List actions
   createList: (name: string, description: string) => string;
@@ -19,6 +20,12 @@ interface ContactState {
   addContactsToList: (listId: string, contacts: Contact[]) => void;
   updateContact: (listId: string, contactId: string, data: Partial<Contact>) => void;
   deleteContact: (listId: string, contactId: string) => void;
+  mergeContacts: (primaryContactId: string, duplicateContactIds: string[]) => void;
+  
+  // Duplicate management
+  ignoreDuplicateGroup: (groupId: string) => void;
+  unignoreDuplicateGroup: (groupId: string) => void;
+  isGroupIgnored: (groupId: string) => boolean;
   
   // Email actions
   generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
@@ -37,6 +44,7 @@ export const useContactStore = create<ContactState>()(
       emails: {},
       userCompanyProfile: '',
       userProfile: '',
+      ignoredDuplicates: new Set(),
       
       createList: (name, description) => {
         const id = `list-${Date.now()}`;
@@ -115,6 +123,110 @@ export const useContactStore = create<ContactState>()(
             return list;
           }),
         }));
+      },
+      
+      mergeContacts: (primaryContactId, duplicateContactIds) => {
+        set((state) => {
+          // Find the primary contact and its list
+          let primaryContact: Contact | null = null;
+          let primaryListId: string | null = null;
+          
+          for (const list of state.lists) {
+            const contact = list.contacts.find(c => c.id === primaryContactId);
+            if (contact) {
+              primaryContact = contact;
+              primaryListId = list.id;
+              break;
+            }
+          }
+          
+          if (!primaryContact || !primaryListId) return state;
+          
+          // Collect data from duplicate contacts to merge
+          const duplicateContacts: Contact[] = [];
+          const duplicateListIds: string[] = [];
+          
+          for (const list of state.lists) {
+            for (const contactId of duplicateContactIds) {
+              const contact = list.contacts.find(c => c.id === contactId);
+              if (contact) {
+                duplicateContacts.push(contact);
+                duplicateListIds.push(list.id);
+              }
+            }
+          }
+          
+          // Merge data into primary contact
+          const mergedContact: Contact = { ...primaryContact };
+          
+          // Merge fields, preferring non-blank values
+          duplicateContacts.forEach(duplicate => {
+            Object.keys(duplicate).forEach(key => {
+              if (key !== 'id' && duplicate[key] && duplicate[key] !== 'Blank') {
+                if (!mergedContact[key] || mergedContact[key] === 'Blank') {
+                  mergedContact[key] = duplicate[key];
+                } else if (key === 'notes' && duplicate[key] !== mergedContact[key]) {
+                  // Combine notes
+                  mergedContact[key] = `${mergedContact[key]}\n\n[Merged]: ${duplicate[key]}`;
+                } else if (key === 'profile' && duplicate[key] !== mergedContact[key]) {
+                  // Combine profiles
+                  mergedContact[key] = `${mergedContact[key]}\n\n[Additional]: ${duplicate[key]}`;
+                }
+              }
+            });
+          });
+          
+          // Update lists: update primary contact and remove duplicates
+          const updatedLists = state.lists.map(list => {
+            if (list.id === primaryListId) {
+              // Update the primary contact
+              return {
+                ...list,
+                contacts: list.contacts.map(contact =>
+                  contact.id === primaryContactId ? mergedContact : contact
+                )
+              };
+            } else {
+              // Remove duplicate contacts from other lists
+              return {
+                ...list,
+                contacts: list.contacts.filter(contact => 
+                  !duplicateContactIds.includes(contact.id)
+                )
+              };
+            }
+          });
+          
+          // Clean up emails for deleted duplicate contacts
+          const updatedEmails = { ...state.emails };
+          duplicateContactIds.forEach(contactId => {
+            delete updatedEmails[contactId];
+          });
+          
+          return {
+            ...state,
+            lists: updatedLists,
+            emails: updatedEmails
+          };
+        });
+      },
+      
+      ignoreDuplicateGroup: (groupId) => {
+        set((state) => ({
+          ignoredDuplicates: new Set([...state.ignoredDuplicates, groupId])
+        }));
+      },
+      
+      unignoreDuplicateGroup: (groupId) => {
+        set((state) => {
+          const newIgnored = new Set(state.ignoredDuplicates);
+          newIgnored.delete(groupId);
+          return { ignoredDuplicates: newIgnored };
+        });
+      },
+      
+      isGroupIgnored: (groupId) => {
+        return get().ignoredDuplicates.has(groupId);
       },
       
       generateEmails: async (listId, contactIds) => {
@@ -233,6 +345,15 @@ export const useContactStore = create<ContactState>()(
     }),
     {
       name: 'contact-email-storage',
+      partialize: (state) => ({
+        ...state,
+        ignoredDuplicates: Array.from(state.ignoredDuplicates), // Convert Set to Array for persistence
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state && Array.isArray(state.ignoredDuplicates)) {
+          state.ignoredDuplicates = new Set(state.ignoredDuplicates); // Convert Array back to Set
+        }
+      },
     }
   )
 );
