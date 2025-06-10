@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Mail, AlertCircle, Globe, Server, List, Plus } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
+import DuplicateContactsPanel from '../components/contacts/DuplicateContactsPanel';
 import toast from 'react-hot-toast';
 import { Contact } from '../types';
+import { findDuplicateContacts, getDuplicateStats } from '../utils/duplicateDetection';
 
 const AllContactsView: React.FC = () => {
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
+  const [showDuplicates, setShowDuplicates] = useState(true);
   
   const { lists, generateEmails } = useContactStore();
   
@@ -23,6 +26,15 @@ const AllContactsView: React.FC = () => {
       listName: list.name
     }))
   );
+  
+  // Find duplicate contacts
+  const duplicateGroups = useMemo(() => {
+    return findDuplicateContacts(allContacts);
+  }, [allContacts]);
+  
+  const duplicateStats = useMemo(() => {
+    return getDuplicateStats(duplicateGroups);
+  }, [duplicateGroups]);
   
   const totalContacts = allContacts.length;
   const totalLists = lists.length;
@@ -81,7 +93,7 @@ const AllContactsView: React.FC = () => {
         </div>
         
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-white p-6 rounded-lg border shadow-sm">
             <div className="flex items-center mb-4">
               <div className="bg-primary/10 p-2 rounded-full mr-3">
@@ -110,6 +122,19 @@ const AllContactsView: React.FC = () => {
           
           <div className="bg-white p-6 rounded-lg border shadow-sm">
             <div className="flex items-center mb-4">
+              <div className="bg-warning/10 p-2 rounded-full mr-3">
+                <AlertCircle size={20} className="text-warning" />
+              </div>
+              <h2 className="font-medium">Potential Duplicates</h2>
+            </div>
+            <p className="text-3xl font-semibold">{duplicateStats.totalGroups}</p>
+            <p className="text-sm text-gray-500 mt-1">
+              {duplicateStats.totalDuplicates} contacts affected
+            </p>
+          </div>
+          
+          <div className="bg-white p-6 rounded-lg border shadow-sm">
+            <div className="flex items-center mb-4">
               <div className="bg-primary/10 p-2 rounded-full mr-3">
                 <Mail size={20} className="text-primary" />
               </div>
@@ -127,6 +152,17 @@ const AllContactsView: React.FC = () => {
             </div>
           </div>
         </div>
+        
+        {/* Duplicate Detection Panel */}
+        {duplicateGroups.length > 0 && (
+          <div className="mb-6">
+            <DuplicateContactsPanel 
+              duplicateGroups={duplicateGroups}
+              isVisible={showDuplicates}
+              onToggleVisibility={() => setShowDuplicates(!showDuplicates)}
+            />
+          </div>
+        )}
         
         {/* Email Generation Status */}
         {isGeneratingEmails && (
