@@ -143,15 +143,17 @@ export const useContactStore = create<ContactState>()(
           if (!primaryContact || !primaryListId) return state;
           
           // Collect data from duplicate contacts to merge
-          const duplicateContacts: Contact[] = [];
-          const duplicateListIds: string[] = [];
+          const duplicateContacts: (Contact & { listId: string; listName: string })[] = [];
           
           for (const list of state.lists) {
             for (const contactId of duplicateContactIds) {
               const contact = list.contacts.find(c => c.id === contactId);
               if (contact) {
-                duplicateContacts.push(contact);
-                duplicateListIds.push(list.id);
+                duplicateContacts.push({
+                  ...contact,
+                  listId: list.id,
+                  listName: list.name
+                });
               }
             }
           }
@@ -159,10 +161,16 @@ export const useContactStore = create<ContactState>()(
           // Merge data into primary contact
           const mergedContact: Contact = { ...primaryContact };
           
+          // Store original records for expansion
+          const originalRecords = [
+            { ...primaryContact, listId: primaryListId, listName: state.lists.find(l => l.id === primaryListId)?.name },
+            ...duplicateContacts
+          ];
+          
           // Merge fields, preferring non-blank values
           duplicateContacts.forEach(duplicate => {
             Object.keys(duplicate).forEach(key => {
-              if (key !== 'id' && duplicate[key] && duplicate[key] !== 'Blank') {
+              if (key !== 'id' && key !== 'listId' && key !== 'listName' && duplicate[key] && duplicate[key] !== 'Blank') {
                 if (!mergedContact[key] || mergedContact[key] === 'Blank') {
                   mergedContact[key] = duplicate[key];
                 } else if (key === 'notes' && duplicate[key] !== mergedContact[key]) {
@@ -175,6 +183,10 @@ export const useContactStore = create<ContactState>()(
               }
             });
           });
+          
+          // Add original records to merged contact
+          mergedContact.originalRecords = originalRecords;
+          mergedContact.mergedFrom = duplicateContactIds;
           
           // Update lists: update primary contact and remove duplicates
           const updatedLists = state.lists.map(list => {
