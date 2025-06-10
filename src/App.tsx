@@ -5,6 +5,7 @@ import ListsView from './views/ListsView';
 import ContactsView from './views/ContactsView';
 import AllContactsView from './views/AllContactsView';
 import EmailsView from './views/EmailsView';
+import AllEmailsView from './views/AllEmailsView';
 import SettingsView from './views/SettingsView';
 
 function App() {
@@ -14,10 +15,10 @@ function App() {
       <Route path="/lists" element={<ListsView />} />
       <Route path="/contacts" element={<AllContactsView />} />
       <Route path="/contacts/:listId" element={<ContactsView />} />
-      <Route path="/emails" element={<Navigate to="/lists\" replace />} />
+      <Route path="/emails" element={<AllEmailsView />} />
       <Route path="/emails/:listId" element={<EmailsView />} />
       <Route path="/settings" element={<SettingsView />} />
-      <Route path="*" element={<Navigate to="/\" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
