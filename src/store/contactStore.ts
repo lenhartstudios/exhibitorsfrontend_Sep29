@@ -130,12 +130,14 @@ export const useContactStore = create<ContactState>()(
           // Find the primary contact and its list
           let primaryContact: Contact | null = null;
           let primaryListId: string | null = null;
+          let primaryListName: string | null = null;
           
           for (const list of state.lists) {
             const contact = list.contacts.find(c => c.id === primaryContactId);
             if (contact) {
               primaryContact = contact;
               primaryListId = list.id;
+              primaryListName = list.name;
               break;
             }
           }
@@ -158,12 +160,12 @@ export const useContactStore = create<ContactState>()(
             }
           }
           
-          // Merge data into primary contact
+          // Create merged contact with original records
           const mergedContact: Contact = { ...primaryContact };
           
-          // Store original records for expansion
+          // Store original records for expansion (including primary contact)
           const originalRecords = [
-            { ...primaryContact, listId: primaryListId, listName: state.lists.find(l => l.id === primaryListId)?.name },
+            { ...primaryContact, listId: primaryListId, listName: primaryListName },
             ...duplicateContacts
           ];
           
@@ -184,7 +186,7 @@ export const useContactStore = create<ContactState>()(
             });
           });
           
-          // Add original records to merged contact
+          // Add original records and merge metadata
           mergedContact.originalRecords = originalRecords;
           mergedContact.mergedFrom = duplicateContactIds;
           

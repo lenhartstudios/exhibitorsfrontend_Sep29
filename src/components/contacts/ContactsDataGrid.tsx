@@ -184,9 +184,9 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   // Show list info if we have contacts from multiple lists
   const showListInfo = contacts.some(contact => contact.listName);
   
-  // Check if a contact is merged (has originalRecords)
+  // Check if a contact is merged
   const isMergedContact = (contact: Contact) => {
-    return contact.originalRecords && Array.isArray(contact.originalRecords) && contact.originalRecords.length > 0;
+    return contact.originalRecords && Array.isArray(contact.originalRecords) && contact.originalRecords.length > 1;
   };
   
   return (
@@ -342,8 +342,8 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                             Original Records ({contact.originalRecords?.length || 0})
                           </div>
                           
-                          {contact.originalRecords?.map((originalRecord: any, index: number) => (
-                            <div key={index} className="bg-white rounded-lg border p-4 ml-6">
+                          {contact.originalRecords?.map((originalRecord, index) => (
+                            <div key={`${originalRecord.id}-${index}`} className="bg-white rounded-lg border p-4 ml-6">
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center">
                                   <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded font-medium">
