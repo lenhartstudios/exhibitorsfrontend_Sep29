@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Users, List, Copy, CheckCircle, Globe, Server, ExternalLink, Plus, Edit2 } from 'lucide-react';
+import { Mail, Users, List, Globe, Plus } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
-import EmailEditor from '../components/emails/EmailEditor';
-import { Contact, GeneratedEmail } from '../types';
+import EmailsViewToggle from '../components/emails/EmailsViewToggle';
+import EmailsDataGrid from '../components/emails/EmailsDataGrid';
+import EmailsCardView from '../components/emails/EmailsCardView';
 
 const AllEmailsView: React.FC = () => {
-  const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
-  const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
+  const [view, setView] = useState<'grid' | 'cards'>('grid');
   const [sortField, setSortField] = useState<'name' | 'company' | 'listName' | 'lastGeneratedAt'>('lastGeneratedAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   
@@ -77,15 +77,6 @@ const AllEmailsView: React.FC = () => {
   const totalContacts = lists.reduce((total, list) => total + list.contacts.length, 0);
   const totalLists = lists.length;
   
-  const handleCopy = (emailContent: string, contactId: string) => {
-    navigator.clipboard.writeText(emailContent);
-    setCopiedEmailId(contactId);
-    
-    setTimeout(() => {
-      setCopiedEmailId(null);
-    }, 2000);
-  };
-  
   const handleSort = (field: typeof sortField) => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
@@ -94,8 +85,6 @@ const AllEmailsView: React.FC = () => {
       setSortDirection('asc');
     }
   };
-  
-  const selectedEmailData = selectedEmailId ? allEmailsData.find(item => item.contactId === selectedEmailId) : null;
   
   return (
     <AppLayout>
@@ -185,137 +174,35 @@ const AllEmailsView: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="bg-white rounded-lg border shadow-sm">
-            <div className="p-4 border-b">
-              <h2 className="font-medium">All Generated Emails ({totalEmails})</h2>
+          <div className="space-y-6">
+            {/* View Toggle */}
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-4">
+                <span className="text-sm font-medium text-gray-700">View:</span>
+                <EmailsViewToggle view={view} onViewChange={setView} />
+              </div>
+              
+              {view === 'cards' && (
+                <div className="text-sm text-gray-500">
+                  {totalEmails} emails • Sorted by {sortField === 'lastGeneratedAt' ? 'date' : sortField} ({sortDirection})
+                </div>
+              )}
             </div>
             
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th 
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b cursor-pointer hover:bg-gray-100"
-                      onClick={() => handleSort('name')}
-                    >
-                      Contact
-                      {sortField === 'name' && (
-                        <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                      )}
-                    </th>
-                    <th 
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b cursor-pointer hover:bg-gray-100"
-                      onClick={() => handleSort('company')}
-                    >
-                      Company
-                      {sortField === 'company' && (
-                        <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                      )}
-                    </th>
-                    <th 
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b cursor-pointer hover:bg-gray-100"
-                      onClick={() => handleSort('listName')}
-                    >
-                      List
-                      {sortField === 'listName' && (
-                        <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                      )}
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Email Preview
-                    </th>
-                    <th 
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b cursor-pointer hover:bg-gray-100"
-                      onClick={() => handleSort('lastGeneratedAt')}
-                    >
-                      Generated
-                      {sortField === 'lastGeneratedAt' && (
-                        <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                      )}
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {sortedEmails.map(({ contactId, emailData, contact, listInfo }) => (
-                    <tr key={contactId} className="hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <div>
-                          <div className="font-medium text-gray-900">{contact?.name}</div>
-                          <div className="text-sm text-gray-500">{contact?.email}</div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">
-                        {contact?.company === 'Blank' ? (
-                          <span className="text-gray-400 italic">No company</span>
-                        ) : (
-                          contact?.company
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-sm">
-                        {listInfo && (
-                          <Link 
-                            to={`/emails/${listInfo.id}`}
-                            className="text-primary hover:text-primary/80 flex items-center"
-                          >
-                            {listInfo.name}
-                            <ExternalLink size={12} className="ml-1" />
-                          </Link>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-900 max-w-xs">
-                        <div className="truncate">
-                          {emailData.emailContent.substring(0, 100)}...
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-500">
-                        <div className="flex items-center">
-                          <Globe size={12} className="text-green-600 mr-1" />
-                          {new Date(emailData.lastGeneratedAt).toLocaleDateString()}
-                        </div>
-                        <div className="text-xs text-gray-400">
-                          {new Date(emailData.lastGeneratedAt).toLocaleTimeString()}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm">
-                        <div className="flex space-x-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            leftIcon={copiedEmailId === contactId ? <CheckCircle size={14} /> : <Copy size={14} />}
-                            onClick={() => handleCopy(emailData.emailContent, contactId)}
-                          >
-                            {copiedEmailId === contactId ? 'Copied!' : 'Copy'}
-                          </Button>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            leftIcon={<Edit2 size={14} />}
-                            onClick={() => setSelectedEmailId(contactId)}
-                          >
-                            Edit
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {/* Content based on view */}
+            {view === 'grid' ? (
+              <EmailsDataGrid 
+                emailsData={sortedEmails}
+                sortField={sortField}
+                sortDirection={sortDirection}
+                onSort={handleSort}
+              />
+            ) : (
+              <EmailsCardView emailsData={sortedEmails} />
+            )}
           </div>
         )}
       </div>
-      
-      {/* Email Editor Modal */}
-      {selectedEmailData && selectedEmailData.contact && (
-        <EmailEditor
-          contact={selectedEmailData.contact}
-          emailData={selectedEmailData.emailData}
-          onClose={() => setSelectedEmailId(null)}
-        />
-      )}
     </AppLayout>
   );
 };

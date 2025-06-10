@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Mail, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Mail } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
+import EmailsViewToggle from '../components/emails/EmailsViewToggle';
 import EmailCard from '../components/emails/EmailCard';
+import EmailsCardView from '../components/emails/EmailsCardView';
 import toast from 'react-hot-toast';
 
 const EmailsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
   const navigate = useNavigate();
+  const [view, setView] = useState<'grid' | 'cards'>('cards');
   
   const { getList, emails } = useContactStore();
   
@@ -25,8 +28,16 @@ const EmailsView: React.FC = () => {
   
   if (!list) return null;
   
-  // Get contacts with generated emails
+  // Get contacts with generated emails for this specific list
   const contactsWithEmails = list.contacts.filter(contact => emails[contact.id]);
+  
+  // Format data for the card view component
+  const emailsData = contactsWithEmails.map(contact => ({
+    contactId: contact.id,
+    emailData: emails[contact.id],
+    contact,
+    listInfo: { id: list.id, name: list.name }
+  }));
   
   // Check if any emails have been generated
   const hasGeneratedEmails = contactsWithEmails.length > 0;
@@ -61,7 +72,8 @@ const EmailsView: React.FC = () => {
                 {contactsWithEmails.length} emails generated
               </p>
               
-              <div className="flex space-x-3">
+              <div className="flex items-center space-x-4">
+                <EmailsViewToggle view={view} onViewChange={setView} />
                 <Button 
                   variant="outline"
                   onClick={() => navigate(`/contacts/${list.id}`)}
@@ -71,15 +83,19 @@ const EmailsView: React.FC = () => {
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {contactsWithEmails.map(contact => (
-                <EmailCard 
-                  key={contact.id}
-                  contact={contact}
-                  emailData={emails[contact.id]}
-                />
-              ))}
-            </div>
+            {view === 'cards' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {contactsWithEmails.map(contact => (
+                  <EmailCard 
+                    key={contact.id}
+                    contact={contact}
+                    emailData={emails[contact.id]}
+                  />
+                ))}
+              </div>
+            ) : (
+              <EmailsCardView emailsData={emailsData} />
+            )}
           </>
         )}
       </div>
