@@ -142,7 +142,7 @@ export const useContactStore = create<ContactState>()(
             }
           }
           
-          if (!primaryContact || !primaryListId) return state;
+          if (!primaryContact || !primaryListId || !primaryListName) return state;
           
           // Collect data from duplicate contacts to merge
           const duplicateContacts: (Contact & { listId: string; listName: string })[] = [];
