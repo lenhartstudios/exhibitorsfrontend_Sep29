@@ -62,18 +62,106 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   const allFields = Array.from(new Set(
     contacts.flatMap(contact => Object.keys(contact))
   )).filter(field => {
-    // Exclude internal fields and duplicate variations
+    // Comprehensive list of excluded fields and duplicate variations
     const excludedFields = [
+      // Internal/system fields
       'id', 'listId', 'listName',
-      'firstName', 'lastName', // These are redundant with 'name'
-      'first name', 'last name', 'fullname', 'full name', // Common variations
-      'emailaddress', 'email address', 'email_address', // Variations of email
-      'companyname', 'company name', 'company_name', 'organization', // Variations of company
-      'jobtitle', 'job title', 'job_title', 'position', 'title', // Variations of role
-      'bio', 'biography', 'about', 'description', 'background' // Variations of profile
+      
+      // Name variations (redundant with 'name')
+      'firstName', 'lastName', 'first name', 'last name', 'firstname', 'lastname',
+      'fullname', 'full name', 'full_name', 'fname', 'lname', 'f_name', 'l_name',
+      'given name', 'given_name', 'givenname', 'family name', 'family_name', 'familyname',
+      'surname', 'forename', 'middle name', 'middle_name', 'middlename',
+      'contact name', 'contact_name', 'contactname', 'person name', 'person_name', 'personname',
+      'individual name', 'individual_name', 'individualname', 'client name', 'client_name', 'clientname',
+      
+      // Email variations (redundant with 'email')
+      'emailaddress', 'email address', 'email_address', 'e-mail', 'e_mail', 'e mail',
+      'contact email', 'contact_email', 'contactemail', 'work email', 'work_email', 'workemail',
+      'business email', 'business_email', 'businessemail', 'primary email', 'primary_email', 'primaryemail',
+      'email id', 'email_id', 'emailid', 'mail', 'mail address', 'mail_address', 'mailaddress',
+      'electronic mail', 'electronic_mail', 'electronicmail', 'email addr', 'email_addr', 'emailaddr',
+      
+      // Company variations (redundant with 'company')
+      'companyname', 'company name', 'company_name', 'organization', 'organisation', 'org',
+      'business', 'business name', 'business_name', 'businessname', 'employer', 'workplace',
+      'firm', 'corporation', 'corp', 'enterprise', 'agency', 'institution',
+      'company title', 'company_title', 'companytitle', 'org name', 'org_name', 'orgname',
+      'organization name', 'organization_name', 'organizationname', 'work place', 'work_place', 'workplace',
+      'client company', 'client_company', 'clientcompany', 'account', 'account name', 'account_name', 'accountname',
+      
+      // Role/Position variations (redundant with 'role')
+      'jobtitle', 'job title', 'job_title', 'position', 'title', 'designation',
+      'job role', 'job_role', 'jobrole', 'work title', 'work_title', 'worktitle',
+      'occupation', 'profession', 'function', 'responsibility', 'department',
+      'job position', 'job_position', 'jobposition', 'work role', 'work_role', 'workrole',
+      'professional title', 'professional_title', 'professionaltitle', 'rank', 'level',
+      'job function', 'job_function', 'jobfunction', 'career', 'post', 'appointment',
+      'job description', 'job_description', 'jobdescription', 'role title', 'role_title', 'roletitle',
+      
+      // Profile/Bio variations (redundant with 'profile')
+      'bio', 'biography', 'about', 'description', 'background', 'summary',
+      'professional background', 'professional_background', 'professionalbackground',
+      'experience', 'expertise', 'skills', 'qualifications', 'credentials',
+      'linkedin', 'linkedin profile', 'linkedin_profile', 'linkedinprofile',
+      'linkedin url', 'linkedin_url', 'linkedinurl', 'social profile', 'social_profile', 'socialprofile',
+      'personal info', 'personal_info', 'personalinfo', 'personal information', 'personal_information', 'personalinformation',
+      'about me', 'about_me', 'aboutme', 'intro', 'introduction', 'overview',
+      'professional summary', 'professional_summary', 'professionalsummary',
+      'career summary', 'career_summary', 'careersummary', 'work experience', 'work_experience', 'workexperience',
+      
+      // Notes/Comments variations (redundant with 'notes')
+      'comments', 'remarks', 'observations', 'additional info', 'additional_info', 'additionalinfo',
+      'additional information', 'additional_information', 'additionalinformation',
+      'extra info', 'extra_info', 'extrainfo', 'extra information', 'extra_information', 'extrainformation',
+      'details', 'misc', 'miscellaneous', 'other', 'other info', 'other_info', 'otherinfo',
+      'memo', 'memorandum', 'note', 'annotation', 'comment', 'remark',
+      'special notes', 'special_notes', 'specialnotes', 'internal notes', 'internal_notes', 'internalnotes',
+      'follow up', 'follow_up', 'followup', 'action items', 'action_items', 'actionitems',
+      
+      // Phone/Contact variations (often not needed in email context)
+      'phone', 'phone number', 'phone_number', 'phonenumber', 'tel', 'telephone',
+      'mobile', 'mobile number', 'mobile_number', 'mobilenumber', 'cell', 'cellphone',
+      'contact number', 'contact_number', 'contactnumber', 'work phone', 'work_phone', 'workphone',
+      'business phone', 'business_phone', 'businessphone', 'office phone', 'office_phone', 'officephone',
+      
+      // Address variations (often not needed in email context)
+      'address', 'street address', 'street_address', 'streetaddress', 'location',
+      'city', 'state', 'country', 'zip', 'zipcode', 'zip code', 'zip_code',
+      'postal code', 'postal_code', 'postalcode', 'region', 'province',
+      
+      // Date/Time variations (often metadata)
+      'created', 'created at', 'created_at', 'createdat', 'date created', 'date_created', 'datecreated',
+      'updated', 'updated at', 'updated_at', 'updatedat', 'date updated', 'date_updated', 'dateupdated',
+      'modified', 'modified at', 'modified_at', 'modifiedat', 'last modified', 'last_modified', 'lastmodified',
+      'timestamp', 'date', 'time', 'datetime', 'date time', 'date_time',
+      
+      // Status/Category variations (often metadata)
+      'status', 'category', 'type', 'group', 'segment', 'classification',
+      'tag', 'tags', 'label', 'labels', 'priority', 'importance',
+      'lead status', 'lead_status', 'leadstatus', 'contact status', 'contact_status', 'contactstatus',
+      
+      // ID variations (system fields)
+      'contact id', 'contact_id', 'contactid', 'person id', 'person_id', 'personid',
+      'client id', 'client_id', 'clientid', 'customer id', 'customer_id', 'customerid',
+      'lead id', 'lead_id', 'leadid', 'prospect id', 'prospect_id', 'prospectid',
+      'record id', 'record_id', 'recordid', 'row id', 'row_id', 'rowid',
+      
+      // Social media variations (often redundant with profile)
+      'twitter', 'facebook', 'instagram', 'youtube', 'tiktok', 'snapchat',
+      'social media', 'social_media', 'socialmedia', 'website', 'web site', 'web_site',
+      'homepage', 'home page', 'home_page', 'url', 'link', 'links',
+      
+      // Industry/Sector variations
+      'industry', 'sector', 'field', 'domain', 'vertical', 'market',
+      'business type', 'business_type', 'businesstype', 'company type', 'company_type', 'companytype',
+      
+      // Size/Revenue variations
+      'company size', 'company_size', 'companysize', 'revenue', 'turnover',
+      'employees', 'employee count', 'employee_count', 'employeecount', 'headcount', 'staff count', 'staff_count', 'staffcount'
     ];
     
-    return !excludedFields.includes(field.toLowerCase());
+    return !excludedFields.includes(field.toLowerCase().trim());
   });
   
   // Combine core fields with any additional unique fields, maintaining order
