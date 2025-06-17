@@ -1,10 +1,6 @@
 import { EmailGenerationParams } from '../types';
 
-const API_ENDPOINT = '/api/v1/emails/generate';
-const BASE_URL = 'https://api.exhibitors.ai'
-
-// Use proxy path in development, full URL in production
-??
+const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
 
 interface ApiResponse {
   data: {
@@ -23,12 +19,9 @@ interface ApiResponse {
  * Generate an email using the Exhibitors AI API
  */
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
-  const apiUrl = getApiUrl();
-  
   console.log('API Configuration:', {
-    endpoint: apiUrl,
-    environment: import.meta.env.MODE,
-    isDev: import.meta.env.DEV
+    endpoint: API_ENDPOINT,
+    environment: import.meta.env.MODE
   });
 
   try {
@@ -61,7 +54,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
 
     console.log('Request body:', requestBody);
     
-    const response = await fetch(apiUrl, {
+    const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
