@@ -3,6 +3,17 @@ import { EmailGenerationParams } from '../types';
 const API_ENDPOINT = '/api/v1/emails/generate';
 const BASE_URL = 'https://api.exhibitors.ai'
 
+// Use proxy path in development, full URL in production
+const getApiUrl = () => {
+  if (import.meta.env.DEV) {
+    // In development, use the proxy path configured in vite.config.ts
+    return API_ENDPOINT;
+  } else {
+    // In production, use the full external URL
+    return BASE_URL + API_ENDPOINT;
+  }
+};
+
 interface ApiResponse {
   data: {
     prospectName: string;
@@ -20,9 +31,12 @@ interface ApiResponse {
  * Generate an email using the Exhibitors AI API
  */
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
+  const apiUrl = getApiUrl();
+  
   console.log('API Configuration:', {
-    endpoint: BASE_URL + API_ENDPOINT,
-    environment: import.meta.env.MODE
+    endpoint: apiUrl,
+    environment: import.meta.env.MODE,
+    isDev: import.meta.env.DEV
   });
 
   try {
@@ -55,7 +69,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
 
     console.log('Request body:', requestBody);
     
-    const response = await fetch(BASE_URL + API_ENDPOINT, {
+    const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
