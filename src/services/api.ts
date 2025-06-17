@@ -1,6 +1,6 @@
 import { EmailGenerationParams } from '../types';
 
-const API_ENDPOINT = '/api/api/v1/emails/generate';
+const API_ENDPOINT = '/api/v1/emails/generate';
 
 interface ApiResponse {
   data: {
