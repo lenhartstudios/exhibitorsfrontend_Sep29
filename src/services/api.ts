@@ -27,21 +27,39 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
   try {
     console.log('Sending request to API...');
     
+    // Build request body with all parameters, including optional ones
+    const requestBody: any = {
+      userCompanyProfile: params.userCompanyProfile,
+      userProfile: params.userProfile,
+      prospectName: params.prospectName,
+      prospectProfile: params.prospectProfile,
+      prospectCompany: params.prospectCompany,
+      prospectEmail: params.prospectEmail,
+      prospectNotes: params.prospectNotes,
+      prospectRole: params.prospectRole,
+    };
+
+    // Conditionally include optional parameters if they exist
+    if (params.tone) {
+      requestBody.tone = params.tone;
+    }
+    
+    if (params.phrasesToInclude && params.phrasesToInclude.length > 0) {
+      requestBody.phrasesToInclude = params.phrasesToInclude;
+    }
+    
+    if (params.phrasesToExclude && params.phrasesToExclude.length > 0) {
+      requestBody.phrasesToExclude = params.phrasesToExclude;
+    }
+
+    console.log('Request body:', requestBody);
+    
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        userCompanyProfile: params.userCompanyProfile,
-        userProfile: params.userProfile,
-        prospectName: params.prospectName,
-        prospectProfile: params.prospectProfile,
-        prospectCompany: params.prospectCompany,
-        prospectEmail: params.prospectEmail,
-        prospectNotes: params.prospectNotes,
-        prospectRole: params.prospectRole,
-      }),
+      body: JSON.stringify(requestBody),
     });
 
     console.log('API Response:', {
