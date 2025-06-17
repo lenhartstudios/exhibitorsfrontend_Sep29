@@ -11,7 +11,7 @@ interface ApiResponse {
     prospectProfile: string;
     prospectNotes: string;
     subject: string;
-    body: string;  // Changed from EmailBody to body to match API response
+    body: string;
   };
 }
 
@@ -52,15 +52,25 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       requestBody.phrasesToExclude = params.phrasesToExclude;
     }
 
-    console.log('Request body:', requestBody);
+    console.log('Request body (raw object):', requestBody);
+    
+    // Create FormData instead of JSON
+    const formData = new FormData();
+    Object.keys(requestBody).forEach(key => {
+      const value = requestBody[key];
+      if (Array.isArray(value)) {
+        formData.append(key, value.join(','));
+      } else {
+        formData.append(key, String(value));
+      }
+    });
+
+    console.log('Sending as FormData...');
     
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors', // This bypasses CORS restrictions
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
+      body: formData, // Send as FormData instead of JSON
     });
 
     console.log('API Response:', {
