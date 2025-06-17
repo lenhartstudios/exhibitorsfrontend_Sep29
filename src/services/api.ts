@@ -55,7 +55,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
 
     console.log('Request body:', requestBody);
     
-    const response = await fetch(API_ENDPOINT, {
+    const response = await fetch(BASE_URL + API_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
