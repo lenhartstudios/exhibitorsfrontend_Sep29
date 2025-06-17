@@ -1,6 +1,7 @@
 import { EmailGenerationParams } from '../types';
 
 const API_ENDPOINT = '/api/v1/emails/generate';
+const BASE_URL = 'https://api.exhibitors.ai'
 
 interface ApiResponse {
   data: {
@@ -20,7 +21,7 @@ interface ApiResponse {
  */
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
   console.log('API Configuration:', {
-    endpoint: API_ENDPOINT,
+    endpoint: BASE_URL + API_ENDPOINT,
     environment: import.meta.env.MODE
   });
 
