@@ -7,7 +7,7 @@ const BASE_URL = 'https://api.exhibitors.ai'
 const getApiUrl = () => {
   if (import.meta.env.DEV) {
     // In development, use the proxy path configured in vite.config.ts
-    return API_ENDPOINT;
+    return BASE_URL + API_ENDPOINT;
   } else {
     // In production, use the full external URL
     return BASE_URL + API_ENDPOINT;
