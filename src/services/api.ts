@@ -4,15 +4,7 @@ const API_ENDPOINT = '/api/v1/emails/generate';
 const BASE_URL = 'https://api.exhibitors.ai'
 
 // Use proxy path in development, full URL in production
-const getApiUrl = () => {
-  if (import.meta.env.DEV) {
-    // In development, use the proxy path configured in vite.config.ts
-    return BASE_URL + API_ENDPOINT;
-  } else {
-    // In production, use the full external URL
-    return BASE_URL + API_ENDPOINT;
-  }
-};
+??
 
 interface ApiResponse {
   data: {
