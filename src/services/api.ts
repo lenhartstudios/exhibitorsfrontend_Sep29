@@ -69,7 +69,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
-      mode: 'no-cors', // This bypasses CORS restrictions
+//mode: 'no-cors', // This bypasses CORS restrictions
       body: formData, // Send as FormData instead of JSON
     });
 
