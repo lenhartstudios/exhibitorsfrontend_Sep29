@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server } from 'lucide-react';
+import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server, Search, Sparkles } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
@@ -12,10 +12,11 @@ const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
   const navigate = useNavigate();
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
+  const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   
-  const { getList, generateEmails } = useContactStore();
+  const { getList, generateEmails, enrichContactsInList } = useContactStore();
   
   const list = listId ? getList(listId) : null;
   
@@ -50,6 +51,24 @@ const ContactsView: React.FC = () => {
     }
   };
   
+  const handleEnrichContacts = async (contactIds: string[]) => {
+    if (contactIds.length === 0) return;
+    
+    setIsEnrichingContacts(true);
+    setError(null);
+    
+    try {
+      await enrichContactsInList(list.id, contactIds);
+      toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
+    } catch (error) {
+      console.error('Failed to enrich contacts:', error);
+      setError(error.message);
+      toast.error('Failed to enrich contacts');
+    } finally {
+      setIsEnrichingContacts(false);
+    }
+  };
+  
   return (
     <AppLayout>
       <div className="mb-6">
@@ -61,6 +80,22 @@ const ContactsView: React.FC = () => {
         </div>
         
         <p className="text-gray-600 mb-6">{list.description}</p>
+        
+        {/* Contact Enrichment Status */}
+        {isEnrichingContacts && (
+          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-center">
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent mr-3"></div>
+              <div className="flex items-center">
+                <Search size={16} className="text-blue-600 mr-2" />
+                <span className="text-blue-800 font-medium">Enriching contacts with research and enhanced notes...</span>
+              </div>
+            </div>
+            <p className="text-sm text-blue-600 mt-2 ml-8">
+              Analyzing company information, recent news, and generating CEO-focused sales opportunities
+            </p>
+          </div>
+        )}
         
         {/* Email Generation Status */}
         {isGeneratingEmails && (
@@ -94,7 +129,7 @@ const ContactsView: React.FC = () => {
           <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg flex items-start">
             <AlertCircle className="text-error mr-3 mt-0.5 flex-shrink-0" size={18} />
             <div>
-              <h3 className="font-medium text-error mb-1">Failed to generate emails</h3>
+              <h3 className="font-medium text-error mb-1">Operation failed</h3>
               <p className="text-sm text-error/80">{error}</p>
             </div>
           </div>
@@ -111,7 +146,9 @@ const ContactsView: React.FC = () => {
                 <ContactsDataGrid 
                   contacts={list.contacts}
                   onGenerateEmails={handleGenerateEmails}
+                  onEnrichContacts={handleEnrichContacts}
                   isGeneratingEmails={isGeneratingEmails}
+                  isEnrichingContacts={isEnrichingContacts}
                 />
               </div>
               
@@ -124,6 +161,27 @@ const ContactsView: React.FC = () => {
                   <p className="text-3xl font-semibold mb-2">{list.contacts.length}</p>
                   <p className="text-sm text-gray-500">
                     in this list
+                  </p>
+                </div>
+                
+                {/* Contact Enrichment Info */}
+                <div className="bg-white rounded-lg border shadow-sm p-6 mb-4">
+                  <div className="flex items-center mb-4">
+                    <Sparkles size={20} className="text-primary mr-2" />
+                    <h2 className="font-medium">Contact Enrichment</h2>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center text-sm">
+                      <Search size={16} className="text-blue-600 mr-2" />
+                      <span className="text-gray-700">Research & Analysis</span>
+                    </div>
+                    <div className="flex items-center text-sm">
+                      <Sparkles size={16} className="text-purple-600 mr-2" />
+                      <span className="text-gray-700">Enhanced Notes</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Enrich contacts with company research and CEO-focused sales opportunities
                   </p>
                 </div>
                 
@@ -144,7 +202,7 @@ const ContactsView: React.FC = () => {
                     </div>
                   </div>
                   <p className="text-xs text-gray-500 mt-3">
-                    Emails are generated using AI-powered personalization
+                    Emails use enriched notes when available for better personalization
                   </p>
                 </div>
                 

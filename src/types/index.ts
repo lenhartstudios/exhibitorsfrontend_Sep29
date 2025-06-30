@@ -8,6 +8,9 @@ export interface Contact {
   role: string;
   profile: string;
   notes: string;
+  // Enrichment fields
+  research?: string;
+  enrichedNote?: string;
   // Fields for merged contacts
   originalRecords?: (Contact & { listId: string; listName: string })[];
   mergedFrom?: string[];
