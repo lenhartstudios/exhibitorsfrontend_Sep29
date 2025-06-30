@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Mail, ExternalLink, ChevronDown, ChevronRight, Users, Trash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
+import ContactsViewToggle from './ContactsViewToggle';
+import ContactsCardView from './ContactsCardView';
 import { Contact } from '../../types';
 
 interface ContactsDataGridProps {
@@ -27,6 +29,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   const [sortField, setSortField] = useState<keyof Contact>('name');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [expandedMergedContacts, setExpandedMergedContacts] = useState<Set<string>>(new Set());
+  const [view, setView] = useState<'table' | 'cards'>('table');
   
   const toggleSelectAll = () => {
     if (selectedContactIds.length === contacts.length) {
@@ -113,7 +116,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   return (
     <div className="bg-white rounded-lg border shadow-sm">
       <div className="flex items-center justify-between p-4 border-b">
-        <div className="flex items-center">
+        <div className="flex items-center space-x-4">
           <label className="inline-flex items-center">
             <input 
               type="checkbox" 
@@ -125,6 +128,8 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
               {selectedContactIds.length} selected
             </span>
           </label>
+          
+          <ContactsViewToggle view={view} onViewChange={setView} />
         </div>
         
         <div className="flex items-center space-x-3">
@@ -178,174 +183,206 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
         </div>
       </div>
       
-      <div className="overflow-x-auto max-h-[70vh]">
-        <table className="w-full border-collapse min-w-max">
-          <thead className="sticky top-0 bg-white z-10">
-            <tr>
-              <th className="w-10 px-4 py-3 border-b bg-gray-50">
-                <span className="sr-only">Select</span>
-              </th>
-              <th className="w-8 px-2 py-3 border-b bg-gray-50">
-                <span className="sr-only">Expand</span>
-              </th>
-              {showListInfo && (
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap">
-                  List
-                </th>
-              )}
-              {displayFields.map((field) => (
-                <th 
-                  key={field + Math.random().toString(36)}
-                  className={`px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100 ${
-                    field === 'research' || field === 'enrichedNote' ? 'bg-blue-50' : ''
-                  }`}
-                  onClick={() => handleSort(field as keyof Contact)}
-                >
-                  {field}
-                  {sortField === field && (
-                    <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </th>
-              ))}
-              <th className="w-10 px-4 py-3 border-b bg-gray-50">
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {sortedContacts.length === 0 ? (
+      {view === 'cards' ? (
+        <div className="p-4">
+          <ContactsCardView
+            contacts={sortedContacts}
+            selectedContactIds={selectedContactIds}
+            onSelectContact={toggleSelectContact}
+            onSelectAll={toggleSelectAll}
+            showListInfo={showListInfo}
+          />
+        </div>
+      ) : (
+        <div className="overflow-x-auto max-h-[70vh]">
+          <table className="w-full border-collapse min-w-max">
+            <thead className="sticky top-0 bg-white z-10">
               <tr>
-                <td colSpan={displayFields.length + (showListInfo ? 4 : 3)} className="text-center py-8 text-gray-500">
-                  No contacts found. Import contacts to get started.
-                </td>
-              </tr>
-            ) : (
-              sortedContacts.map((contact) => (
-                <React.Fragment key={contact.id}>
-                  <tr 
-                    className={`hover:bg-gray-50 ${selectedContactIds.includes(contact.id) ? 'bg-primary/5' : ''}`}
+                <th className="w-10 px-4 py-3 border-b bg-gray-50">
+                  <span className="sr-only">Select</span>
+                </th>
+                <th className="w-8 px-2 py-3 border-b bg-gray-50">
+                  <span className="sr-only">Expand</span>
+                </th>
+                {showListInfo && (
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap">
+                    List
+                  </th>
+                )}
+                {displayFields.map((field) => (
+                  <th 
+                    key={field}
+                    className={`px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100 ${
+                      field === 'research' || field === 'enrichedNote' ? 'bg-blue-50' : ''
+                    }`}
+                    onClick={() => handleSort(field as keyof Contact)}
                   >
-                    <td className="w-10 px-4 py-3 text-center">
-                      <input 
-                        type="checkbox" 
-                        className="rounded border-gray-300 text-primary focus:ring-primary"
-                        checked={selectedContactIds.includes(contact.id)}
-                        onChange={() => toggleSelectContact(contact.id)}
-                      />
-                    </td>
-                    <td className="w-8 px-2 py-3 text-center">
-                      {isMergedContact(contact) && (
-                        <button
-                          onClick={() => toggleMergedContactExpansion(contact.id)}
-                          className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
-                          title="Expand to see original records"
-                        >
-                          {expandedMergedContacts.has(contact.id) ? (
-                            <ChevronDown size={14} />
-                          ) : (
-                            <ChevronRight size={14} />
-                          )}
-                        </button>
+                    <div className="flex items-center">
+                      {field === 'research' && <Search size={12} className="mr-1 text-blue-600" />}
+                      {field === 'enrichedNote' && <Sparkles size={12} className="mr-1 text-blue-600" />}
+                      {field}
+                      {sortField === field && (
+                        <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
                       )}
-                    </td>
-                    {showListInfo && (
-                      <td className="px-4 py-3 text-sm whitespace-nowrap">
-                        {contact.listName && contact.listId ? (
-                          <div className="flex items-center">
-                            <Link 
-                              to={`/contacts/${contact.listId}`}
-                              className="text-primary hover:text-primary/80 flex items-center"
-                            >
-                              {contact.listName}
-                              <ExternalLink size={12} className="ml-1" />
-                            </Link>
-                            {isMergedContact(contact) && (
-                              <span className="ml-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
-                                Merged
-                              </span>
+                    </div>
+                  </th>
+                ))}
+                <th className="w-10 px-4 py-3 border-b bg-gray-50">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {sortedContacts.length === 0 ? (
+                <tr>
+                  <td colSpan={displayFields.length + (showListInfo ? 4 : 3)} className="text-center py-8 text-gray-500">
+                    No contacts found. Import contacts to get started.
+                  </td>
+                </tr>
+              ) : (
+                sortedContacts.map((contact) => (
+                  <React.Fragment key={contact.id}>
+                    <tr 
+                      className={`hover:bg-gray-50 ${selectedContactIds.includes(contact.id) ? 'bg-primary/5' : ''} ${
+                        isEnrichedContact(contact) ? 'bg-blue-50/30' : ''
+                      }`}
+                    >
+                      <td className="w-10 px-4 py-3 text-center">
+                        <input 
+                          type="checkbox" 
+                          className="rounded border-gray-300 text-primary focus:ring-primary"
+                          checked={selectedContactIds.includes(contact.id)}
+                          onChange={() => toggleSelectContact(contact.id)}
+                        />
+                      </td>
+                      <td className="w-8 px-2 py-3 text-center">
+                        {isMergedContact(contact) && (
+                          <button
+                            onClick={() => toggleMergedContactExpansion(contact.id)}
+                            className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+                            title="Expand to see original records"
+                          >
+                            {expandedMergedContacts.has(contact.id) ? (
+                              <ChevronDown size={14} />
+                            ) : (
+                              <ChevronRight size={14} />
                             )}
-                          </div>
-                        ) : (
-                          <span className="text-gray-400 italic">Unknown</span>
+                          </button>
                         )}
                       </td>
-                    )}
-                    {displayFields.map((field) => {
-                      const value = renderFieldValue(contact[field]);
-                      return (
-                        <td 
-                          key={field} 
-                          className={`px-4 py-3 text-sm whitespace-nowrap ${
-                            isEnrichmentField ? 'bg-blue-50/50' : ''
-                          }`}
-                          title={value !== '' && value.length > 100 ? contact[field] : undefined}
-                        >
-                          {value === '' ? (
-                            <span className="text-gray-400 italic">
-                              {isEnrichmentField ? 'Not enriched' : ''}
-                            </span>
+                      {showListInfo && (
+                        <td className="px-4 py-3 text-sm whitespace-nowrap">
+                          {contact.listName && contact.listId ? (
+                            <div className="flex items-center">
+                              <Link 
+                                to={`/contacts/${contact.listId}`}
+                                className="text-primary hover:text-primary/80 flex items-center"
+                              >
+                                {contact.listName}
+                                <ExternalLink size={12} className="ml-1" />
+                              </Link>
+                              {isMergedContact(contact) && (
+                                <span className="ml-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
+                                  Merged
+                                </span>
+                              )}
+                              {isEnrichedContact(contact) && (
+                                <span className="ml-2 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                                  Enriched
+                                </span>
+                              )}
+                            </div>
                           ) : (
-                            value
+                            <span className="text-gray-400 italic">Unknown</span>
                           )}
                         </td>
-                      );
-                    })}
-                  </tr>
-                  
-                  {/* Expanded merged contact details */}
-                  {isMergedContact(contact) && expandedMergedContacts.has(contact.id) && (
-                    <tr className="bg-blue-50">
-                      <td colSpan={displayFields.length + (showListInfo ? 4 : 3)} className="px-4 py-4">
-                        <div className="space-y-3">
-                          <div className="flex items-center text-sm font-medium text-blue-800 mb-3">
-                            <Users size={16} className="mr-2" />
-                            Original Records ({contact.originalRecords?.length || 0})
-                          </div>
-                          
-                          {contact.originalRecords?.map((originalRecord, index) => (
-                            <div key={`${originalRecord.id}-${index}`} className="bg-white rounded-lg border p-4 ml-6">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center">
-                                  <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded font-medium">
-                                    Record {index + 1}
-                                  </span>
-                                  {originalRecord.listName && (
-                                    <span className="ml-2 text-sm text-gray-600">
-                                      from {originalRecord.listName}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                              
-                              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
-                                {displayFields.map((field) => {
-                                  const value = renderFieldValue(originalRecord[field], field);
-                                  if (!value || value === '') return null;
-                                  
-                                  return (
-                                    <div key={field}>
-                                      <div className="text-gray-500 text-xs uppercase tracking-wider mb-1">
-                                        {field}
-                                      </div>
-                                      <div className="text-gray-900">
-                                        {value}
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                      )}
+                      {displayFields.map((field) => {
+                        const value = renderFieldValue(contact[field], field);
+                        const isEnrichmentField = field === 'research' || field === 'enrichedNote';
+                        
+                        return (
+                          <td 
+                            key={field} 
+                            className={`px-4 py-3 text-sm whitespace-nowrap ${
+                              isEnrichmentField ? 'bg-blue-50/50' : ''
+                            }`}
+                            title={value !== 'Blank' && value.length > 100 ? contact[field] : undefined}
+                          >
+                            {value === 'Blank' ? (
+                              <span className="text-gray-400 italic">
+                                {isEnrichmentField ? 'Not enriched' : 'Blank'}
+                              </span>
+                            ) : (
+                              <span className={isEnrichmentField ? 'text-blue-900' : ''}>
+                                {value}
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="w-10 px-4 py-3">
+                        <button className="p-1 rounded-full text-gray-400 hover:text-gray-600">
+                          <MoreHorizontal size={16} />
+                        </button>
                       </td>
                     </tr>
-                  )}
-                </React.Fragment>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                    
+                    {/* Expanded merged contact details */}
+                    {isMergedContact(contact) && expandedMergedContacts.has(contact.id) && (
+                      <tr className="bg-blue-50">
+                        <td colSpan={displayFields.length + (showListInfo ? 4 : 3)} className="px-4 py-4">
+                          <div className="space-y-3">
+                            <div className="flex items-center text-sm font-medium text-blue-800 mb-3">
+                              <Users size={16} className="mr-2" />
+                              Original Records ({contact.originalRecords?.length || 0})
+                            </div>
+                            
+                            {contact.originalRecords?.map((originalRecord, index) => (
+                              <div key={`${originalRecord.id}-${index}`} className="bg-white rounded-lg border p-4 ml-6">
+                                <div className="flex items-center justify-between mb-3">
+                                  <div className="flex items-center">
+                                    <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded font-medium">
+                                      Record {index + 1}
+                                    </span>
+                                    {originalRecord.listName && (
+                                      <span className="ml-2 text-sm text-gray-600">
+                                        from {originalRecord.listName}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
+                                  {displayFields.map((field) => {
+                                    const value = renderFieldValue(originalRecord[field], field);
+                                    if (!value || value === 'Blank') return null;
+                                    
+                                    return (
+                                      <div key={field}>
+                                        <div className="text-gray-500 text-xs uppercase tracking-wider mb-1">
+                                          {field}
+                                        </div>
+                                        <div className="text-gray-900">
+                                          {value}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };
