@@ -1,6 +1,6 @@
 import { Contact } from '../types';
 
-const ENRICHMENT_API_ENDPOINT = '/api/v1/contacts/enrich';
+const ENRICHMENT_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/contacts/enrich';
 
 interface EnrichmentRequest {
   contacts: Array<{
