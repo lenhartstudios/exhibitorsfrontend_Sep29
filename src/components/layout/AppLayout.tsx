@@ -75,7 +75,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         <header className="bg-white shadow-sm p-4 sticky top-0 z-10">
           <div className="flex justify-between items-center">
             <h1 className="text-xl font-semibold text-gray-800 md:hidden">
-              ContactHub
+              Exhibitors.ai
             </h1>
             <div className="flex items-center">
               <span className="bg-primary text-white text-xs font-medium px-2 py-1 rounded">
