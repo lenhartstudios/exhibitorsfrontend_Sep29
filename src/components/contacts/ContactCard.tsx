@@ -16,9 +16,70 @@ import {
   Globe,
   Phone,
   MapPin
+  Maximize2,
+  X
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Button from '../ui/Button';
 import { Contact } from '../../types';
+
+interface ExpandableContentModalProps {
+  title: string;
+  content: string;
+  icon: React.ReactNode;
+  onClose: () => void;
+}
+
+const ExpandableContentModal: React.FC<ExpandableContentModalProps> = ({
+  title,
+  content,
+  icon,
+  onClose
+}) => {
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 fade-in">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col relative slide-in">
+        <div className="flex justify-between items-center border-b p-6">
+          <div className="flex items-center">
+            {icon}
+            <h2 className="text-xl font-semibold ml-3">{title}</h2>
+          </div>
+          <button 
+            onClick={onClose} 
+            className="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100"
+          >
+            <X size={20} />
+          </button>
+        </div>
+        
+        <div className="flex-1 overflow-auto p-6">
+          <div className="prose max-w-none">
+            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-gray-800">
+              {content}
+            </pre>
+          </div>
+        </div>
+        
+        <div className="border-t p-4 flex justify-end">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+        </div>
+      </div>
+    </div>
+    
+    {/* Modal for expanded content */}
+    {modalContent && (
+      <ExpandableContentModal
+        title={modalContent.title}
+        content={modalContent.content}
+        icon={modalContent.icon}
+        onClose={closeModal}
+      />
+    )}
+    </>
+  );
+};
 
 interface ContactCardProps {
   contact: Contact & { listId?: string; listName?: string };
@@ -34,6 +95,12 @@ const ContactCard: React.FC<ContactCardProps> = ({
   showListInfo = false 
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
+  const [modalContent, setModalContent] = useState<{
+    title: string;
+    content: string;
+    icon: React.ReactNode;
+  } | null>(null);
   
   // Check if contact has been enriched
   const isEnriched = contact.research || contact.enrichedNote;
@@ -65,7 +132,26 @@ const ContactCard: React.FC<ContactCardProps> = ({
     !coreFields.includes(key) && value && value !== 'Blank' && value !== ''
   );
   
+  const toggleSectionExpansion = (section: string) => {
+    const newExpanded = new Set(expandedSections);
+    if (newExpanded.has(section)) {
+      newExpanded.delete(section);
+    } else {
+      newExpanded.add(section);
+    }
+    setExpandedSections(newExpanded);
+  };
+  
+  const openModal = (title: string, content: string, icon: React.ReactNode) => {
+    setModalContent({ title, content, icon });
+  };
+  
+  const closeModal = () => {
+    setModalContent(null);
+  };
+  
   return (
+    <>
     <div className={`bg-white rounded-xl border-2 transition-all duration-200 hover:shadow-lg ${
       isSelected 
         ? 'border-primary shadow-md ring-2 ring-primary/20' 
@@ -240,11 +326,31 @@ const ContactCard: React.FC<ContactCardProps> = ({
             {/* Research Section */}
             {contact.research && contact.research !== 'Blank' && (
               <div>
-                <div className="flex items-center mb-2">
-                  <Search size={16} className="text-blue-600 mr-2" />
-                  <h4 className="font-medium text-blue-900">AI Research</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Search size={16} className="text-blue-600 mr-2" />
+                    <h4 className="font-medium text-blue-900">AI Research</h4>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => openModal('AI Research', contact.research, <Search size={20} className="text-blue-600" />)}
+                      className="p-1 rounded hover:bg-blue-100 text-blue-600 hover:text-blue-800 transition-colors"
+                      title="Open in modal"
+                    >
+                      <Maximize2 size={14} />
+                    </button>
+                    <button
+                      onClick={() => toggleSectionExpansion('research')}
+                      className="p-1 rounded hover:bg-blue-100 text-blue-600 hover:text-blue-800 transition-colors"
+                      title={expandedSections.has('research') ? 'Collapse' : 'Expand'}
+                    >
+                      {expandedSections.has('research') ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                    </button>
+                  </div>
                 </div>
-                <div className="text-sm text-blue-800 bg-blue-50 rounded-lg p-3 border border-blue-200 max-h-32 overflow-y-auto">
+                <div className={`text-sm text-blue-800 bg-blue-50 rounded-lg p-3 border border-blue-200 transition-all duration-200 ${
+                  expandedSections.has('research') ? 'max-h-none' : 'max-h-32'
+                } overflow-y-auto`}>
                   <pre className="whitespace-pre-wrap font-sans">{contact.research}</pre>
                 </div>
               </div>
@@ -253,11 +359,31 @@ const ContactCard: React.FC<ContactCardProps> = ({
             {/* Enhanced Notes Section */}
             {contact.enrichedNote && contact.enrichedNote !== 'Blank' && (
               <div>
-                <div className="flex items-center mb-2">
-                  <Sparkles size={16} className="text-purple-600 mr-2" />
-                  <h4 className="font-medium text-purple-900">Enhanced Sales Notes</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center">
+                    <Sparkles size={16} className="text-purple-600 mr-2" />
+                    <h4 className="font-medium text-purple-900">Enhanced Sales Notes</h4>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => openModal('Enhanced Sales Notes', contact.enrichedNote, <Sparkles size={20} className="text-purple-600" />)}
+                      className="p-1 rounded hover:bg-purple-100 text-purple-600 hover:text-purple-800 transition-colors"
+                      title="Open in modal"
+                    >
+                      <Maximize2 size={14} />
+                    </button>
+                    <button
+                      onClick={() => toggleSectionExpansion('enrichedNote')}
+                      className="p-1 rounded hover:bg-purple-100 text-purple-600 hover:text-purple-800 transition-colors"
+                      title={expandedSections.has('enrichedNote') ? 'Collapse' : 'Expand'}
+                    >
+                      {expandedSections.has('enrichedNote') ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                    </button>
+                  </div>
                 </div>
-                <div className="text-sm text-purple-800 bg-purple-50 rounded-lg p-3 border border-purple-200 max-h-32 overflow-y-auto">
+                <div className={`text-sm text-purple-800 bg-purple-50 rounded-lg p-3 border border-purple-200 transition-all duration-200 ${
+                  expandedSections.has('enrichedNote') ? 'max-h-none' : 'max-h-32'
+                } overflow-y-auto`}>
                   <pre className="whitespace-pre-wrap font-sans">{contact.enrichedNote}</pre>
                 </div>
               </div>
