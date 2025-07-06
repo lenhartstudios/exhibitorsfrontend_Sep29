@@ -102,7 +102,7 @@ const AllContactsView: React.FC = () => {
       // Enrich contacts for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
         // Use LLM-powered enrichment by default
-        await enrichContactsInList(listId, contactIdsInList, { enableRealLLM: true });
+        await enrichContactsInList(listId, contactIdsInList, { enableRealLLM: true, fallbackToMock: true });
       }
       
       toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
