@@ -7,15 +7,16 @@ import {
   extractPromptVariables 
 } from './llm/prompts';
 
-interface EnrichmentResult {
+export interface EnrichmentResult {
   contactId: string;
   research: string;
   enrichedNote: string;
 }
 
-interface EnrichmentConfig {
+export interface EnrichmentConfig {
   llmService?: LLMService;
   enableRealLLM?: boolean;
+  fallbackToMock?: boolean;
 }
 
 /**
@@ -30,14 +31,16 @@ export async function enrichContacts(
 ): Promise<EnrichmentResult[]> {
   const { 
     llmService = defaultLLMService, 
-    enableRealLLM = true 
+    enableRealLLM = true,
+    fallbackToMock = true
   } = config;
   
   console.log('Starting contact enrichment process...', {
     contactCount: contacts.length,
     userProfileLength: userProfile.length,
     userCompanyProfileLength: userCompanyProfile.length,
-    enableRealLLM
+    enableRealLLM,
+    fallbackToMock
   });
 
   try {
@@ -51,25 +54,37 @@ export async function enrichContacts(
       let enrichedNote: string;
       
       if (enableRealLLM) {
-        // Use LLM service for enrichment
-        const promptVariables = extractPromptVariables(contact, userProfile, userCompanyProfile);
-        
-        // Generate research using LLM
-        const researchPrompt = generatePrompt(RESEARCH_PROMPT, promptVariables);
-        const researchResponse = await llmService.generateResponse(researchPrompt);
-        research = researchResponse.content;
-        
-        // Generate enhanced notes using LLM
-        const enhancedNotesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, promptVariables);
-        const enhancedNotesResponse = await llmService.generateResponse(enhancedNotesPrompt);
-        enrichedNote = enhancedNotesResponse.content;
-        
-        console.log(`LLM enrichment completed for ${contact.name}`, {
-          researchLength: research.length,
-          enhancedNoteLength: enrichedNote.length,
-          researchTokens: researchResponse.usage?.totalTokens,
-          enhancedNotesTokens: enhancedNotesResponse.usage?.totalTokens
-        });
+        try {
+          // Use LLM service for enrichment
+          const promptVariables = extractPromptVariables(contact, userProfile, userCompanyProfile);
+          
+          // Generate research using LLM
+          const researchPrompt = generatePrompt(RESEARCH_PROMPT, promptVariables);
+          const researchResponse = await llmService.generateResponse(researchPrompt);
+          research = researchResponse.content;
+          
+          // Generate enhanced notes using LLM
+          const enhancedNotesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, promptVariables);
+          const enhancedNotesResponse = await llmService.generateResponse(enhancedNotesPrompt);
+          enrichedNote = enhancedNotesResponse.content;
+          
+          console.log(`LLM enrichment completed for ${contact.name}`, {
+            researchLength: research.length,
+            enhancedNoteLength: enrichedNote.length,
+            researchTokens: researchResponse.usage?.totalTokens,
+            enhancedNotesTokens: enhancedNotesResponse.usage?.totalTokens
+          });
+        } catch (llmError) {
+          console.error(`LLM enrichment failed for ${contact.name}:`, llmError);
+          
+          if (fallbackToMock) {
+            console.log(`Falling back to mock enrichment for ${contact.name}`);
+            research = generateResearch(contact);
+            enrichedNote = generateEnrichedNote(contact, userProfile, userCompanyProfile);
+          } else {
+            throw llmError;
+          }
+        }
       } else {
         // Fallback to mock implementation
         research = generateResearch(contact);
@@ -86,7 +101,8 @@ export async function enrichContacts(
     console.log('Contact enrichment completed successfully:', {
       enrichedCount: enrichmentResults.length,
       sampleResearch: enrichmentResults[0]?.research?.substring(0, 100) + '...',
-      method: enableRealLLM ? 'LLM-powered' : 'mock'
+      method: enableRealLLM ? 'LLM-powered' : 'mock',
+      fallbackUsed: fallbackToMock
     });
 
     return enrichmentResults;
