@@ -49,7 +49,7 @@ export async function enrichContacts(
     
     // Process contacts sequentially to avoid overwhelming the LLM service
     for (const contact of contacts) {
-      console.log(`Enriching contact: ${contact.name}`);
+      console.log(`Enriching contact: ${contact.name} (${contacts.indexOf(contact) + 1}/${contacts.length})`);
       
       let research: string;
       let enrichedNote: string;
@@ -58,6 +58,8 @@ export async function enrichContacts(
         try {
           // Use LLM service for enrichment
           const promptVariables = extractPromptVariables(contact, userProfile, userCompanyProfile);
+          
+          console.log(`Starting LLM enrichment for ${contact.name}...`);
           
           // Generate research using LLM
           const researchPrompt = generatePrompt(RESEARCH_PROMPT, promptVariables);
@@ -73,18 +75,17 @@ export async function enrichContacts(
             researchLength: research.length,
             enhancedNoteLength: enrichedNote.length,
             researchTokens: researchResponse.usage?.totalTokens,
-            enhancedNotesTokens: enhancedNotesResponse.usage?.totalTokens
+            enhancedNotesTokens: enhancedNotesResponse.usage?.totalTokens,
+            rateLimiterStatus: llmService.getRateLimiterStatus()
           });
         } catch (llmError) {
-          console.error(`LLM enrichment failed for ${contact.name}:`, llmError);
+          console.error(`LLM enrichment failed for ${contact.name}:`, {
+            error: llmError.message,
+            rateLimiterStatus: llmService.getRateLimiterStatus()
+          });
           
-          if (fallbackToMock) {
-            console.log(`Falling back to mock enrichment for ${contact.name}`);
-            research = generateResearch(contact);
-            enrichedNote = generateEnrichedNote(contact, userProfile, userCompanyProfile);
-          } else {
-            throw llmError;
-          }
+          // Re-throw the error to let the UI handle it appropriately
+          throw new Error(`LLM enrichment failed for ${contact.name}: ${llmError.message}`);
         }
       } else {
         // Fallback to mock implementation
