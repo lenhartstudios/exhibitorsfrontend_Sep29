@@ -1,6 +1,7 @@
 /**
  * LLM Service for making API calls to language models
  */
+import { RateLimiter, defaultRateLimiter } from './rateLimiter';
 
 export interface LLMConfig {
   apiKey?: string;
@@ -9,6 +10,7 @@ export interface LLMConfig {
   temperature?: number;
   provider?: 'openai' | 'anthropic' | 'custom';
   baseUrl?: string;
+  rateLimiter?: RateLimiter;
 }
 
 export interface LLMResponse {
@@ -25,6 +27,7 @@ export interface LLMResponse {
  */
 export class LLMService {
   private config: LLMConfig;
+  private rateLimiter: RateLimiter;
 
   constructor(config: LLMConfig = {}) {
     this.config = {
@@ -35,6 +38,8 @@ export class LLMService {
       baseUrl: 'https://api.openai.com/v1',
       ...config
     };
+    
+    this.rateLimiter = config.rateLimiter || defaultRateLimiter;
 
     // Get API key from environment or config
     if (!this.config.apiKey) {
@@ -46,6 +51,7 @@ export class LLMService {
 
   /**
    * Send a prompt to the LLM and get a response
+   * Uses rate limiting and retry logic to handle API limits
    */
   async generateResponse(prompt: string): Promise<LLMResponse> {
     if (!this.config.apiKey) {
@@ -59,19 +65,22 @@ export class LLMService {
       provider: this.config.provider
     });
 
-    try {
-      switch (this.config.provider) {
-        case 'openai':
-          return await this.callOpenAI(prompt);
-        case 'anthropic':
-          return await this.callAnthropic(prompt);
-        default:
-          return await this.callCustomAPI(prompt);
+    // Use rate limiter to execute the API call
+    return await this.rateLimiter.execute(async () => {
+      try {
+        switch (this.config.provider) {
+          case 'openai':
+            return await this.callOpenAI(prompt);
+          case 'anthropic':
+            return await this.callAnthropic(prompt);
+          default:
+            return await this.callCustomAPI(prompt);
+        }
+      } catch (error) {
+        console.error('LLM Service Error:', error);
+        throw new Error(`Failed to generate LLM response: ${error.message}`);
       }
-    } catch (error) {
-      console.error('LLM Service Error:', error);
-      throw new Error(`Failed to generate LLM response: ${error.message}`);
-    }
+    }, `LLM request (${this.config.model})`);
   }
 
   /**
@@ -207,13 +216,18 @@ export class LLMService {
    */
   updateConfig(newConfig: Partial<LLMConfig>): void {
     this.config = { ...this.config, ...newConfig };
+    
+    // Update rate limiter if provided
+    if (newConfig.rateLimiter) {
+      this.rateLimiter = newConfig.rateLimiter;
+    }
   }
 
   /**
    * Get current configuration (without API key for security)
    */
   getConfig(): Omit<LLMConfig, 'apiKey'> {
-    const { apiKey, ...safeConfig } = this.config;
+    const { apiKey, rateLimiter, ...safeConfig } = this.config;
     return safeConfig;
   }
 
@@ -222,12 +236,19 @@ export class LLMService {
    */
   async testConnection(): Promise<boolean> {
     try {
-      const testResponse = await this.generateResponse('Hello, this is a test message. Please respond with "Connection successful".');
+      const testResponse = await this.generateResponse('Hello, this is a test message. Please respond with "Connection successful". Keep your response brief.');
       return testResponse.content.toLowerCase().includes('connection successful') || testResponse.content.length > 0;
     } catch (error) {
       console.error('LLM connection test failed:', error);
       return false;
     }
+  }
+  
+  /**
+   * Get rate limiter status
+   */
+  getRateLimiterStatus() {
+    return this.rateLimiter.getStatus();
   }
 }
 

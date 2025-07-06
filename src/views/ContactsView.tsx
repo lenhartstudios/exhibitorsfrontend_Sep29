@@ -56,13 +56,21 @@ const ContactsView: React.FC = () => {
     setError(null);
     
     try {
-      // Use LLM-powered enrichment by default
-      await enrichContactsInList(list.id, contactIds, { enableRealLLM: true });
+      // Use LLM-powered enrichment with rate limiting
+      await enrichContactsInList(list.id, contactIds, { enableRealLLM: true, fallbackToMock: false });
       toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
     } catch (error) {
       console.error('Failed to enrich contacts:', error);
       setError(error.message);
-      toast.error('Failed to enrich contacts');
+      
+      // Provide more specific error messages
+      if (error.message.includes('quota')) {
+        toast.error('API quota exceeded. Please check your billing and usage limits.');
+      } else if (error.message.includes('rate limit')) {
+        toast.error('Rate limit reached. The system will automatically retry with delays.');
+      } else {
+        toast.error(`Failed to enrich contacts: ${error.message}`);
+      }
     } finally {
       setIsEnrichingContacts(false);
     }
