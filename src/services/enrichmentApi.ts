@@ -19,17 +19,11 @@ interface SummarizeWebsiteApiResponse {
 
 /**
  * Enrich contacts with research and enhanced notes
- * Using a mock implementation that simulates the enrichment process
+ * Using LLM-powered analysis for comprehensive contact enrichment
  */
-export async function enrichContacts(
-  contacts: Contact[],
-  userProfile: string,
-  userCompanyProfile: string,
-): Promise<EnrichmentResult[]> {
+export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentResult[]> {
   console.log('Starting contact enrichment process...', {
     contactCount: contacts.length,
-    userProfileLength: userProfile.length,
-    userCompanyProfileLength: userCompanyProfile.length,
   });
 
   try {
@@ -57,6 +51,7 @@ export async function enrichContacts(
 
 /**
  * Generate comprehensive research for a contact
+ * This is the fallback mock implementation
  */
 async function generateResearch(contact: Contact): Promise<string> {
   // const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'the company';

@@ -49,6 +49,25 @@ const ContactsView: React.FC = () => {
     }
   };
   
+  const handleEnrichContacts = async (contactIds: string[]) => {
+    if (contactIds.length === 0) return;
+    
+    setIsEnrichingContacts(true);
+    setError(null);
+    
+    try {
+      // Use LLM-powered enrichment by default
+      await enrichContactsInList(list.id, contactIds, { enableRealLLM: true });
+      toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
+    } catch (error) {
+      console.error('Failed to enrich contacts:', error);
+      setError(error.message);
+      toast.error('Failed to enrich contacts');
+    } finally {
+      setIsEnrichingContacts(false);
+    }
+  };
+  
   return (
     <AppLayout>
       <div className="mb-6">

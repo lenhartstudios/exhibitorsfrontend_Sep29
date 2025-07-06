@@ -292,7 +292,7 @@ export const useContactStore = create<ContactState>()(
         }
 
         try {
-          const enrichmentResults = await enrichContacts(selectedContacts, userProfile, userCompanyProfile);
+          const enrichmentResults = await enrichContacts(selectedContacts);
 
           // Update contacts with enrichment data
           set((state) => ({
@@ -307,7 +307,6 @@ export const useContactStore = create<ContactState>()(
                       return {
                         ...contact,
                         research: enrichmentData.research,
-                        enrichedNote: enrichmentData.enrichedNote,
                       };
                     }
 
