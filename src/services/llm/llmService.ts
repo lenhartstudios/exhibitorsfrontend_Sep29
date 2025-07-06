@@ -38,7 +38,9 @@ export class LLMService {
 
     // Get API key from environment or config
     if (!this.config.apiKey) {
-      this.config.apiKey = import.meta.env.VITE_LLM_API_KEY || import.meta.env.VITE_OPENAI_API_KEY;
+      this.config.apiKey = import.meta.env.VITE_LLM_API_KEY || 
+                          import.meta.env.VITE_OPENAI_API_KEY || 
+                          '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';
     }
   }
 
@@ -231,7 +233,9 @@ export class LLMService {
 
 // Create default service instance with environment-based configuration
 export const defaultLLMService = new LLMService({
-  apiKey: import.meta.env.VITE_LLM_API_KEY || import.meta.env.VITE_OPENAI_API_KEY,
+  apiKey: import.meta.env.VITE_LLM_API_KEY || 
+          import.meta.env.VITE_OPENAI_API_KEY || 
+          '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',
   model: import.meta.env.VITE_LLM_MODEL || 'gpt-3.5-turbo',
   maxTokens: parseInt(import.meta.env.VITE_LLM_MAX_TOKENS) || 2000,
   temperature: parseFloat(import.meta.env.VITE_LLM_TEMPERATURE) || 0.7,
