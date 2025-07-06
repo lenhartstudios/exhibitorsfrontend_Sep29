@@ -1,4 +1,11 @@
 import { Contact } from '../types';
+import { LLMService, defaultLLMService } from './llm/llmService';
+import { 
+  RESEARCH_PROMPT, 
+  ENHANCED_NOTES_PROMPT, 
+  generatePrompt, 
+  extractPromptVariables 
+} from './llm/prompts';
 
 interface EnrichmentResult {
   contactId: string;
@@ -6,34 +13,80 @@ interface EnrichmentResult {
   enrichedNote: string;
 }
 
+interface EnrichmentConfig {
+  llmService?: LLMService;
+  enableRealLLM?: boolean;
+}
+
 /**
  * Enrich contacts with research and enhanced notes
- * Using a mock implementation that simulates the enrichment process
+ * Using LLM-powered analysis for comprehensive contact enrichment
  */
 export async function enrichContacts(
   contacts: Contact[],
   userProfile: string,
-  userCompanyProfile: string
+  userCompanyProfile: string,
+  config: EnrichmentConfig = {}
 ): Promise<EnrichmentResult[]> {
+  const { 
+    llmService = defaultLLMService, 
+    enableRealLLM = true 
+  } = config;
+  
   console.log('Starting contact enrichment process...', {
     contactCount: contacts.length,
     userProfileLength: userProfile.length,
-    userCompanyProfileLength: userCompanyProfile.length
+    userCompanyProfileLength: userCompanyProfile.length,
+    enableRealLLM
   });
 
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 2000 + Math.random() * 3000));
-
   try {
-    const enrichmentResults: EnrichmentResult[] = contacts.map(contact => ({
-      contactId: contact.id,
-      research: generateResearch(contact),
-      enrichedNote: generateEnrichedNote(contact, userProfile, userCompanyProfile)
-    }));
+    const enrichmentResults: EnrichmentResult[] = [];
+    
+    // Process contacts sequentially to avoid overwhelming the LLM service
+    for (const contact of contacts) {
+      console.log(`Enriching contact: ${contact.name}`);
+      
+      let research: string;
+      let enrichedNote: string;
+      
+      if (enableRealLLM) {
+        // Use LLM service for enrichment
+        const promptVariables = extractPromptVariables(contact, userProfile, userCompanyProfile);
+        
+        // Generate research using LLM
+        const researchPrompt = generatePrompt(RESEARCH_PROMPT, promptVariables);
+        const researchResponse = await llmService.generateResponse(researchPrompt);
+        research = researchResponse.content;
+        
+        // Generate enhanced notes using LLM
+        const enhancedNotesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, promptVariables);
+        const enhancedNotesResponse = await llmService.generateResponse(enhancedNotesPrompt);
+        enrichedNote = enhancedNotesResponse.content;
+        
+        console.log(`LLM enrichment completed for ${contact.name}`, {
+          researchLength: research.length,
+          enhancedNoteLength: enrichedNote.length,
+          researchTokens: researchResponse.usage?.totalTokens,
+          enhancedNotesTokens: enhancedNotesResponse.usage?.totalTokens
+        });
+      } else {
+        // Fallback to mock implementation
+        research = generateResearch(contact);
+        enrichedNote = generateEnrichedNote(contact, userProfile, userCompanyProfile);
+      }
+      
+      enrichmentResults.push({
+        contactId: contact.id,
+        research,
+        enrichedNote
+      });
+    }
 
     console.log('Contact enrichment completed successfully:', {
       enrichedCount: enrichmentResults.length,
-      sampleResearch: enrichmentResults[0]?.research?.substring(0, 100) + '...'
+      sampleResearch: enrichmentResults[0]?.research?.substring(0, 100) + '...',
+      method: enableRealLLM ? 'LLM-powered' : 'mock'
     });
 
     return enrichmentResults;
@@ -44,7 +97,21 @@ export async function enrichContacts(
 }
 
 /**
+ * Enrich a single contact (useful for testing or individual enrichment)
+ */
+export async function enrichSingleContact(
+  contact: Contact,
+  userProfile: string,
+  userCompanyProfile: string,
+  config: EnrichmentConfig = {}
+): Promise<EnrichmentResult> {
+  const results = await enrichContacts([contact], userProfile, userCompanyProfile, config);
+  return results[0];
+}
+
+/**
  * Generate comprehensive research for a contact
+ * This is the fallback mock implementation
  */
 function generateResearch(contact: Contact): string {
   const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'the company';
@@ -69,6 +136,7 @@ Contact Profile: ${contact.profile && contact.profile !== 'Blank' ? `Additional 
 
 /**
  * Generate CEO-focused enriched note
+ * This is the fallback mock implementation
  */
 function generateEnrichedNote(contact: Contact, userProfile: string, userCompanyProfile: string): string {
   const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'their organization';

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
 import { generateEmail } from '../services/api';
-import { enrichContacts } from '../services/enrichmentApi';
+import { enrichContacts, EnrichmentConfig } from '../services/enrichmentApi';
 
 interface ContactState {
   lists: ContactList[];
@@ -29,7 +29,7 @@ interface ContactState {
   isGroupIgnored: (groupId: string) => boolean;
   
   // Enrichment actions
-  enrichContactsInList: (listId: string, contactIds: string[]) => Promise<void>;
+  enrichContactsInList: (listId: string, contactIds: string[], config?: EnrichmentConfig) => Promise<void>;
   
   // Email actions
   generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
@@ -253,7 +253,7 @@ export const useContactStore = create<ContactState>()(
         return get().ignoredDuplicates.has(groupId);
       },
       
-      enrichContactsInList: async (listId, contactIds) => {
+      enrichContactsInList: async (listId, contactIds, config = {}) => {
         const { lists, userCompanyProfile, userProfile } = get();
         
         // Add validation for user profiles
@@ -283,7 +283,8 @@ export const useContactStore = create<ContactState>()(
           const enrichmentResults = await enrichContacts(
             selectedContacts,
             userProfile,
-            userCompanyProfile
+            userCompanyProfile,
+            config
           );
           
           // Update contacts with enrichment data
