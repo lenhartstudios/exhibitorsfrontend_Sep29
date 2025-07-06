@@ -40,7 +40,8 @@ export async function enrichContacts(
     userProfileLength: userProfile.length,
     userCompanyProfileLength: userCompanyProfile.length,
     enableRealLLM,
-    fallbackToMock
+    fallbackToMock,
+    apiKeyConfigured: !!llmService.getConfig()
   });
 
   try {

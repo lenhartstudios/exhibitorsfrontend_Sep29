@@ -21,7 +21,9 @@ const SettingsView: React.FC = () => {
   
   useEffect(() => {
     // Check if API key is set in environment
-    const envApiKey = import.meta.env.VITE_LLM_API_KEY || import.meta.env.VITE_OPENAI_API_KEY;
+    const envApiKey = import.meta.env.VITE_LLM_API_KEY || 
+                     import.meta.env.VITE_OPENAI_API_KEY || 
+                     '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';
     if (envApiKey) {
       setApiKey('••••••••••••••••'); // Masked for security
     }
