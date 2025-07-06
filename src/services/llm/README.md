@@ -106,9 +106,12 @@ The service includes comprehensive error handling:
 ### Environment Variables
 
 For production use, set these environment variables:
-- `VITE_LLM_API_KEY` - Your LLM provider API key
+- `VITE_LLM_API_KEY` or `VITE_OPENAI_API_KEY` - Your LLM provider API key
 - `VITE_LLM_MODEL` - Model name (optional)
 - `VITE_LLM_MAX_TOKENS` - Maximum tokens (optional)
+- `VITE_LLM_TEMPERATURE` - Temperature setting (optional)
+- `VITE_LLM_PROVIDER` - Provider type: 'openai', 'anthropic', or 'custom' (optional)
+- `VITE_LLM_BASE_URL` - Custom API base URL (optional)
 
 ### Runtime Configuration
 
