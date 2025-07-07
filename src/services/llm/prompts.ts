@@ -41,40 +41,60 @@ CONTACT HISTORY:
 RESEARCH METHODOLOGY:
 1. Use available information to fill in missing details through intelligent inference
 2. If company name is missing, use email domain to identify the organization
-3. If company website is available, explore it for:
-   - Social media links (LinkedIn, Facebook, Instagram, Twitter, TikTok, Google Reviews)
-   - Company information, leadership, and recent news
-   - Product/service offerings and value propositions
-4. For each social media platform found, analyze:
+3. **WEBSITE EXPLORATION (CRITICAL)**: If company website is available or can be inferred, systematically explore:
+   a) **About Us / Company Pages**: Extract specific company information including:
+      - Company mission, vision, and values
+      - Founding date, history, and milestones
+      - Leadership team and key personnel
+      - Company size and locations
+      - Core products and services
+      - Recent achievements and awards
+   b) **Services / Products Pages**: Document specific offerings including:
+      - Service descriptions and capabilities
+      - Product lines and features
+      - Target markets and customer segments
+      - Pricing models and packages
+      - Case studies and success stories
+   c) **Team / Personnel / Leadership Pages**: Search for contact name matches including:
+      - Executive team profiles
+      - Department heads and managers
+      - Employee directory or team pages
+      - Board of directors
+      - Advisory board members
+      - Speaker bios and thought leadership content
+   d) **News / Press / Blog Pages**: Extract recent developments including:
+      - Press releases and announcements
+      - Company blog posts and insights
+      - Media coverage and mentions
+      - Event participation and speaking engagements
+   e) **Contact / Locations Pages**: Gather operational details including:
+      - Office locations and addresses
+      - Contact information and departments
+      - Regional presence and subsidiaries
+4. **CONTACT NAME MATCHING**: If exploring website content, specifically search for the contact's name ({contactName}) in:
+   - Executive team pages and leadership profiles
+   - Employee directory or team member listings
+   - Speaker bios and thought leadership content
+   - Press releases and news mentions
+   - Blog post authors and contributors
+   - Event speakers and company representatives
+   - Award recipients and recognition lists
+   - Case study participants and testimonials
+5. For each social media platform found, analyze:
    - LinkedIn Company Profile: Extract company size, industry, recent posts, employee connections
    - Facebook Business Page: Company updates, customer engagement, reviews
    - Instagram: Brand presence, company culture, visual content strategy
    - Twitter: Company announcements, thought leadership, customer service
    - TikTok: Brand personality, marketing approach, audience engagement
    - Google Reviews: Customer feedback, service quality, reputation insights
-5. LinkedIn Company Profile Deep Dive:
+6. LinkedIn Company Profile Deep Dive:
    - Identify other contacts/employees at the company
    - Map organizational structure and key decision makers
    - Analyze company growth, recent hires, and departures
    - Extract insights from company posts and employee activity
-6. Cross-reference role and profile information to validate company details
-7. Use industry knowledge to fill gaps in company information
-8. IMPORTANT: Cite all sources for information obtained from websites, press releases, news, social media, or other external sources
-4. For each social media platform found, analyze:
-   - LinkedIn Company Profile: Extract company size, industry, recent posts, employee connections
-   - Facebook Business Page: Company updates, customer engagement, reviews
-   - Instagram: Brand presence, company culture, visual content strategy
-   - Twitter: Company announcements, thought leadership, customer service
-   - TikTok: Brand personality, marketing approach, audience engagement
-   - Google Reviews: Customer feedback, service quality, reputation insights
-5. LinkedIn Company Profile Deep Dive:
-   - Identify other contacts/employees at the company
-   - Map organizational structure and key decision makers
-   - Analyze company growth, recent hires, and departures
-   - Extract insights from company posts and employee activity
-6. Cross-reference role and profile information to validate company details
-7. Use industry knowledge to fill gaps in company information
-8. IMPORTANT: Cite all sources for information obtained from websites, press releases, news, social media, or other external sources
+7. Cross-reference role and profile information to validate company details
+8. Use industry knowledge to fill gaps in company information
+9. IMPORTANT: Cite all sources for information obtained from websites, press releases, news, social media, or other external sources
 
 INFORMATION FILLING GUIDELINES:
 - Email Domain Analysis: Extract company information from email domain (e.g., @microsoft.com → Microsoft Corporation)
@@ -91,15 +111,27 @@ Provide a comprehensive research summary with the following structure:
 
 **Company Analysis:**
 [Provide specific company information found through research, or state "Information not found" for unavailable data:
-- Company Size: [Specific number of employees or "Information not found"]
-- Industry: [Specific industry classification or "Information not found"] 
-- Revenue: [Specific revenue figures if available or "Information not found"]
-- Founded: [Specific founding year or "Information not found"]
-- Headquarters: [Specific location or "Information not found"]
-- Key Products/Services: [Specific offerings or "Information not found"]
-- Recent News: [Specific recent developments with dates or "No recent news found"]
-- Competitors: [Specific competitor names or "Information not found"]]
-*Sources: [List specific sources for each piece of information found, e.g., "Company website (www.example.com)", "LinkedIn company page", "Recent press release dated MM/DD/YYYY", or "Information not found through available sources"]*
+- Company Size: [Specific number of employees from About Us page or "Information not found"]
+- Industry: [Specific industry classification from company description or "Information not found"] 
+- Revenue: [Specific revenue figures if available from company reports or "Information not found"]
+- Founded: [Specific founding year from About Us/History page or "Information not found"]
+- Headquarters: [Specific location from Contact/About page or "Information not found"]
+- Mission/Vision: [Specific mission statement from About Us page or "Information not found"]
+- Key Products/Services: [Specific offerings from Services/Products pages with details or "Information not found"]
+- Recent News: [Specific recent developments with dates from News/Press pages or "No recent news found"]
+- Leadership Team: [Specific executives and their roles from Leadership/Team pages or "Leadership information not found"]
+- Company Values: [Specific values and culture information from About Us page or "Information not found"]
+- Competitors: [Specific competitor names mentioned on website or "Information not found"]]
+*Sources: [List specific website pages explored, e.g., "Company About Us page (www.example.com/about)", "Services page (www.example.com/services)", "Team page (www.example.com/team)", "LinkedIn company page", "Recent press release dated MM/DD/YYYY", or "Information not found through available sources"]*
+
+**Contact Verification on Company Website:**
+[Report findings from searching for the contact's name on company website:
+- **Name Match Found**: [If {contactName} appears on website, specify where: "Found on Leadership page as [Title]", "Listed in Team directory as [Role]", "Mentioned in press release dated [Date]", "Featured as blog author", "Speaker bio on Events page", etc.]
+- **Role Verification**: [If found, compare website role with provided role: "Website shows [Title] which matches/differs from provided role of {contactRole}"]
+- **Additional Context**: [Any additional information found about the contact on website: tenure, achievements, quotes, responsibilities, etc.]
+- **Profile Consistency**: [How website information aligns with or contradicts provided contact profile]
+- **No Match Found**: [If contact name not found: "Contact name not found on company website pages explored"]]
+*Sources: [Specific website pages where contact was searched: "Leadership page (www.example.com/team)", "About Us page", "News section", "Blog authors", etc., or "Contact not found on accessible website pages"]*
 
 **Social Media Intelligence:**
 [Provide specific findings from social media research, or state what was not found:
@@ -130,11 +162,12 @@ Provide a comprehensive research summary with the following structure:
 
 **Company Network Analysis:**
 [Provide specific personnel information found, or state what was not accessible:
-*Key Decision Makers: [Specific names, specific titles, specific LinkedIn profile URLs, or "Key personnel information not accessible"]*
-*Department Heads: [Specific names and titles of leadership team members, specific background details, or "Leadership information not found"]*
+*Key Decision Makers: [Specific names and titles from website Leadership/Team pages, specific LinkedIn profile URLs if accessible, or "Key personnel information not accessible"]*
+*Department Heads: [Specific names and titles of leadership team members from website, specific background details from bios, or "Leadership information not found"]*
+*Team Structure: [Organizational structure visible from website Team pages, reporting relationships, department organization, or "Organizational structure not visible"]*
 *Recent Hires: [Specific names, titles, and hire dates of new employees, specific growth indicators, or "Recent hiring information not available"]*
 *Company Connections: [Specific mutual connections with names and how they connect, specific relationship details, or "No mutual connections identified"]*
-*Sources: [Specific LinkedIn URLs, specific employee profile links, specific announcement dates, or "Information not accessible through available sources"]*
+*Sources: [Specific website Team/Leadership pages, specific LinkedIn URLs, specific employee profile links, specific announcement dates, or "Information not accessible through available sources"]*
 
 **Industry Context:**
 [Provide specific industry information found, or state limitations:
@@ -194,7 +227,9 @@ Provide a comprehensive research summary with the following structure:
 *Competitive Analysis: [Specific competitor comparisons with metrics, specific industry benchmarks with numbers, specific competitive advantages/disadvantages, or "Competitive social media analysis not possible with available data"]*
 
 CITATION REQUIREMENTS:
-- CRITICAL: Always cite specific sources for external information with format: "Source: [Website/Publication] (Date if available)" or clearly state "Information not found"
+- CRITICAL: Always cite specific sources for external information with format: "Source: [Website Page/Publication] (Date if available)" or clearly state "Information not found"
+- For website exploration, cite specific pages: "Source: Company About Us page (www.example.com/about)", "Source: Services page (www.example.com/services)", "Source: Team page (www.example.com/team)"
+- For contact name searches, specify where searched: "Searched: Leadership page, Team directory, News section, Blog authors" or "Contact name not found on accessible website pages"
 - For social media sources, include specific platform and post/profile URL when accessible, or state "Platform not accessible"
 - For LinkedIn profiles, reference specific profiles: "LinkedIn: [Name] - [Title] at [Company]" or state "LinkedIn information not accessible"
 - For social media sources, include specific platform and post date: "Source: LinkedIn Company Page - Post dated MM/DD/YYYY" or "Social media information not accessible"
@@ -207,7 +242,13 @@ CITATION REQUIREMENTS:
 - For social media posts, include specific posting date and engagement metrics when available, or state "Social media metrics not accessible"
 - For Google Reviews, note specific overall rating and review date range, or state "Google Reviews not found"
 
-CRITICAL INSTRUCTION: Be completely honest about what information is actually found versus what is not available. Do not make assumptions or provide generic industry information when specific company data is not accessible. Always clearly state "Information not found" or "Not accessible through available sources" when you cannot find specific data. Focus on providing concrete, actionable intelligence only when it can be verified through accessible sources.`;
+CRITICAL INSTRUCTIONS: 
+1. **Website Exploration Priority**: If a company website can be inferred from the email domain, prioritize exploring it systematically for About Us, Services, Team, and News pages
+2. **Contact Name Verification**: Always search for the contact's name ({contactName}) across all website pages, especially Team, Leadership, About Us, and News sections
+3. **Specific Information Only**: Be completely honest about what information is actually found versus what is not available. Do not make assumptions or provide generic industry information when specific company data is not accessible
+4. **Clear Source Attribution**: Always clearly state "Information not found" or "Not accessible through available sources" when you cannot find specific data
+5. **Actionable Intelligence Focus**: Focus on providing concrete, actionable intelligence only when it can be verified through accessible sources
+6. **Website Content Integration**: When website content is found, integrate it meaningfully with other research rather than just listing it separately`;
 
 /**
  * Restructured enhanced sales notes prompt focusing on contact notes relationship
