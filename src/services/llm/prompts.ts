@@ -506,25 +506,3 @@ RESEARCH INSTRUCTIONS:
 6. Look for recent announcements, hiring posts, or company milestones
 7. Identify key employees who are active on social media and could be additional contacts`;
 }
-
-/**
- * Infer company website from email domain (helper function)
- */
-function inferCompanyWebsite(domain: string): string {
-  if (!domain || domain === 'Not available') {
-    return 'Cannot determine website';
-  }
-  
-  // Handle common email providers
-  const commonProviders = [
-    'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com',
-    'icloud.com', 'protonmail.com', 'mail.com', 'yandex.com'
-  ];
-  
-  if (commonProviders.includes(domain.toLowerCase())) {
-    return 'Personal email (no company website)';
-  }
-  
-  // For business domains, assume website is www.domain
-  return `www.${domain}`;
-}
