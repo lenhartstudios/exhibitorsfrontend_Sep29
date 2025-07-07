@@ -90,7 +90,7 @@ export const useContactStore = create<ContactState>()(
             if (list.id === listId) {
               return {
                 ...list,
-                contacts: [...list.contacts, ...contacts],
+                contacts: [...list.contacts, ...contactsWithHistory],
               };
             }
             return list;

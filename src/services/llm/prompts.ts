@@ -1,4 +1,5 @@
 import { Contact } from '../../types';
+import { generateContactHistorySummary } from '../../utils/contactHistoryUtils';
 
 export interface EnrichmentPromptVariables {
   contactName: string;
@@ -11,6 +12,10 @@ export interface EnrichmentPromptVariables {
   userCompanyProfile: string;
   userCompanyName: string;
   userExpertise: string;
+  emailDomain: string;
+  inferredCompanyFromEmail: string;
+  companyWebsite: string;
+  contactHistorySummary: string;
 }
 
 /**
@@ -26,12 +31,23 @@ CONTACT INFORMATION:
 - Profile: {contactProfile}
 - Notes: {contactNotes}
 
-RESEARCH INSTRUCTIONS:
-1. Analyze the contact's company and industry context
-2. Research recent company developments, news, or initiatives
-3. Identify potential business challenges they might be facing
-4. Understand their role's typical responsibilities and decision-making authority
-5. Find relevant industry trends that could impact their business
+CONTACT HISTORY:
+{contactHistorySummary}
+
+RESEARCH METHODOLOGY:
+1. Use available information to fill in missing details through intelligent inference
+2. If company name is missing, use email domain to identify the organization
+3. If company website is available, reference it for company information
+4. Cross-reference role and profile information to validate company details
+5. Use industry knowledge to fill gaps in company information
+6. IMPORTANT: Cite all sources for information obtained from websites, press releases, news, or other external sources
+
+INFORMATION FILLING GUIDELINES:
+- Email Domain Analysis: Extract company information from email domain (e.g., @microsoft.com → Microsoft Corporation)
+- Company Website Inference: Convert email domain to likely website (e.g., @acme.com → www.acme.com)
+- Role-Based Inference: Use job title to infer company size, industry, and structure
+- Profile Cross-Reference: Validate and enhance company details using profile information
+- Industry Context: Apply industry knowledge to fill reasonable gaps
 
 OUTPUT FORMAT:
 Provide a comprehensive research summary in the following structure:
@@ -69,6 +85,9 @@ PROSPECT INFORMATION:
 - Profile: {contactProfile}
 - Original Notes: {contactNotes}
 
+CONTACT HISTORY ACROSS LISTS:
+{contactHistorySummary}
+
 YOUR COMPANY INFORMATION:
 - Company: {userCompanyName}
 - Your Profile: {userProfile}
@@ -93,8 +112,15 @@ Create enhanced sales notes in this structure:
 **Strategic Value:**
 [Why this prospect is valuable and how they align with our business objectives]
 
-**Business Case:**
-[Compelling reasons for engagement, potential ROI, and mutual benefits]
+**Historical Context Analysis:**
+[Analysis of the contact's history across different lists and previous email interactions:
+- How does their appearance in multiple lists inform our understanding?
+- What can we learn from previous email interactions and responses?
+- How should we reference or build upon previous communications?
+- What patterns emerge from their engagement history?]
+
+**Enhanced Value Proposition:**
+[Based on the connection between notes and research, what specific value can we offer? How do our capabilities address both the noted needs/interests and the research-revealed opportunities?]
 
 **Market Timing:**
 [Why now is the right time to engage, urgency factors, market conditions]
@@ -115,13 +141,13 @@ Write from the perspective of a senior sales professional briefing a CEO. Focus 
  */
 export function generatePrompt(template: string, variables: EnrichmentPromptVariables): string {
   let prompt = template;
-  
+
   // Replace all variables in the template
   Object.entries(variables).forEach(([key, value]) => {
     const placeholder = `{${key}}`;
     prompt = prompt.replace(new RegExp(placeholder, 'g'), value || 'Not provided');
   });
-  
+
   return prompt;
 }
 
@@ -131,14 +157,26 @@ export function generatePrompt(template: string, variables: EnrichmentPromptVari
 export function extractPromptVariables(
   contact: Contact,
   userProfile: string,
-  userCompanyProfile: string
+  userCompanyProfile: string,
+  allLists?: any[],
+  allEmails?: Record<string, any>,
 ): EnrichmentPromptVariables {
   // Extract company name from user company profile
   const userCompanyName = extractCompanyName(userCompanyProfile);
-  
+
   // Extract expertise from user profile
   const userExpertise = extractExpertise(userProfile);
-  
+
+  // Extract email domain and infer company information
+  const emailDomain = extractEmailDomain(contact.email);
+  const inferredCompanyFromEmail = inferCompanyFromEmailDomain(emailDomain);
+  const companyWebsite = inferCompanyWebsite(emailDomain);
+
+  // Generate contact history summary
+  const contactHistorySummary = contact.contactHistory
+    ? generateContactHistorySummary(contact.contactHistory)
+    : 'No previous contact history found in the system.';
+
   return {
     contactName: contact.name || 'Not provided',
     contactEmail: contact.email || 'Not provided',
@@ -149,7 +187,11 @@ export function extractPromptVariables(
     userProfile: userProfile || 'Not provided',
     userCompanyProfile: userCompanyProfile || 'Not provided',
     userCompanyName,
-    userExpertise
+    userExpertise,
+    emailDomain,
+    inferredCompanyFromEmail,
+    companyWebsite,
+    contactHistorySummary,
   };
 }
 
@@ -158,21 +200,21 @@ export function extractPromptVariables(
  */
 function extractCompanyName(userCompanyProfile: string): string {
   if (!userCompanyProfile) return 'our company';
-  
+
   const sentences = userCompanyProfile.split('.');
   const firstSentence = sentences[0] || userCompanyProfile;
-  
+
   // Look for company indicators
-  const companyIndicators = ['company', 'corporation', 'inc', 'llc', 'ltd', 'we are', 'we\'re'];
+  const companyIndicators = ['company', 'corporation', 'inc', 'llc', 'ltd', 'we are', "we're"];
   const words = firstSentence.toLowerCase().split(' ');
-  
+
   for (let i = 0; i < words.length; i++) {
-    if (companyIndicators.some(indicator => words[i].includes(indicator))) {
+    if (companyIndicators.some((indicator) => words[i].includes(indicator))) {
       // Try to extract company name from context
       if (i > 0) return words.slice(0, i).join(' ');
     }
   }
-  
+
   return 'our company';
 }
 
@@ -181,17 +223,28 @@ function extractCompanyName(userCompanyProfile: string): string {
  */
 function extractExpertise(userProfile: string): string {
   if (!userProfile) return 'business solutions';
-  
+
   const expertiseKeywords = [
-    'technology', 'software', 'consulting', 'finance', 'marketing', 'sales',
-    'operations', 'strategy', 'digital transformation', 'analytics', 'automation',
-    'cloud', 'security', 'data', 'AI', 'machine learning'
+    'technology',
+    'software',
+    'consulting',
+    'finance',
+    'marketing',
+    'sales',
+    'operations',
+    'strategy',
+    'digital transformation',
+    'analytics',
+    'automation',
+    'cloud',
+    'security',
+    'data',
+    'AI',
+    'machine learning',
   ];
-  
+
   const profileLower = userProfile.toLowerCase();
-  const foundExpertise = expertiseKeywords.filter(keyword => 
-    profileLower.includes(keyword)
-  );
-  
+  const foundExpertise = expertiseKeywords.filter((keyword) => profileLower.includes(keyword));
+
   return foundExpertise.length > 0 ? foundExpertise.slice(0, 3).join(', ') : 'business solutions';
 }

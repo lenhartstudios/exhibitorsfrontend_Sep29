@@ -65,6 +65,56 @@ const ContactCard: React.FC<ContactCardProps> = ({
     !coreFields.includes(key) && value && value !== 'Blank' && value !== ''
   );
   
+  const toggleSectionExpansion = (section: string) => {
+    const newExpanded = new Set(expandedSections);
+    if (newExpanded.has(section)) {
+      newExpanded.delete(section);
+    } else {
+      newExpanded.add(section);
+    }
+    setExpandedSections(newExpanded);
+  };
+  
+  const openModal = (title: string, content: string, icon: React.ReactNode) => {
+    setModalContent({ title, content, icon });
+  };
+  
+  const closeModal = () => {
+    setModalContent(null);
+  };
+  
+  const formatContactHistory = (history: any[]): string => {
+    if (!history || history.length === 0) {
+      return 'No contact history available.';
+    }
+    
+    let formatted = 'CONTACT HISTORY ACROSS LISTS:\n\n';
+    
+    history.forEach((entry, index) => {
+      formatted += `${index + 1}. List: "${entry.listName}"\n`;
+      formatted += `   Added: ${new Date(entry.dateAdded).toLocaleDateString()}\n`;
+      
+      if (entry.emailsGenerated && entry.emailsGenerated.length > 0) {
+        formatted += `   Emails Generated: ${entry.emailsGenerated.length}\n`;
+        entry.emailsGenerated.forEach((email: any, emailIndex: number) => {
+          formatted += `   ${emailIndex + 1}. Generated: ${new Date(email.generatedAt).toLocaleDateString()}\n`;
+          formatted += `      Tone: ${email.tone || 'Standard'}\n`;
+          formatted += `      Preview: ${email.emailContent.substring(0, 200)}...\n\n`;
+        });
+      } else {
+        formatted += `   Emails Generated: None\n`;
+      }
+      
+      if (entry.notes) {
+        formatted += `   Original Notes: ${entry.notes}\n`;
+      }
+      
+      formatted += '\n';
+    });
+    
+    return formatted;
+  };
+  
   return (
     <div className={`bg-white rounded-xl border-2 transition-all duration-200 hover:shadow-lg ${
       isSelected 

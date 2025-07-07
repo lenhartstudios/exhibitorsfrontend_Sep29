@@ -20,6 +20,22 @@ export interface Contact {
   [key: string]: any; // to hold any fields from imported spreadsheet
 }
 
+export interface ContactHistoryEntry {
+  listId: string;
+  listName: string;
+  dateAdded: string;
+  emailsGenerated: EmailHistoryEntry[];
+  notes?: string;
+}
+
+export interface EmailHistoryEntry {
+  emailId: string;
+  generatedAt: string;
+  emailContent: string;
+  parameters: EmailGenerationParams;
+  tone?: 'Formal' | 'Casual' | 'Pirate';
+}
+
 export interface ContactList {
   id: string;
   name: string;
