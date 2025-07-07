@@ -1,5 +1,13 @@
 import { Contact } from '../../types';
 import { generateContactHistorySummary } from '../utils/contactHistoryUtils';
+import { callLLM } from './llm/llmService';
+
+export interface EnrichmentConfig {
+  userProfile: string;
+  userCompanyProfile: string;
+  apiKey?: string;
+  model?: string;
+}
 
 export interface EnrichmentPromptVariables {
   contactName: string;
@@ -396,4 +404,74 @@ function extractExpertise(userProfile: string): string {
   );
   
   return foundExpertise.length > 0 ? foundExpertise.slice(0, 3).join(', ') : 'business solutions';
+}
+
+/**
+ * Enrich contacts with AI-generated research and enhanced notes
+ */
+export async function enrichContacts(
+  contacts: Contact[],
+  config: EnrichmentConfig,
+  onProgress?: (progress: number) => void
+): Promise<Contact[]> {
+  const enrichedContacts: Contact[] = [];
+  
+  for (let i = 0; i < contacts.length; i++) {
+    const contact = contacts[i];
+    
+    try {
+      // Extract variables for prompt generation
+      const variables = extractPromptVariables(
+        contact,
+        config.userProfile,
+        config.userCompanyProfile
+      );
+      
+      // Generate research prompt
+      const researchPrompt = generatePrompt(RESEARCH_PROMPT, variables);
+      
+      // Call LLM for research
+      const researchResult = await callLLM(researchPrompt, {
+        apiKey: config.apiKey,
+        model: config.model || 'gpt-4o-mini'
+      });
+      
+      // Generate enhanced notes prompt
+      const notesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, variables);
+      
+      // Call LLM for enhanced notes
+      const notesResult = await callLLM(notesPrompt, {
+        apiKey: config.apiKey,
+        model: config.model || 'gpt-4o-mini'
+      });
+      
+      // Create enriched contact
+      const enrichedContact: Contact = {
+        ...contact,
+        aiResearch: researchResult,
+        aiNotes: notesResult,
+        enrichedAt: new Date().toISOString()
+      };
+      
+      enrichedContacts.push(enrichedContact);
+      
+      // Report progress
+      if (onProgress) {
+        onProgress(((i + 1) / contacts.length) * 100);
+      }
+      
+    } catch (error) {
+      console.error(`Error enriching contact ${contact.name}:`, error);
+      
+      // Add contact without enrichment on error
+      enrichedContacts.push({
+        ...contact,
+        aiResearch: `Error during enrichment: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        aiNotes: 'Enrichment failed - please try again',
+        enrichedAt: new Date().toISOString()
+      });
+    }
+  }
+  
+  return enrichedContacts;
 }
