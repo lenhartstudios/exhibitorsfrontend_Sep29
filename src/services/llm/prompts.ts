@@ -90,18 +90,26 @@ Provide a comprehensive research summary with the following structure:
 [Complete contact overview using all available and inferred information]
 
 **Company Analysis:**
-[Detailed company information combining provided data with intelligent inference]
-*Sources: [List specific sources if external information was referenced, e.g., "Company website (www.example.com)", "LinkedIn company page", "Recent press release dated MM/DD/YYYY"]*
+[Provide specific company information found through research, or state "Information not found" for unavailable data:
+- Company Size: [Specific number of employees or "Information not found"]
+- Industry: [Specific industry classification or "Information not found"] 
+- Revenue: [Specific revenue figures if available or "Information not found"]
+- Founded: [Specific founding year or "Information not found"]
+- Headquarters: [Specific location or "Information not found"]
+- Key Products/Services: [Specific offerings or "Information not found"]
+- Recent News: [Specific recent developments with dates or "No recent news found"]
+- Competitors: [Specific competitor names or "Information not found"]]
+*Sources: [List specific sources for each piece of information found, e.g., "Company website (www.example.com)", "LinkedIn company page", "Recent press release dated MM/DD/YYYY", or "Information not found through available sources"]*
 
 **Social Media Intelligence:**
-[Analysis of company's social media presence and insights gathered]
-*LinkedIn Company Profile: [Company size, recent posts, key employees identified]*
-*Facebook: [Business page insights, customer engagement patterns]*
-*Instagram: [Brand presence, company culture insights]*
-*Twitter: [Recent announcements, thought leadership content]*
-*TikTok: [Brand personality, marketing approach]*
-*Google Reviews: [Customer sentiment, service quality feedback]*
-*Sources: [Cite specific social media profiles and posts with dates]*
+[Provide specific findings from social media research, or state what was not found:
+*LinkedIn Company Profile: [Specific company size (e.g., "251-500 employees"), specific recent posts with dates, specific key employees identified with titles, or "LinkedIn profile not found/accessible"]*
+*Facebook: [Specific business page insights, specific customer engagement examples, specific follower count, or "Facebook page not found"]*
+*Instagram: [Specific brand presence details, specific recent posts, specific follower count, or "Instagram account not found"]*
+*Twitter: [Specific recent announcements with dates, specific thought leadership examples, specific follower count, or "Twitter account not found"]*
+*TikTok: [Specific content examples, specific follower count, specific engagement metrics, or "TikTok account not found"]*
+*Google Reviews: [Specific overall rating (e.g., "4.2/5 stars"), specific number of reviews, specific common feedback themes with examples, or "No Google Reviews found"]*
+*Sources: [Cite specific social media URLs and dates of posts/reviews referenced, or "Platform not found/accessible"]*
 
 **LinkedIn Company Network:**
 [Other contacts and employees identified at the company through LinkedIn]
@@ -121,58 +129,85 @@ Provide a comprehensive research summary with the following structure:
 *Sources: [Cite specific social media URLs and dates of posts/reviews referenced]*
 
 **Company Network Analysis:**
-[Other contacts and key personnel identified through LinkedIn and social media]
-*Key Decision Makers: [Names, roles, and LinkedIn profiles of identified contacts]*
-*Department Heads: [Leadership team members and their backgrounds]*
-*Recent Hires: [New employees that might indicate company growth or new initiatives]*
-*Company Connections: [Mutual connections or relationships that could facilitate introductions]*
-*Sources: [LinkedIn company page, employee profiles, company announcements]*
+[Provide specific personnel information found, or state what was not accessible:
+*Key Decision Makers: [Specific names, specific titles, specific LinkedIn profile URLs, or "Key personnel information not accessible"]*
+*Department Heads: [Specific names and titles of leadership team members, specific background details, or "Leadership information not found"]*
+*Recent Hires: [Specific names, titles, and hire dates of new employees, specific growth indicators, or "Recent hiring information not available"]*
+*Company Connections: [Specific mutual connections with names and how they connect, specific relationship details, or "No mutual connections identified"]*
+*Sources: [Specific LinkedIn URLs, specific employee profile links, specific announcement dates, or "Information not accessible through available sources"]*
 
 **Industry Context:**
-[Current industry trends, challenges, and opportunities relevant to their sector]
-*Sources: [Cite industry reports, news articles, or market research if referenced]*
+[Provide specific industry information found, or state limitations:
+- Current Market Size: [Specific market size figures with dates, or "Market size data not found"]
+- Growth Rate: [Specific growth percentages with time periods, or "Growth data not available"]
+- Key Trends: [Specific trends with supporting data and dates, or "Current trend data not accessible"]
+- Major Challenges: [Specific challenges with examples and sources, or "Industry challenge data not found"]
+- Regulatory Changes: [Specific regulatory updates with dates and details, or "No recent regulatory information found"]
+- Technology Disruptions: [Specific technologies and their impact with examples, or "Technology disruption data not available"]]
+*Sources: [Cite specific industry reports with dates, specific news articles with publication dates, specific market research with sources, or "Industry data not accessible through available sources"]*
 
 **Role & Responsibilities:**
-[Analysis of the contact's position, typical responsibilities, and decision-making authority]
-*Sources: [Reference job description sources, industry standards, or company organizational charts if available]*
+[Provide specific role information found, or state what is not available:
+- Typical Responsibilities: [Specific responsibilities for this role at this company size/industry, or "Role-specific responsibilities not found"]
+- Decision-Making Authority: [Specific budget ranges, approval levels, or decision scope, or "Decision authority information not available"]
+- Reporting Structure: [Specific reporting relationships, team size, or organizational position, or "Organizational structure not accessible"]
+- Performance Metrics: [Specific KPIs or success metrics for this role, or "Performance metrics not found"]
+- Industry Benchmarks: [Specific salary ranges, role variations, or industry standards, or "Benchmark data not available"]]
+*Sources: [Reference specific job description sources, specific industry salary surveys, specific company organizational charts, or "Role information not accessible through available sources"]*
 
 **Recent Developments:**
-[Company news, initiatives, funding, partnerships, or significant changes discovered through web and social media research]
-*Sources: [Cite specific news articles, press releases, SEC filings, company announcements, social media posts with dates]*
-*Social Media Updates: [Recent posts, campaigns, or announcements across platforms]*
-*News Coverage: [External media coverage, industry recognition, partnerships]*
-*LinkedIn Activity: [Company posts, employee updates, hiring announcements]*
-*Sources: [Cite specific news articles, press releases, social media posts, SEC filings, or company announcements with dates and URLs]*
+[Provide specific recent developments found, or state what was not found:
+- Funding/Financial: [Specific funding rounds with amounts and dates, specific financial results with figures, or "No recent financial news found"]
+- Partnerships: [Specific partnership announcements with partner names and dates, specific collaboration details, or "No recent partnerships announced"]
+- Product Launches: [Specific product/service launches with names and dates, specific feature updates, or "No recent product announcements found"]
+- Leadership Changes: [Specific executive appointments/departures with names and dates, specific organizational changes, or "No recent leadership changes found"]
+- Awards/Recognition: [Specific awards with names and dates, specific industry recognition with details, or "No recent awards or recognition found"]
+- Expansion/Growth: [Specific office openings, market expansions, or hiring announcements with details and dates, or "No recent expansion news found"]]
+*Sources: [Cite specific news articles with publication dates and URLs, specific press releases with dates, specific social media posts with timestamps, specific SEC filings with dates, or "No recent developments found through available sources"]*
+*Social Media Updates: [Specific recent posts with dates and engagement metrics, specific campaigns with details, specific announcements with timestamps, or "No recent social media activity found"]*
+*News Coverage: [Specific media coverage with publication names and dates, specific industry recognition with award names, specific partnerships with details, or "No recent news coverage found"]*
+*LinkedIn Activity: [Specific company posts with dates and engagement, specific employee updates with details, specific hiring announcements with positions and dates, or "No recent LinkedIn activity found"]*
 
 **Business Intelligence:**
-[Strategic insights about potential challenges, opportunities, and business priorities]
-*Sources: [Reference market analysis, competitor information, or industry reports]*
+[Provide specific strategic insights found, or state limitations:
+- Current Challenges: [Specific challenges identified with supporting evidence and sources, or "Current challenges not identified through available research"]
+- Growth Opportunities: [Specific opportunities with market data and supporting evidence, or "Growth opportunities not identified through available sources"]
+- Competitive Position: [Specific competitive advantages/disadvantages with examples and data, or "Competitive analysis not available through accessible sources"]
+- Strategic Priorities: [Specific strategic initiatives with details and timelines, or "Strategic priorities not identified through available research"]
+- Market Position: [Specific market share data, positioning details, or ranking information, or "Market position data not available"]
+- Investment Focus: [Specific areas of investment with amounts and timelines, or "Investment information not found"]]
+*Sources: [Reference specific market analysis reports with dates, specific competitor information with sources, specific industry reports with publication details, or "Strategic intelligence not accessible through available sources"]*
 
 **Data Completeness Assessment:**
-[Summary of information gaps filled through inference and confidence level of inferred data]
+[Provide honest assessment of research completeness:
+- Information Found: [List specific categories where concrete information was discovered]
+- Information Not Found: [List specific categories where information was not accessible or available]
+- Confidence Levels: [Rate confidence in found information as High/Medium/Low with explanations]
+- Research Limitations: [Explain specific limitations encountered (paywall restrictions, private profiles, etc.)]
+- Recommended Follow-up: [Suggest specific additional research methods or sources to fill gaps]]
 
 **Social Media Strategy Assessment:**
-[Analysis of company's digital presence and social media strategy effectiveness]
-*Platform Presence: [Which platforms they're active on and engagement levels]*
-*Content Strategy: [Types of content shared, posting frequency, audience engagement]*
-*Brand Positioning: [How they position themselves across different platforms]*
-*Competitive Analysis: [How their social presence compares to industry standards]*
+[Provide specific social media analysis or state what was not accessible:
+*Platform Presence: [Specific platforms with account names, specific follower counts, specific posting frequency (e.g., "3 posts per week"), specific engagement rates, or "Social media presence not found/accessible"]*
+*Content Strategy: [Specific content types with examples, specific posting schedules, specific audience engagement metrics with numbers, or "Content strategy not analyzable through available access"]*
+*Brand Positioning: [Specific brand messaging examples, specific tone and voice characteristics, specific positioning statements, or "Brand positioning not determinable through accessible content"]*
+*Competitive Analysis: [Specific competitor comparisons with metrics, specific industry benchmarks with numbers, specific competitive advantages/disadvantages, or "Competitive social media analysis not possible with available data"]*
 
 CITATION REQUIREMENTS:
-- Always cite sources for external information with format: "Source: [Website/Publication] (Date if available)"
-- For social media sources, include platform and post/profile URL when possible
-- For LinkedIn profiles, reference specific profiles: "LinkedIn: [Name] - [Title] at [Company]"
-- For social media sources, include platform and post date: "Source: LinkedIn Company Page - Post dated MM/DD/YYYY"
-- For LinkedIn contacts, reference: "Source: LinkedIn Profile - [Name] ([Title])"
-- For inferred information, note: "Inferred from: [basis for inference]"
-- For general industry knowledge, note: "Based on: Industry standards/Common practices"
-- Include website URLs when referencing company websites or specific pages
-- Include social media URLs when referencing specific posts or profiles
-- Date all news sources and press releases when possible
-- For social media posts, include posting date and engagement metrics when available
-- For Google Reviews, note overall rating and review date range
+- CRITICAL: Always cite specific sources for external information with format: "Source: [Website/Publication] (Date if available)" or clearly state "Information not found"
+- For social media sources, include specific platform and post/profile URL when accessible, or state "Platform not accessible"
+- For LinkedIn profiles, reference specific profiles: "LinkedIn: [Name] - [Title] at [Company]" or state "LinkedIn information not accessible"
+- For social media sources, include specific platform and post date: "Source: LinkedIn Company Page - Post dated MM/DD/YYYY" or "Social media information not accessible"
+- For LinkedIn contacts, reference specific profiles: "Source: LinkedIn Profile - [Name] ([Title])" or "Contact information not accessible"
+- For unavailable information, clearly state: "Information not found through available sources" rather than making assumptions
+- For general industry knowledge, note: "Based on: Industry standards/Common practices" only when specific data is not available
+- Include specific website URLs when referencing company websites or specific pages, or state "Website not accessible"
+- Include specific social media URLs when referencing specific posts or profiles, or state "Social media not accessible"
+- Date all news sources and press releases when possible, or state "Recent news not found"
+- For social media posts, include specific posting date and engagement metrics when available, or state "Social media metrics not accessible"
+- For Google Reviews, note specific overall rating and review date range, or state "Google Reviews not found"
 
-Keep research factual and clearly distinguish between verified information and intelligent inference. Focus on actionable business intelligence that would be valuable for sales outreach.`;
+CRITICAL INSTRUCTION: Be completely honest about what information is actually found versus what is not available. Do not make assumptions or provide generic industry information when specific company data is not accessible. Always clearly state "Information not found" or "Not accessible through available sources" when you cannot find specific data. Focus on providing concrete, actionable intelligence only when it can be verified through accessible sources.`;
 
 /**
  * Restructured enhanced sales notes prompt focusing on contact notes relationship
