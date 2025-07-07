@@ -311,7 +311,7 @@ export function extractPromptVariables(
 /**
  * Extract company name from user company profile
  */
-function extractCompanyName(userCompanyProfile: string): string {
+export function extractCompanyName(userCompanyProfile: string): string {
   if (!userCompanyProfile) return 'our company';
 
   const sentences = userCompanyProfile.split('.');
@@ -334,7 +334,7 @@ function extractCompanyName(userCompanyProfile: string): string {
 /**
  * Extract expertise from user profile
  */
-function extractExpertise(userProfile: string): string {
+export function extractExpertise(userProfile: string): string {
   if (!userProfile) return 'business solutions';
 
   const expertiseKeywords = [
@@ -354,6 +354,18 @@ function extractExpertise(userProfile: string): string {
     'data',
     'AI',
     'machine learning',
+    'artificial intelligence',
+    'cybersecurity',
+    'fintech',
+    'healthcare',
+    'manufacturing',
+    'retail',
+    'logistics',
+    'supply chain',
+    'human resources',
+    'legal',
+    'compliance',
+    'risk management',
   ];
 
   const profileLower = userProfile.toLowerCase();
