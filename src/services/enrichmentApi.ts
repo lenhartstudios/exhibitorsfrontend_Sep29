@@ -328,7 +328,7 @@ function inferCompanyFromEmailDomain(domain: string): string {
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
   
-  return \`${formattedName} (inferred from email domain)`;
+  return `${formattedName} (inferred from email domain)`;
 }
 
 /**
@@ -350,7 +350,7 @@ function inferCompanyWebsite(domain: string): string {
   }
   
   // For business domains, assume website is www.domain
-  return \`www.${domain} (inferred from email domain)`;
+  return `www.${domain} (inferred from email domain)`;
 }
 
 /**
