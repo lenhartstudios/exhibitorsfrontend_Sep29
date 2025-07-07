@@ -135,7 +135,7 @@ Keep research factual and clearly distinguish between verified information and i
 /**
  * Restructured enhanced sales notes prompt focusing on contact notes relationship
  */
-export const ENHANCED_NOTES_PROMPT = \`You are an expert sales strategist and business development professional. Your primary task is to analyze the relationship between the research findings and the original contact notes to create strategic sales insights.
+export const ENHANCED_NOTES_PROMPT = `You are an expert sales strategist and business development professional. Your primary task is to analyze the relationship between the research findings and the original contact notes to create strategic sales insights.
 
 PROSPECT INFORMATION:
 - Name: {contactName}
