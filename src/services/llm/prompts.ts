@@ -419,7 +419,7 @@ function inferCompanyWebsite(domain: string): string {
 /**
  * Extract company name from user company profile
  */
-function extractCompanyName(userCompanyProfile: string): string {
+export function extractCompanyName(userCompanyProfile: string): string {
   if (!userCompanyProfile) return 'our company';
   
   const sentences = userCompanyProfile.split('.');
@@ -439,6 +439,27 @@ function extractCompanyName(userCompanyProfile: string): string {
   return 'our company';
 }
 
+/**
+ * Extract expertise from user profile
+ */
+export function extractExpertise(userProfile: string): string {
+  if (!userProfile) return 'business solutions';
+  
+  const expertiseKeywords = [
+    'technology', 'software', 'consulting', 'finance', 'marketing', 'sales',
+    'operations', 'strategy', 'digital transformation', 'analytics', 'automation',
+    'cloud', 'security', 'data', 'AI', 'machine learning', 'artificial intelligence',
+    'cybersecurity', 'fintech', 'healthcare', 'manufacturing', 'retail', 'logistics',
+    'supply chain', 'human resources', 'legal', 'compliance', 'risk management'
+  ];
+  
+  const profileLower = userProfile.toLowerCase();
+  const foundExpertise = expertiseKeywords.filter(keyword => 
+    profileLower.includes(keyword)
+  );
+  
+  return foundExpertise.length > 0 ? foundExpertise.slice(0, 3).join(', ') : 'business solutions';
+}
 /**
  * Generate social media profiles summary for research
  */

@@ -6,7 +6,9 @@ import {
   ENHANCED_NOTES_PROMPT, 
   generatePrompt, 
   extractPromptVariables,
-  EnrichmentPromptVariables 
+  EnrichmentPromptVariables,
+  extractCompanyName,
+  extractExpertise
 } from './llm/prompts';
 
 export interface EnrichmentConfig {
