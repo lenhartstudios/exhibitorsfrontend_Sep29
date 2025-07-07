@@ -66,6 +66,8 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     const requestBody: any = {
       userCompanyProfile: params.userCompanyProfile,
       userProfile: params.userProfile,
+      userCallToAction: params.userCallToAction,
+      userCalendarLink: params.userCalendarLink,
       prospectName: params.prospectName,
       prospectProfile: params.prospectProfile,
       prospectCompany: params.prospectCompany,
@@ -177,7 +179,8 @@ Note: This is a fallback email generated due to CORS restrictions. For full API 
 
     // Provide a fallback email if the API fails
     console.log('Generating fallback email...');
-    return `Dear ${params.prospectName},
+    
+    const fallbackEmail = `Dear ${params.prospectName},
 
 I hope this email finds you well. I'm reaching out from ${params.userCompanyProfile.split('.')[0] || 'our company'} regarding potential collaboration opportunities.
 
@@ -187,12 +190,16 @@ ${params.prospectProfile ? `I noticed your background in ${params.prospectProfil
 
 ${params.prospectNotes ? `Additional context: ${params.prospectNotes.substring(0, 100)}...` : ''}
 
-I'd love to schedule a brief call to discuss how we might work together.
+${params.userCallToAction || "I'd love to schedule a brief call to discuss how we might work together."}
+
+${params.userCalendarLink ? `You can book a convenient time here: ${params.userCalendarLink}` : ''}
 
 Best regards,
 ${params.userProfile.split('.')[0] || 'Your Name'}
 
 ---
 Note: This is a fallback email generated due to API connectivity issues. Please check your network connection and API configuration.`;
+
+    return fallbackEmail;
   }
 }

@@ -12,6 +12,8 @@ export interface EnrichmentPromptVariables {
   userCompanyProfile: string;
   userCompanyName: string;
   userExpertise: string;
+  userCallToAction: string;
+  userCalendarLink: string;
   emailDomain: string;
   inferredCompanyFromEmail: string;
   companyWebsite: string;
@@ -182,6 +184,8 @@ YOUR COMPANY INFORMATION:
 - Your Profile: {userProfile}
 - Company Profile: {userCompanyProfile}
 - Expertise Areas: {userExpertise}
+- Call to Action: {userCallToAction}
+- Calendar Link: {userCalendarLink}
 
 ANALYSIS FOCUS:
 Your primary objective is to analyze how the research findings (including social media insights and LinkedIn company network analysis) relate to and enhance the original contact notes. Create strategic insights that connect the dots between what was noted about this contact and what the research reveals.
@@ -267,6 +271,8 @@ export function extractPromptVariables(
   contact: Contact,
   userProfile: string,
   userCompanyProfile: string,
+  userCallToAction?: string,
+  userCalendarLink?: string,
   allLists?: any[],
   allEmails?: Record<string, any>,
 ): EnrichmentPromptVariables {
@@ -300,6 +306,8 @@ export function extractPromptVariables(
     userCompanyProfile: userCompanyProfile || 'Not provided',
     userCompanyName,
     userExpertise,
+    userCallToAction: userCallToAction || 'Not provided',
+    userCalendarLink: userCalendarLink || 'Not provided',
     emailDomain,
     inferredCompanyFromEmail,
     companyWebsite,

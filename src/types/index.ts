@@ -60,6 +60,8 @@ export interface EmailGenerationParams {
   prospectEmail: string;
   prospectNotes: string;
   prospectRole: string;
+  userCallToAction?: string;
+  userCalendarLink?: string;
   tone?: 'Formal' | 'Casual' | 'Pirate';
   phrasesToInclude?: string[];
   phrasesToExclude?: string[];
