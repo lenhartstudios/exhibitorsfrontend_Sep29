@@ -439,6 +439,7 @@ function extractCompanyName(userCompanyProfile: string): string {
   return 'our company';
 }
 
+/**
  * Generate social media profiles summary for research
  */
 function generateSocialMediaProfilesSummary(emailDomain: string, companyName: string): string {
