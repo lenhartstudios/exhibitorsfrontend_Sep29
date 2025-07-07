@@ -14,6 +14,8 @@ import {
 export interface EnrichmentConfig {
   userProfile: string;
   userCompanyProfile: string;
+  userCallToAction?: string;
+  userCalendarLink?: string;
   enableRealLLM?: boolean;
   fallbackToMock?: boolean;
   apiKey?: string;
@@ -107,7 +109,9 @@ async function enrichContactsWithLLM(
       const variables = extractPromptVariables(
         contact,
         config.userProfile,
-        config.userCompanyProfile
+        config.userCompanyProfile,
+        config.userCallToAction,
+        config.userCalendarLink
       );
       
       // Generate research using LLM

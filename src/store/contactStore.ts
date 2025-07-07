@@ -10,6 +10,8 @@ interface ContactState {
   emails: Record<string, GeneratedEmail>;
   userCompanyProfile: string;
   userProfile: string;
+  userCallToAction: string;
+  userCalendarLink: string;
   ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
   
   // List actions
@@ -40,6 +42,8 @@ interface ContactState {
   // User profile actions
   setUserProfile: (profile: string) => void;
   setUserCompanyProfile: (profile: string) => void;
+  setUserCallToAction: (cta: string) => void;
+  setUserCalendarLink: (link: string) => void;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -49,6 +53,8 @@ export const useContactStore = create<ContactState>()(
       emails: {},
       userCompanyProfile: '',
       userProfile: '',
+      userCallToAction: '',
+      userCalendarLink: '',
       ignoredDuplicates: new Set(),
       
       createList: (name, description) => {
@@ -262,7 +268,7 @@ export const useContactStore = create<ContactState>()(
       },
       
       enrichContactsInList: async (listId, contactIds, config = {}) => {
-        const { lists, userCompanyProfile, userProfile } = get();
+        const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
         
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -293,7 +299,9 @@ export const useContactStore = create<ContactState>()(
             {
               ...config,
               userProfile,
-              userCompanyProfile
+              userCompanyProfile,
+              userCallToAction,
+              userCalendarLink
             }
           );
           
@@ -330,7 +338,7 @@ export const useContactStore = create<ContactState>()(
       },
       
       generateEmails: async (listId, contactIds) => {
-        const { lists, userCompanyProfile, userProfile } = get();
+        const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
         
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -358,6 +366,8 @@ export const useContactStore = create<ContactState>()(
           const params: EmailGenerationParams = {
             userCompanyProfile,
             userProfile,
+            userCallToAction,
+            userCalendarLink,
             prospectName: contact.name,
             prospectProfile: contact.profile,
             prospectCompany: contact.company,
@@ -407,7 +417,7 @@ export const useContactStore = create<ContactState>()(
       },
       
       regenerateEmail: async (contactId) => {
-        const { emails, userCompanyProfile, userProfile } = get();
+        const { emails, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
         
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -423,13 +433,21 @@ export const useContactStore = create<ContactState>()(
         if (!emailData) return;
         
         try {
-          const emailContent = await generateEmail(emailData.parameters);
+          // Update parameters with current user settings
+          const updatedParams = {
+            ...emailData.parameters,
+            userCallToAction,
+            userCalendarLink
+          };
+          
+          const emailContent = await generateEmail(updatedParams);
           
           set((state) => ({
             emails: {
               ...state.emails,
               [contactId]: {
                 ...emailData,
+                parameters: updatedParams,
                 emailContent,
                 lastGeneratedAt: new Date().toISOString(),
               },
@@ -446,6 +464,14 @@ export const useContactStore = create<ContactState>()(
       
       setUserCompanyProfile: (profile) => {
         set({ userCompanyProfile: profile });
+      },
+      
+      setUserCallToAction: (cta) => {
+        set({ userCallToAction: cta });
+      },
+      
+      setUserCalendarLink: (link) => {
+        set({ userCalendarLink: link });
       },
     }),
     {

@@ -16,8 +16,12 @@ const SettingsView: React.FC = () => {
   const { 
     userProfile, 
     userCompanyProfile, 
+    userCallToAction,
+    userCalendarLink,
     setUserProfile, 
-    setUserCompanyProfile 
+    setUserCompanyProfile,
+    setUserCallToAction,
+    setUserCalendarLink
   } = useContactStore();
   
   useEffect(() => {
@@ -267,6 +271,40 @@ const SettingsView: React.FC = () => {
               />
               <p className="text-xs text-gray-500 mt-1">
                 This information will be used to customize emails to your prospects
+              </p>
+            </div>
+            
+            <div className="mb-4">
+              <label htmlFor="callToAction" className="block text-sm font-medium text-gray-700 mb-1">
+                Call to Action Phrase
+              </label>
+              <input
+                id="callToAction"
+                type="text"
+                value={userCallToAction}
+                onChange={(e) => setUserCallToAction(e.target.value)}
+                placeholder="e.g., Let's schedule a quick 15-minute call to discuss..."
+                className="input w-full"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                This phrase will be used in generated emails to encourage prospect engagement
+              </p>
+            </div>
+            
+            <div className="mb-6">
+              <label htmlFor="calendarLink" className="block text-sm font-medium text-gray-700 mb-1">
+                Calendar Booking Link
+              </label>
+              <input
+                id="calendarLink"
+                type="url"
+                value={userCalendarLink}
+                onChange={(e) => setUserCalendarLink(e.target.value)}
+                placeholder="https://calendly.com/your-link or https://cal.com/your-link"
+                className="input w-full"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Link to your calendar booking system (Calendly, Cal.com, etc.) for easy scheduling
               </p>
             </div>
             
