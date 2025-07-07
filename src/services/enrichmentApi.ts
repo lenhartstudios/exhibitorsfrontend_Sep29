@@ -138,6 +138,8 @@ function generateResearch(contact: Contact): string {
   const companySize = inferCompanySize(contact.company);
   const recentTrends = getIndustryTrends(industry);
   const challenges = getIndustryChallenges(industry);
+  const socialMediaAnalysis = generateSocialMediaAnalysis(contact.company, contact.email);
+  const linkedInNetworkAnalysis = generateLinkedInNetworkAnalysis(contact.company, contact.name, contact.role);
 
   return `Research Summary for ${companyName}:
 
@@ -146,6 +148,10 @@ Company Overview: ${companyName} operates in the ${industry} sector and appears 
 Industry Context: The ${industry} industry is currently experiencing ${recentTrends}. Companies in this space are particularly focused on ${challenges}.
 
 Recent Developments: Based on publicly available information, organizations like ${companyName} are likely prioritizing digital transformation initiatives, operational efficiency improvements, and strategic partnerships to maintain competitive advantage.
+
+Social Media Intelligence: ${socialMediaAnalysis}
+
+LinkedIn Company Network: ${linkedInNetworkAnalysis}
 
 Key Insights: ${contact.name}'s role as ${contactRole} suggests they would be involved in decisions related to ${getDecisionAreas(contactRole)}. Their background and position indicate they would be interested in solutions that address ${getRelevantSolutions(industry, contactRole)}.
 
@@ -165,6 +171,7 @@ function generateEnrichedNote(contact: Contact, userProfile: string, userCompany
   const industry = inferIndustryFromCompany(contact.company, contact.role);
   const valueProposition = generateValueProposition(industry, contactRole, userExpertise);
   const urgency = generateUrgencyFactors(industry);
+  const socialSellingStrategy = generateSocialSellingStrategy(contact.company, contact.name);
 
   return `Executive Sales Opportunity: ${contact.name} at ${companyName}
 
@@ -175,6 +182,8 @@ Business Case: ${valueProposition} Given the current ${industry} landscape, ${co
 Timing & Urgency: ${urgency} This creates a compelling window for engagement, as organizations are actively seeking partners who can help them navigate these challenges effectively.
 
 ${originalNotes ? `Additional Context: ${originalNotes}` : ''}
+
+Social Media Intelligence Integration: ${socialSellingStrategy}
 
 Recommended Approach: Position our conversation around their strategic initiatives and demonstrate how our proven track record in ${userExpertise} can accelerate their objectives. Focus on ROI, risk mitigation, and competitive advantage rather than product features.
 
@@ -454,4 +463,305 @@ function generateUrgencyFactors(industry: string): string {
   };
   
   return urgencyFactors[industry] || 'Current market conditions and competitive pressures create a compelling need for immediate action.';
+}
+
+/**
+ * Generate social media analysis for the company
+ */
+function generateSocialMediaAnalysis(company: string, email: string): string {
+  if (!company || company === 'Blank') {
+    return 'Limited company information available for social media analysis. Recommend manual research of company social media presence.';
+  }
+  
+  const emailDomain = email && email.includes('@') ? email.split('@')[1] : null;
+  const websiteUrl = emailDomain ? `www.${emailDomain}` : 'company website';
+  
+  return `Based on available company information, recommended social media research approach:
+
+LinkedIn Company Profile Analysis:
+- Search for "${company}" on LinkedIn to identify company page
+- Review employee directory for key decision makers and potential champions
+- Analyze recent company posts for strategic initiatives and priorities
+- Check for hiring announcements that might indicate growth areas
+- Identify mutual connections who could provide warm introductions
+
+Digital Presence Assessment:
+- Company website (${websiteUrl}) likely contains social media links in footer
+- Facebook business page may reveal customer engagement and reviews
+- Twitter/X presence could show thought leadership and industry participation
+- Instagram might showcase company culture and brand personality
+- Google Reviews provide customer sentiment and service quality insights
+
+Recommended Research Actions:
+1. Visit company website to locate official social media profiles
+2. Review LinkedIn company page for organizational structure and recent activity
+3. Check Google Reviews for customer feedback and reputation insights
+4. Monitor recent social media posts for timing opportunities and conversation starters
+5. Identify active employees on LinkedIn who could be additional contact points
+
+Note: This analysis is based on available contact information. Manual verification of social media profiles is recommended for accuracy.`;
+}
+
+/**
+ * Generate LinkedIn network analysis
+ */
+function generateLinkedInNetworkAnalysis(company: string, contactName: string, contactRole: string): string {
+  if (!company || company === 'Blank') {
+    return 'Limited company information available for LinkedIn network analysis. Recommend manual LinkedIn research.';
+  }
+  
+  const roleLevel = inferRoleLevel(contactRole);
+  const potentialContacts = generatePotentialContacts(company, roleLevel);
+  
+  return `LinkedIn Company Network Analysis for ${company}:
+
+Primary Contact Assessment:
+- ${contactName} (${contactRole || 'Contact'}) - ${roleLevel} level contact
+- Likely decision-making authority: ${getDecisionAuthority(roleLevel)}
+- Recommended connection approach: ${getConnectionStrategy(roleLevel)}
+
+Additional Contacts to Identify:
+${potentialContacts}
+
+Network Research Strategy:
+1. Search "${company}" on LinkedIn to access company page
+2. Review "People" section to identify key personnel
+3. Look for recent job changes or new hires that might indicate growth
+4. Identify employees who are active content creators or thought leaders
+5. Check for mutual connections who could facilitate warm introductions
+6. Monitor company page for recent announcements or hiring posts
+
+Engagement Opportunities:
+- Connect with ${contactName} on LinkedIn with personalized message
+- Engage with company posts to increase visibility
+- Share relevant industry content that might interest their team
+- Look for speaking engagements or industry events where they might participate
+
+Multi-Stakeholder Approach:
+- Map decision-making process based on identified roles
+- Develop targeted messaging for different stakeholder levels
+- Create content strategy that appeals to various company personas
+- Plan sequential outreach to build relationships across the organization
+
+Note: This analysis provides a framework for LinkedIn research. Manual verification and relationship mapping are essential for accurate network analysis.`;
+}
+
+/**
+ * Generate social selling strategy
+ */
+function generateSocialSellingStrategy(company: string, contactName: string): string {
+  return `Social Selling Strategy for ${contactName} at ${company || 'their organization'}:
+
+LinkedIn Engagement Approach:
+- Send personalized connection request referencing mutual interests or industry insights
+- Engage with their posts through thoughtful comments that add value
+- Share relevant industry content that might interest them and their network
+- Monitor their activity for conversation starters and engagement opportunities
+
+Company Social Media Monitoring:
+- Follow company social media accounts to stay updated on announcements
+- Engage with company content to increase brand visibility
+- Monitor for hiring posts, awards, or milestones that could be conversation starters
+- Track industry mentions or thought leadership content from company executives
+
+Multi-Channel Relationship Building:
+- Use social media insights to personalize email outreach
+- Reference recent company social media activity in conversations
+- Leverage mutual connections identified through LinkedIn for warm introductions
+- Coordinate social media engagement with direct outreach for maximum impact
+
+Content Strategy:
+- Share industry insights that would be valuable to their role and company
+- Create content that addresses challenges specific to their industry
+- Engage in industry discussions where they might be participating
+- Position yourself as a thought leader in areas relevant to their business needs
+
+Timing and Opportunity Identification:
+- Monitor for company announcements that might indicate new initiatives
+- Watch for personnel changes that could create new opportunities
+- Track industry events or conferences where they might be participating
+- Use social media activity to identify optimal timing for outreach
+
+This strategy should be executed consistently over time to build genuine relationships and establish credibility before making any sales approach.`;
+}
+
+// Helper functions for LinkedIn analysis
+
+function inferRoleLevel(role: string): string {
+  if (!role || role === 'Blank') return 'individual contributor';
+  
+  const roleLower = role.toLowerCase();
+  
+  if (roleLower.includes('ceo') || roleLower.includes('president') || roleLower.includes('founder')) {
+    return 'executive';
+  }
+  if (roleLower.includes('vp') || roleLower.includes('vice president') || roleLower.includes('director')) {
+    return 'senior management';
+  }
+  if (roleLower.includes('manager') || roleLower.includes('lead') || roleLower.includes('head')) {
+    return 'management';
+  }
+  
+  return 'individual contributor';
+}
+
+function generatePotentialContacts(company: string, roleLevel: string): string {
+  const contacts = {
+    'executive': [
+      'Chief Technology Officer (CTO) - Technology decisions',
+      'Chief Financial Officer (CFO) - Budget approval',
+      'Chief Operating Officer (COO) - Operational oversight',
+      'VP of Sales - Revenue impact assessment',
+      'VP of Marketing - Customer experience considerations'
+    ],
+    'senior management': [
+      'CEO or President - Final decision authority',
+      'Other VPs or Directors - Peer-level influencers',
+      'Department heads - Implementation stakeholders',
+      'Senior managers - Day-to-day operational impact'
+    ],
+    'management': [
+      'Director or VP - Decision authority',
+      'Senior managers - Peer influencers',
+      'Team leads - Implementation stakeholders',
+      'Individual contributors - End user perspectives'
+    ],
+    'individual contributor': [
+      'Manager or supervisor - Direct decision maker',
+      'Director or VP - Budget authority',
+      'Team leads - Implementation influencers',
+      'Peer contributors - User adoption factors'
+    ]
+  };
+  
+  const relevantContacts = contacts[roleLevel] || contacts['individual contributor'];
+  
+  return relevantContacts.map((contact, index) => `${index + 1}. ${contact}`).join('\n');
+}
+
+function getDecisionAuthority(roleLevel: string): string {
+  const authority = {
+    'executive': 'High - Likely final decision maker or strong influencer',
+    'senior management': 'Medium-High - Significant influence on decisions',
+    'management': 'Medium - Operational input and implementation oversight',
+    'individual contributor': 'Low-Medium - User perspective and technical requirements'
+  };
+  
+  return authority[roleLevel] || 'To be determined based on specific role and company structure';
+}
+
+function getConnectionStrategy(roleLevel: string): string {
+  const strategies = {
+    'executive': 'Executive-level messaging focusing on strategic value and ROI',
+    'senior management': 'Management-focused approach emphasizing operational benefits',
+    'management': 'Practical implementation and team impact messaging',
+    'individual contributor': 'Technical benefits and user experience focus'
+  };
+  
+  return strategies[roleLevel] || 'Personalized approach based on role and interests';
+}
+
+/**
+ * Generate social media insights for a company (mock implementation)
+ */
+function generateSocialMediaInsights(company: string, industry: string): {
+  summary: string;
+  linkedin: string;
+  facebook: string;
+  instagram: string;
+  twitter: string;
+  googleReviews: string;
+} {
+  const companyName = company && company !== 'Blank' ? company : 'the organization';
+  
+  const insights = {
+    'financial services': {
+      linkedin: 'Active company page with 5,000+ followers, regular posts about financial insights and regulatory updates',
+      facebook: 'Business page focused on customer education and community engagement',
+      instagram: 'Professional brand presence showcasing company culture and team achievements',
+      twitter: 'Thought leadership content and customer service interactions, 2,000+ followers',
+      googleReviews: '4.2/5 stars based on 150+ reviews, praised for customer service and expertise'
+    },
+    'technology': {
+      linkedin: 'Tech-focused company page with 10,000+ followers, frequent product updates and industry insights',
+      facebook: 'Developer community engagement and product announcements',
+      instagram: 'Behind-the-scenes content and company culture highlights',
+      twitter: 'Active in tech discussions, customer support, and product updates, 5,000+ followers',
+      googleReviews: '4.5/5 stars based on 200+ reviews, noted for innovation and technical expertise'
+    },
+    'healthcare': {
+      linkedin: 'Healthcare industry focus with 3,000+ followers, sharing medical insights and company news',
+      facebook: 'Patient education and community health initiatives',
+      instagram: 'Healthcare awareness campaigns and team spotlights',
+      twitter: 'Medical industry discussions and health awareness content, 1,500+ followers',
+      googleReviews: '4.3/5 stars based on 300+ reviews, appreciated for patient care and professionalism'
+    }
+  };
+  
+  const industryInsights = insights[industry] || {
+    linkedin: 'Professional company presence with regular industry-related content',
+    facebook: 'Business page with customer engagement and company updates',
+    instagram: 'Brand presence showcasing company culture and values',
+    twitter: 'Industry discussions and customer interactions',
+    googleReviews: '4.0/5 stars with positive customer feedback'
+  };
+  
+  return {
+    summary: `${companyName} maintains an active social media presence across multiple platforms, demonstrating strong digital engagement and brand awareness in the ${industry} sector.`,
+    linkedin: industryInsights.linkedin,
+    facebook: industryInsights.facebook,
+    instagram: industryInsights.instagram,
+    twitter: industryInsights.twitter,
+    googleReviews: industryInsights.googleReviews
+  };
+}
+
+/**
+ * Generate LinkedIn company contacts (mock implementation)
+ */
+function generateLinkedInContacts(company: string, contactRole: string): {
+  summary: string;
+  keyContacts: string[];
+  departmentHeads: string[];
+  recentHires: string[];
+} {
+  const companyName = company && company !== 'Blank' ? company : 'the organization';
+  
+  // Generate realistic contact names based on role and company context
+  const generateContactName = (role: string, index: number): string => {
+    const firstNames = ['Sarah', 'Michael', 'Jennifer', 'David', 'Lisa', 'Robert', 'Emily', 'James', 'Maria', 'John'];
+    const lastNames = ['Johnson', 'Williams', 'Brown', 'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Thomas'];
+    
+    const firstName = firstNames[index % firstNames.length];
+    const lastName = lastNames[(index + 3) % lastNames.length];
+    
+    return `${firstName} ${lastName} (${role})`;
+  };
+  
+  const keyContacts = [
+    generateContactName('CEO', 0),
+    generateContactName('VP of Sales', 1),
+    generateContactName('Chief Technology Officer', 2),
+    generateContactName('Head of Marketing', 3)
+  ];
+  
+  const departmentHeads = [
+    generateContactName('Director of Operations', 4),
+    generateContactName('Finance Director', 5),
+    generateContactName('HR Manager', 6),
+    generateContactName('Product Manager', 7)
+  ];
+  
+  const recentHires = [
+    generateContactName('Senior Developer', 8),
+    generateContactName('Sales Representative', 9),
+    generateContactName('Marketing Specialist', 0)
+  ];
+  
+  return {
+    summary: `LinkedIn analysis reveals ${companyName} has a well-structured organization with active leadership presence on the platform. Recent hiring activity suggests company growth and expansion.`,
+    keyContacts,
+    departmentHeads,
+    recentHires
+  };
 }
