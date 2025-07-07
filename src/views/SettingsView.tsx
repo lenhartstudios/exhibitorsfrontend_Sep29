@@ -2,7 +2,7 @@ import React from 'react';
 import { useState, useEffect } from 'react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
-import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
+import { AlertCircle, CheckCircle, Loader, FileSpreadsheet, Search } from 'lucide-react';
 import { useContactStore } from '../store/contactStore';
 import { defaultLLMService } from '../services/llm/llmService';
 import { isLLMParsingAvailable } from '../services/llmSpreadsheetParser';
