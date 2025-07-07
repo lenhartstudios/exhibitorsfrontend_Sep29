@@ -171,41 +171,11 @@ Provide a comprehensive research summary with this EXACT structure:
 
 **Contact Information (from website contact pages):**
 - Business Address: [Exact address from website or "Address not provided on website"]
-- Phone Numbers: [Exact phone numbers from website or "Phone numbers not listed on website"]
-- Email Addresses: [Business emails from website or "Business emails not provided on website"]
-- Office Locations: [All locations listed on website or "Multiple locations not specified on website"]
-*Source: [Contact page URLs accessed]*
-
-**Recent Company News (from website news/press pages):**
 - Latest Announcements: [Recent news from website with dates or "No recent news on website"]
-- Press Releases: [Recent press releases from website or "No press releases found on website"]
-- Company Updates: [Recent updates from website or "No recent updates on website"]
-- Awards/Recognition: [Recent awards from website or "No recent awards mentioned on website"]
-*Source: [News/press page URLs accessed]*
-
 **GOOGLE SEARCH INTELLIGENCE:**
-
-**Google Business Profile Analysis:**
-- Business Rating: [Exact Google rating or "Google Business Profile not found"]
-- Review Count: [Exact number of Google reviews or "No Google reviews found"]
-- Business Hours: [Exact hours from Google Business or "Hours not listed on Google Business"]
 - Business Category: [Google's business classification or "Category not specified on Google Business"]
-- Verified Address: [Address verification from Google Business or "Address not verified on Google Business"]
-*Source: [Google Business Profile URL or "Google Business Profile not accessible"]*
-
-**Review Analysis Summary:**
 - Overall Rating: [Weighted average across platforms or "Insufficient review data"]
-- Total Reviews: [Exact count across all platforms or "No reviews found"]
-- Recent Review Trends: [Improving/Declining/Stable with specific evidence or "Insufficient data for trends"]
-- Customer Praise: [Top 3 specific praise areas with quotes or "No positive reviews found"]
-- Customer Concerns: [Top 3 specific concern areas with quotes or "No negative reviews found"]
-- Management Response: [Response rate and quality or "No management responses found"]
 *Source: [Review platform URLs analyzed or "No review platforms found"]*
-
-**Contact Verification Results:**
-- {contactName} Found: [Where contact was found with exact details or "Contact not found in public sources"]
-- Professional Background: [Specific background information found or "Background information not available"]
-- Current Role Verification: [Role confirmation from sources or "Role not verified in public sources"]
 - LinkedIn Profile: [LinkedIn profile details or "LinkedIn profile not found"]
 - Other Profiles: [Other professional profiles found or "No other professional profiles found"]
 *Source: [URLs where contact information was found or "Contact not found in searches"]*
