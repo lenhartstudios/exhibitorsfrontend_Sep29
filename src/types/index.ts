@@ -14,7 +14,25 @@ export interface Contact {
   // Fields for merged contacts
   originalRecords?: (Contact & { listId: string; listName: string })[];
   mergedFrom?: string[];
+  // Contact history tracking
+  contactHistory?: ContactHistoryEntry[];
   [key: string]: any; // For additional fields from spreadsheet
+}
+
+export interface ContactHistoryEntry {
+  listId: string;
+  listName: string;
+  dateAdded: string;
+  emailsGenerated: EmailHistoryEntry[];
+  notes?: string;
+}
+
+export interface EmailHistoryEntry {
+  emailId: string;
+  generatedAt: string;
+  emailContent: string;
+  parameters: EmailGenerationParams;
+  tone?: 'Formal' | 'Casual' | 'Pirate';
 }
 
 export interface ContactList {

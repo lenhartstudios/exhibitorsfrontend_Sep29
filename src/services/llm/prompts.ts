@@ -1,4 +1,5 @@
 import { Contact } from '../../types';
+import { generateContactHistorySummary } from '../../utils/contactHistoryUtils';
 
 export interface EnrichmentPromptVariables {
   contactName: string;
@@ -14,6 +15,7 @@ export interface EnrichmentPromptVariables {
   emailDomain: string;
   inferredCompanyFromEmail: string;
   companyWebsite: string;
+  contactHistorySummary: string;
 }
 
 /**
@@ -31,6 +33,9 @@ CONTACT INFORMATION:
 - Role: {contactRole}
 - Profile: {contactProfile}
 - Notes: {contactNotes}
+
+CONTACT HISTORY:
+{contactHistorySummary}
 
 RESEARCH METHODOLOGY:
 1. Use available information to fill in missing details through intelligent inference
@@ -98,6 +103,9 @@ PROSPECT INFORMATION:
 - Profile: {contactProfile}
 - Original Contact Notes: {contactNotes}
 
+CONTACT HISTORY ACROSS LISTS:
+{contactHistorySummary}
+
 YOUR COMPANY INFORMATION:
 - Company: {userCompanyName}
 - Your Profile: {userProfile}
@@ -119,6 +127,13 @@ Create enhanced sales notes in this focused structure:
 - What new context does research provide for the noted information?
 - Are there any contradictions that need clarification?
 - What gaps in the original notes does research help fill?]
+
+**Historical Context Analysis:**
+[Analysis of the contact's history across different lists and previous email interactions:
+- How does their appearance in multiple lists inform our understanding?
+- What can we learn from previous email interactions and responses?
+- How should we reference or build upon previous communications?
+- What patterns emerge from their engagement history?]
 
 **Enhanced Value Proposition:**
 [Based on the connection between notes and research, what specific value can we offer? How do our capabilities address both the noted needs/interests and the research-revealed opportunities?]
@@ -163,7 +178,9 @@ export function generatePrompt(template: string, variables: EnrichmentPromptVari
 export function extractPromptVariables(
   contact: Contact,
   userProfile: string,
-  userCompanyProfile: string
+  userCompanyProfile: string,
+  allLists?: any[],
+  allEmails?: Record<string, any>
 ): EnrichmentPromptVariables {
   // Extract company name from user company profile
   const userCompanyName = extractCompanyName(userCompanyProfile);
@@ -175,6 +192,11 @@ export function extractPromptVariables(
   const emailDomain = extractEmailDomain(contact.email);
   const inferredCompanyFromEmail = inferCompanyFromEmailDomain(emailDomain);
   const companyWebsite = inferCompanyWebsite(emailDomain);
+  
+  // Generate contact history summary
+  const contactHistorySummary = contact.contactHistory 
+    ? generateContactHistorySummary(contact.contactHistory)
+    : 'No previous contact history found in the system.';
   
   return {
     contactName: contact.name || 'Not provided',
@@ -189,7 +211,8 @@ export function extractPromptVariables(
     userExpertise,
     emailDomain,
     inferredCompanyFromEmail,
-    companyWebsite
+    companyWebsite,
+    contactHistorySummary
   };
 }
 

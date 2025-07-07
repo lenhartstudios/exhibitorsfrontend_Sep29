@@ -183,10 +183,16 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   });
   
   // Combine core fields with any additional unique fields, maintaining order
-  const displayFields = [
+  let displayFields = [
     ...coreFields.filter(field => allFields.includes(field)),
     ...allFields.filter(field => !coreFields.includes(field))
   ];
+  
+  // Add contact history field if any contacts have history
+  const hasContactHistory = contacts.some(contact => contact.contactHistory && contact.contactHistory.length > 0);
+  if (hasContactHistory && !displayFields.includes('contactHistory')) {
+    displayFields.splice(displayFields.indexOf('enrichedNote') + 1, 0, 'contactHistory');
+  }
   
   // Show list info if we have contacts from multiple lists
   const showListInfo = contacts.some(contact => contact.listName);
@@ -318,6 +324,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                     <div className="flex items-center">
                       {field === 'research' && <Search size={12} className="mr-1 text-blue-600" />}
                       {field === 'enrichedNote' && <Sparkles size={12} className="mr-1 text-blue-600" />}
+                      {field === 'contactHistory' && <Users size={12} className="mr-1 text-indigo-600" />}
                       {field}
                       {sortField === field && (
                         <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
@@ -398,21 +405,30 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                       {displayFields.map((field) => {
                         const value = renderFieldValue(contact[field], field);
                         const isEnrichmentField = field === 'research' || field === 'enrichedNote';
+                        const isHistoryField = field === 'contactHistory';
                         
                         return (
                           <td 
                             key={field} 
                             className={`px-4 py-3 text-sm whitespace-nowrap ${
-                              isEnrichmentField ? 'bg-blue-50/50' : ''
+                              isEnrichmentField ? 'bg-blue-50/50' : isHistoryField ? 'bg-indigo-50/50' : ''
                             }`}
                             title={value !== 'Blank' && value.length > 100 ? contact[field] : undefined}
                           >
-                            {value === 'Blank' ? (
+                            {field === 'contactHistory' ? (
+                              contact.contactHistory && contact.contactHistory.length > 0 ? (
+                                <span className="text-indigo-900">
+                                  {contact.contactHistory.length} list{contact.contactHistory.length !== 1 ? 's' : ''}
+                                </span>
+                              ) : (
+                                <span className="text-gray-400 italic">No history</span>
+                              )
+                            ) : value === 'Blank' ? (
                               <span className="text-gray-400 italic">
                                 {isEnrichmentField ? 'Not enriched' : 'Blank'}
                               </span>
                             ) : (
-                              <span className={isEnrichmentField ? 'text-blue-900' : ''}>
+                              <span className={isEnrichmentField ? 'text-blue-900' : isHistoryField ? 'text-indigo-900' : ''}>
                                 {value}
                               </span>
                             )}

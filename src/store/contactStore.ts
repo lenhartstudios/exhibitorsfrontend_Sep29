@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
 import { generateEmail } from '../services/api';
 import { enrichContacts, EnrichmentConfig } from '../services/enrichmentApi';
+import { updateContactWithHistory } from '../utils/contactHistoryUtils';
 
 interface ContactState {
   lists: ContactList[];
@@ -86,12 +87,19 @@ export const useContactStore = create<ContactState>()(
       },
       
       addContactsToList: (listId, contacts) => {
+        const { lists, emails } = get();
+        
+        // Update each contact with history before adding to list
+        const contactsWithHistory = contacts.map(contact => 
+          updateContactWithHistory(contact, lists, emails)
+        );
+        
         set((state) => ({
           lists: state.lists.map((list) => {
             if (list.id === listId) {
               return {
                 ...list,
-                contacts: [...list.contacts, ...contacts],
+                contacts: [...list.contacts, ...contactsWithHistory],
               };
             }
             return list;

@@ -139,6 +139,38 @@ const ContactCard: React.FC<ContactCardProps> = ({
     setModalContent(null);
   };
   
+  const formatContactHistory = (history: any[]): string => {
+    if (!history || history.length === 0) {
+      return 'No contact history available.';
+    }
+    
+    let formatted = 'CONTACT HISTORY ACROSS LISTS:\n\n';
+    
+    history.forEach((entry, index) => {
+      formatted += `${index + 1}. List: "${entry.listName}"\n`;
+      formatted += `   Added: ${new Date(entry.dateAdded).toLocaleDateString()}\n`;
+      
+      if (entry.emailsGenerated && entry.emailsGenerated.length > 0) {
+        formatted += `   Emails Generated: ${entry.emailsGenerated.length}\n`;
+        entry.emailsGenerated.forEach((email: any, emailIndex: number) => {
+          formatted += `   ${emailIndex + 1}. Generated: ${new Date(email.generatedAt).toLocaleDateString()}\n`;
+          formatted += `      Tone: ${email.tone || 'Standard'}\n`;
+          formatted += `      Preview: ${email.emailContent.substring(0, 200)}...\n\n`;
+        });
+      } else {
+        formatted += `   Emails Generated: None\n`;
+      }
+      
+      if (entry.notes) {
+        formatted += `   Original Notes: ${entry.notes}\n`;
+      }
+      
+      formatted += '\n';
+    });
+    
+    return formatted;
+  };
+  
   return (
     <>
       <div className={`bg-white rounded-xl border-2 transition-all duration-200 hover:shadow-lg ${
@@ -379,6 +411,63 @@ const ContactCard: React.FC<ContactCardProps> = ({
               )}
               
               {/* Additional Fields */}
+              {/* Contact History */}
+              {contact.contactHistory && contact.contactHistory.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center">
+                      <Users size={16} className="text-indigo-600 mr-2" />
+                      <h4 className="font-medium text-indigo-900">Contact History</h4>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => openModal('Contact History', formatContactHistory(contact.contactHistory), <Users size={20} className="text-indigo-600" />)}
+                        className="p-1 rounded hover:bg-indigo-100 text-indigo-600 hover:text-indigo-800 transition-colors"
+                        title="Open in modal"
+                      >
+                        <Maximize2 size={14} />
+                      </button>
+                      <button
+                        onClick={() => toggleSectionExpansion('contactHistory')}
+                        className="p-1 rounded hover:bg-indigo-100 text-indigo-600 hover:text-indigo-800 transition-colors"
+                        title={expandedSections.has('contactHistory') ? 'Collapse' : 'Expand'}
+                      >
+                        {expandedSections.has('contactHistory') ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className={`text-sm text-indigo-800 bg-indigo-50 rounded-lg p-3 border border-indigo-200 transition-all duration-200 ${
+                    expandedSections.has('contactHistory') ? 'max-h-none' : 'max-h-32'
+                  } overflow-y-auto`}>
+                    <div className="space-y-2">
+                      {contact.contactHistory.slice(0, expandedSections.has('contactHistory') ? undefined : 2).map((entry, index) => (
+                        <div key={`${entry.listId}-${index}`} className="bg-white rounded p-2 border border-indigo-100">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-medium text-indigo-900">{entry.listName}</span>
+                            <span className="text-xs text-indigo-600">{new Date(entry.dateAdded).toLocaleDateString()}</span>
+                          </div>
+                          {entry.emailsGenerated.length > 0 && (
+                            <div className="text-xs text-indigo-700">
+                              {entry.emailsGenerated.length} email{entry.emailsGenerated.length !== 1 ? 's' : ''} generated
+                            </div>
+                          )}
+                          {entry.notes && (
+                            <div className="text-xs text-indigo-600 mt-1 truncate">
+                              Notes: {entry.notes}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      {!expandedSections.has('contactHistory') && contact.contactHistory.length > 2 && (
+                        <div className="text-xs text-indigo-600 text-center">
+                          +{contact.contactHistory.length - 2} more entries...
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               {additionalFields.length > 0 && (
                 <div>
                   <h4 className="font-medium text-gray-900 mb-3">Additional Information</h4>
