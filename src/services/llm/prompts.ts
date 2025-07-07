@@ -51,6 +51,7 @@ RESEARCH METHODOLOGY:
       - Company size and locations
       - Core products and services
       - Recent achievements and awards
+      - A General summary of the company
    b) **Services / Products Pages**: Document specific offerings including:
       - Service descriptions and capabilities
       - Product lines and features
