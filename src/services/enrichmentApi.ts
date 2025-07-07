@@ -54,13 +54,6 @@ export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentRes
  * This is the fallback mock implementation
  */
 async function generateResearch(contact: Contact): Promise<string> {
-  // const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'the company';
-  // const contactRole = contact.role && contact.role !== 'Blank' ? contact.role : 'their role';
-  // const industry = inferIndustryFromCompany(contact.company, contact.role);
-  // const companySize = inferCompanySize(contact.company);
-  // const recentTrends = getIndustryTrends(industry);
-  // const challenges = getIndustryChallenges(industry);
-
   const formData = new FormData();
   formData.append('url', contact.email.split('@')[1]);
 
