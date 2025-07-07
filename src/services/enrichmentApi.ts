@@ -1,6 +1,6 @@
 import { Contact } from '../../types';
 import { generateContactHistorySummary } from '../utils/contactHistoryUtils';
-import { callLLM } from './llm/llmService';
+import { defaultLLMService } from './llm/llmService';
 
 export interface EnrichmentConfig {
   userProfile: string;
@@ -431,19 +431,13 @@ export async function enrichContacts(
       const researchPrompt = generatePrompt(RESEARCH_PROMPT, variables);
       
       // Call LLM for research
-      const researchResult = await callLLM(researchPrompt, {
-        apiKey: config.apiKey,
-        model: config.model || 'gpt-4o-mini'
-      });
+      const researchResult = await defaultLLMService.generateResponse(researchPrompt);
       
       // Generate enhanced notes prompt
       const notesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, variables);
       
       // Call LLM for enhanced notes
-      const notesResult = await callLLM(notesPrompt, {
-        apiKey: config.apiKey,
-        model: config.model || 'gpt-4o-mini'
-      });
+      const notesResult = await defaultLLMService.generateResponse(notesPrompt);
       
       // Create enriched contact
       const enrichedContact: Contact = {
