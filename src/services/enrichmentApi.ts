@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import { Contact } from '../types';
+=======
+import { Contact } from '../../types';
+import { generateContactHistorySummary } from '../utils/contactHistoryUtils';
+>>>>>>> fb5768d (Fix missing import error)
 
 const SUMMARIZE_WEBSITE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
 
