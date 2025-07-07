@@ -21,7 +21,7 @@ export interface EnrichmentPromptVariables {
 /**
  * Enhanced research prompt that fills in blanks and cites sources
  */
-export const RESEARCH_PROMPT = \`You are a professional business researcher and sales intelligence analyst with access to social media and web research capabilities. Your task is to generate comprehensive research about a business contact and their company using available information, social media exploration, and intelligent inference to fill in gaps.
+export const RESEARCH_PROMPT = `You are a professional business researcher and sales intelligence analyst with access to social media and web research capabilities. Your task is to generate comprehensive research about a business contact and their company using available information, social media exploration, and intelligent inference to fill in gaps.
 
 CONTACT INFORMATION:
 - Name: {contactName}
