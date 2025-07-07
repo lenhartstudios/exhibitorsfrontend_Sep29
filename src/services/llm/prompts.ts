@@ -40,218 +40,216 @@ CONTACT INFORMATION:
 CONTACT HISTORY:
 {contactHistorySummary}
 
-RESEARCH METHODOLOGY:
-1. Use available information to fill in missing details through intelligent inference
-2. If company name is missing, use email domain to identify the organization
-3. **WEBSITE EXPLORATION (CRITICAL)**: If company website is available or can be inferred, systematically explore:
-   a) **About Us / Company Pages**: Extract specific company information including:
-      - Company mission, vision, and values
-      - Founding date, history, and milestones
-      - Leadership team and key personnel
-      - Company size and locations
-      - Core products and services
-      - Recent achievements and awards
-      - A General summary of the company
-   b) **Services / Products Pages**: Document specific offerings including:
-      - Service descriptions and capabilities
-      - Product lines and features
-      - Target markets and customer segments
-      - Pricing models and packages
-      - Case studies and success stories
-   c) **Team / Personnel / Leadership Pages**: Search for contact name matches including:
-      - Executive team profiles
-      - Department heads and managers
-      - Employee directory or team pages
-      - Board of directors
-      - Advisory board members
-      - Speaker bios and thought leadership content
-   d) **News / Press / Blog Pages**: Extract recent developments including:
-      - Press releases and announcements
-      - Company blog posts and insights
-      - Media coverage and mentions
-      - Event participation and speaking engagements
-   e) **Contact / Locations Pages**: Gather operational details including:
-      - Office locations and addresses
-      - Contact information and departments
-      - Regional presence and subsidiaries
-4. **CONTACT NAME MATCHING**: If exploring website content, specifically search for the contact's name ({contactName}) in:
-   - Executive team pages and leadership profiles
-   - Employee directory or team member listings
-   - Speaker bios and thought leadership content
+CRITICAL RESEARCH METHODOLOGY:
+
+**PHASE 1: WEBSITE EXPLORATION (MANDATORY)**
+You MUST systematically explore the company website ({companyWebsite}) if available. For each section below, provide SPECIFIC information found or explicitly state "Information not found":
+
+1. **Homepage Analysis**: Visit the main website and extract:
+   - Company tagline and value proposition (exact text from homepage)
+   - Main navigation menu items and site structure
+   - Key messaging and positioning statements
+   - Contact information and headquarters location
+   - Copyright year and company legal name
+
+2. **About Us / Company Pages**: Navigate to About, Company, or similar pages and extract:
+   - SPECIFIC founding date, history, and key milestones with dates
+   - EXACT company mission, vision, and values statements (quote directly)
+   - SPECIFIC leadership team names, titles, and backgrounds
+   - EXACT employee count or company size ranges
+   - SPECIFIC office locations with addresses
+   - EXACT revenue figures, funding information, or growth metrics if disclosed
+   - SPECIFIC awards, certifications, or recognition with dates and issuing organizations
+
+3. **Services/Products Pages**: Explore service or product sections and document:
+   - SPECIFIC service offerings with detailed descriptions
+   - EXACT product names, features, and capabilities
+   - SPECIFIC target markets and customer segments mentioned
+   - EXACT pricing information if available
+   - SPECIFIC case studies with client names and results
+   - EXACT testimonials with customer names and companies
+
+4. **Team/Leadership Pages**: Search personnel pages for:
+   - EXACT names and titles of all leadership team members
+   - SPECIFIC backgrounds and experience of key executives
+   - SEARCH SPECIFICALLY for {contactName} - if found, extract:
+     * Exact title and role description
+     * Professional background and experience
+     * Education and credentials
+     * Any quotes or bio information
+     * Photo and contact details if available
+   - Department structure and organizational hierarchy
+
+5. **News/Press/Blog Pages**: Review recent content and extract:
+   - SPECIFIC press releases with dates and details
+   - EXACT blog post titles and key topics from last 6 months
+   - SPECIFIC media mentions with publication names and dates
+   - EXACT event participation and speaking engagements
+   - SPECIFIC partnerships or client announcements
+   - EXACT financial news or funding announcements
+
+6. **Contact/Locations Pages**: Gather operational details:
+   - EXACT office addresses and contact information
+   - SPECIFIC regional presence and subsidiary information
+   - EXACT phone numbers and department contacts
+   - SPECIFIC business hours and operational details
+
+**PHASE 2: SOCIAL MEDIA INTELLIGENCE**
+For each platform, provide SPECIFIC findings or state "Platform not found":
+
+7. **LinkedIn Company Analysis**: Extract specific data:
+   - EXACT follower count and employee count
+   - SPECIFIC recent posts with dates and engagement metrics
+   - EXACT industry classification and specialties
+   - SPECIFIC key employees with names and titles
+   - EXACT company updates and announcements from last 3 months
+
+8. **Other Social Platforms**: For Facebook, Twitter, Instagram, TikTok:
+   - EXACT follower counts and posting frequency
+   - SPECIFIC recent posts with dates and content themes
+   - EXACT engagement rates and audience interaction patterns
+   - SPECIFIC brand messaging and tone of voice examples
+
+**PHASE 3: CONTACT VERIFICATION**
+9. **Contact Name Search**: Systematically search for {contactName} across:
+   - Website team/leadership pages
    - Press releases and news mentions
    - Blog post authors and contributors
-   - Event speakers and company representatives
-   - Award recipients and recognition lists
-   - Case study participants and testimonials
-5. For each social media platform found, analyze:
-   - LinkedIn Company Profile: Extract company size, industry, recent posts, employee connections
-   - Facebook Business Page: Company updates, customer engagement, reviews
-   - Instagram: Brand presence, company culture, visual content strategy
-   - Twitter: Company announcements, thought leadership, customer service
-   - TikTok: Brand personality, marketing approach, audience engagement
-   - Google Reviews: Customer feedback, service quality, reputation insights
-6. LinkedIn Company Profile Deep Dive:
-   - Identify other contacts/employees at the company
-   - Map organizational structure and key decision makers
-   - Analyze company growth, recent hires, and departures
-   - Extract insights from company posts and employee activity
-7. Cross-reference role and profile information to validate company details
-8. Use industry knowledge to fill gaps in company information
-9. IMPORTANT: Cite all sources for information obtained from websites, press releases, news, social media, or other external sources
+   - Event speaker listings
+   - Award recipients and recognition
+   - LinkedIn employee directory
+   - Social media mentions and tags
+
+**PHASE 4: INDUSTRY AND COMPETITIVE ANALYSIS**
+10. Use gathered website and social media intelligence to:
+    - Identify specific competitors mentioned or implied
+    - Extract exact industry positioning and differentiation claims
+    - Document specific market focus and customer segments
+    - Analyze exact messaging and value propositions used
 
 INFORMATION FILLING GUIDELINES:
-- Email Domain Analysis: Extract company information from email domain (e.g., @microsoft.com → Microsoft Corporation)
-- Company Website Inference: Convert email domain to likely website (e.g., @acme.com → www.acme.com)
-- Role-Based Inference: Use job title to infer company size, industry, and structure
-- Profile Cross-Reference: Validate and enhance company details using profile information
-- Industry Context: Apply industry knowledge to fill reasonable gaps
+- ALWAYS prioritize specific information found on websites over general industry knowledge
+- When information is not found, explicitly state "Information not found on website" rather than making assumptions
+- Quote exact text from websites when possible, especially for mission statements, values, and key messaging
+- Provide specific URLs for all information sources when referencing website content
+- Use website content to validate or correct information from other sources
 
 OUTPUT FORMAT:
-Provide a comprehensive research summary with the following structure:
+Provide a comprehensive research summary with this EXACT structure:
 
-**Contact Summary:**
-[Complete contact overview using all available and inferred information]
+**WEBSITE ANALYSIS RESULTS:**
 
-**Company Analysis:**
-[Provide specific company information found through research, or state "Information not found" for unavailable data:
-- Company Size: [Specific number of employees from About Us page or "Information not found"]
-- Industry: [Specific industry classification from company description or "Information not found"] 
-- Revenue: [Specific revenue figures if available from company reports or "Information not found"]
-- Founded: [Specific founding year from About Us/History page or "Information not found"]
-- Headquarters: [Specific location from Contact/About page or "Information not found"]
-- Mission/Vision: [Specific mission statement from About Us page or "Information not found"]
-- Key Products/Services: [Specific offerings from Services/Products pages with details or "Information not found"]
-- Recent News: [Specific recent developments with dates from News/Press pages or "No recent news found"]
-- Leadership Team: [Specific executives and their roles from Leadership/Team pages or "Leadership information not found"]
-- Company Values: [Specific values and culture information from About Us page or "Information not found"]
-- Competitors: [Specific competitor names mentioned on website or "Information not found"]]
-*Sources: [List specific website pages explored, e.g., "Company About Us page (www.example.com/about)", "Services page (www.example.com/services)", "Team page (www.example.com/team)", "LinkedIn company page", "Recent press release dated MM/DD/YYYY", or "Information not found through available sources"]*
+**Homepage Intelligence:**
+- Website URL Accessed: [Exact URL or "Website not accessible"]
+- Company Tagline: [Exact tagline from homepage or "No tagline found"]
+- Value Proposition: [Exact value proposition text or "Not clearly stated on homepage"]
+- Headquarters Location: [Exact address from contact page or "Location not found"]
+- Legal Company Name: [Exact legal name from copyright or "Not specified"]
+*Source: [Specific homepage URL or "Homepage not accessible"]*
+
+**About Us Page Analysis:**
+- Founded: [Exact founding date from About page or "Founding date not found"]
+- Mission Statement: [Exact mission text in quotes or "Mission statement not found"]
+- Vision Statement: [Exact vision text in quotes or "Vision statement not found"]
+- Company Values: [Exact values listed or "Company values not found"]
+- Company Size: [Exact employee count or range from About page or "Company size not specified"]
+- Key Milestones: [Specific milestones with dates or "Company history not detailed"]
+- Office Locations: [Exact addresses of all offices or "Office locations not listed"]
+*Source: [Specific About page URL or "About page not found"]*
+
+**Products/Services Analysis:**
+- Core Offerings: [Exact service/product names and descriptions or "Services not detailed"]
+- Target Markets: [Specific customer segments mentioned or "Target markets not specified"]
+- Pricing Information: [Exact pricing if available or "Pricing not disclosed"]
+- Case Studies: [Specific client names and results or "Case studies not available"]
+- Testimonials: [Exact customer quotes with names or "Testimonials not found"]
+*Source: [Specific services page URL or "Services page not found"]*
+
+**Leadership Team Analysis:**
+- CEO/President: [Exact name and background from team page or "CEO information not found"]
+- Key Executives: [List of names, titles, and backgrounds or "Executive team not listed"]
+- Department Heads: [Specific department leaders if listed or "Department structure not shown"]
+- Board Members: [Board of directors if listed or "Board information not available"]
+*Source: [Specific team page URL or "Team page not found"]*
 
 **Contact Verification on Company Website:**
-[Report findings from searching for the contact's name on company website:
-- **Name Match Found**: [If {contactName} appears on website, specify where: "Found on Leadership page as [Title]", "Listed in Team directory as [Role]", "Mentioned in press release dated [Date]", "Featured as blog author", "Speaker bio on Events page", etc.]
-- **Role Verification**: [If found, compare website role with provided role: "Website shows [Title] which matches/differs from provided role of {contactRole}"]
-- **Additional Context**: [Any additional information found about the contact on website: tenure, achievements, quotes, responsibilities, etc.]
-- **Profile Consistency**: [How website information aligns with or contradicts provided contact profile]
-- **No Match Found**: [If contact name not found: "Contact name not found on company website pages explored"]]
-*Sources: [Specific website pages where contact was searched: "Leadership page (www.example.com/team)", "About Us page", "News section", "Blog authors", etc., or "Contact not found on accessible website pages"]*
+**{contactName} Search Results:**
+- Leadership Page: [Found as "Exact Title" with bio details or "Not found on leadership page"]
+- Team Directory: [Listed as "Exact Role" with details or "Not found in team directory"]
+- Press Releases: [Mentioned in "Specific press release title" dated [Date] or "Not mentioned in press releases"]
+- Blog Authors: [Author of "Specific blog post titles" or "Not found as blog author"]
+- Event Speakers: [Speaker at "Specific events" or "Not listed as company speaker"]
+- Awards/Recognition: [Recipient of "Specific awards" or "Not found in company recognition"]
+**Role Verification:** [Website role vs. provided role comparison or "Contact not found for verification"]
+**Additional Context:** [Specific bio, achievements, quotes found or "No additional context available"]
+*Source: [Specific pages searched with URLs or "Contact name not found on accessible pages"]*
+
+**Recent Company News Analysis:**
+- Latest Press Releases: [Exact titles and dates of recent releases or "No recent press releases found"]
+- Blog Content: [Recent blog post titles and themes or "Company blog not found"]
+- Media Coverage: [Specific media mentions with publication names or "No recent media coverage found"]
+- Event Participation: [Specific events and dates or "Event participation not documented"]
+- Partnership Announcements: [Specific partnerships with dates or "No partnership news found"]
+*Source: [Specific news/press page URL or "News section not found"]*
 
 **Social Media Intelligence:**
-[Provide specific findings from social media research, or state what was not found:
-*LinkedIn Company Profile: [Specific company size (e.g., "251-500 employees"), specific recent posts with dates, specific key employees identified with titles, or "LinkedIn profile not found/accessible"]*
-*Facebook: [Specific business page insights, specific customer engagement examples, specific follower count, or "Facebook page not found"]*
-*Instagram: [Specific brand presence details, specific recent posts, specific follower count, or "Instagram account not found"]*
-*Twitter: [Specific recent announcements with dates, specific thought leadership examples, specific follower count, or "Twitter account not found"]*
-*TikTok: [Specific content examples, specific follower count, specific engagement metrics, or "TikTok account not found"]*
-*Google Reviews: [Specific overall rating (e.g., "4.2/5 stars"), specific number of reviews, specific common feedback themes with examples, or "No Google Reviews found"]*
-*Sources: [Cite specific social media URLs and dates of posts/reviews referenced, or "Platform not found/accessible"]*
+**LinkedIn Company Profile:**
+- Follower Count: [Exact number or "LinkedIn page not found"]
+- Employee Count: [Exact number from LinkedIn or "Employee count not shown"]
+- Recent Posts: [Specific post titles and dates from last 30 days or "No recent posts found"]
+- Industry Classification: [Exact LinkedIn industry tags or "Industry not specified"]
+- Key Employees: [Names and titles of employees found or "Employee directory not accessible"]
+*Source: [LinkedIn company page URL or "LinkedIn presence not found"]*
 
-**LinkedIn Company Network:**
-[Other contacts and employees identified at the company through LinkedIn]
-*Key Personnel: [List other decision makers, their roles, and LinkedIn profiles]*
-*Recent Hires: [New employees that might indicate growth or new initiatives]*
-*Company Connections: [Mutual connections or relevant network insights]*
-*Sources: [LinkedIn company page, employee profiles, company posts]*
+**Other Social Platforms:**
+- Facebook: [Follower count and recent post themes or "Facebook page not found"]
+- Twitter/X: [Follower count and recent tweet themes or "Twitter account not found"]
+- Instagram: [Follower count and content style or "Instagram account not found"]
+- TikTok: [Follower count and content approach or "TikTok account not found"]
+- YouTube: [Subscriber count and video content or "YouTube channel not found"]
+*Source: [Specific social media URLs or "Platform not found"]*
 
-**Social Media Intelligence:**
-[Analysis of company's social media presence and insights gathered]
-*LinkedIn Company Profile: [Company size, recent posts, key employees identified]*
-*Facebook: [Business page insights, customer engagement patterns]*
-*Instagram: [Brand presence, visual content themes, follower engagement]*
-*Twitter: [Communication style, thought leadership topics, customer interactions]*
-*TikTok: [Brand personality, content strategy, audience demographics]*
-*Google Reviews: [Overall rating, common feedback themes, service quality insights]*
-*Sources: [Cite specific social media URLs and dates of posts/reviews referenced]*
+**Google Reviews Analysis:**
+- Overall Rating: [Exact rating (e.g., "4.2/5 stars") or "No Google Reviews found"]
+- Review Count: [Exact number of reviews or "Review count not available"]
+- Common Themes: [Specific feedback patterns with examples or "Insufficient reviews for analysis"]
+- Recent Reviews: [Summary of recent feedback or "No recent reviews found"]
+*Source: [Google Business Profile URL or "Google Reviews not found"]*
 
-**Company Network Analysis:**
-[Provide specific personnel information found, or state what was not accessible:
-*Key Decision Makers: [Specific names and titles from website Leadership/Team pages, specific LinkedIn profile URLs if accessible, or "Key personnel information not accessible"]*
-*Department Heads: [Specific names and titles of leadership team members from website, specific background details from bios, or "Leadership information not found"]*
-*Team Structure: [Organizational structure visible from website Team pages, reporting relationships, department organization, or "Organizational structure not visible"]*
-*Recent Hires: [Specific names, titles, and hire dates of new employees, specific growth indicators, or "Recent hiring information not available"]*
-*Company Connections: [Specific mutual connections with names and how they connect, specific relationship details, or "No mutual connections identified"]*
-*Sources: [Specific website Team/Leadership pages, specific LinkedIn URLs, specific employee profile links, specific announcement dates, or "Information not accessible through available sources"]*
+**COMPREHENSIVE COMPANY INTELLIGENCE:**
 
-**Industry Context:**
-[Provide specific industry information found, or state limitations:
-- Current Market Size: [Specific market size figures with dates, or "Market size data not found"]
-- Growth Rate: [Specific growth percentages with time periods, or "Growth data not available"]
-- Key Trends: [Specific trends with supporting data and dates, or "Current trend data not accessible"]
-- Major Challenges: [Specific challenges with examples and sources, or "Industry challenge data not found"]
-- Regulatory Changes: [Specific regulatory updates with dates and details, or "No recent regulatory information found"]
-- Technology Disruptions: [Specific technologies and their impact with examples, or "Technology disruption data not available"]]
-*Sources: [Cite specific industry reports with dates, specific news articles with publication dates, specific market research with sources, or "Industry data not accessible through available sources"]*
+**Company Summary Based on Website Research:**
+[Comprehensive overview using ONLY information found on website and social media, clearly distinguishing between verified facts and inferences]
 
-**Role & Responsibilities:**
-[Provide specific role information found, or state what is not available:
-- Typical Responsibilities: [Specific responsibilities for this role at this company size/industry, or "Role-specific responsibilities not found"]
-- Decision-Making Authority: [Specific budget ranges, approval levels, or decision scope, or "Decision authority information not available"]
-- Reporting Structure: [Specific reporting relationships, team size, or organizational position, or "Organizational structure not accessible"]
-- Performance Metrics: [Specific KPIs or success metrics for this role, or "Performance metrics not found"]
-- Industry Benchmarks: [Specific salary ranges, role variations, or industry standards, or "Benchmark data not available"]]
-*Sources: [Reference specific job description sources, specific industry salary surveys, specific company organizational charts, or "Role information not accessible through available sources"]*
+**Competitive Positioning:**
+[Based on website messaging and positioning statements found, or "Competitive positioning not clear from website"]
 
-**Recent Developments:**
-[Provide specific recent developments found, or state what was not found:
-- Funding/Financial: [Specific funding rounds with amounts and dates, specific financial results with figures, or "No recent financial news found"]
-- Partnerships: [Specific partnership announcements with partner names and dates, specific collaboration details, or "No recent partnerships announced"]
-- Product Launches: [Specific product/service launches with names and dates, specific feature updates, or "No recent product announcements found"]
-- Leadership Changes: [Specific executive appointments/departures with names and dates, specific organizational changes, or "No recent leadership changes found"]
-- Awards/Recognition: [Specific awards with names and dates, specific industry recognition with details, or "No recent awards or recognition found"]
-- Expansion/Growth: [Specific office openings, market expansions, or hiring announcements with details and dates, or "No recent expansion news found"]]
-*Sources: [Cite specific news articles with publication dates and URLs, specific press releases with dates, specific social media posts with timestamps, specific SEC filings with dates, or "No recent developments found through available sources"]*
-*Social Media Updates: [Specific recent posts with dates and engagement metrics, specific campaigns with details, specific announcements with timestamps, or "No recent social media activity found"]*
-*News Coverage: [Specific media coverage with publication names and dates, specific industry recognition with award names, specific partnerships with details, or "No recent news coverage found"]*
-*LinkedIn Activity: [Specific company posts with dates and engagement, specific employee updates with details, specific hiring announcements with positions and dates, or "No recent LinkedIn activity found"]*
+**Key Decision Makers Identified:**
+[List of specific names, titles, and backgrounds from website research, or "Decision maker information not available"]
 
-**Business Intelligence:**
-[Provide specific strategic insights found, or state limitations:
-- Current Challenges: [Specific challenges identified with supporting evidence and sources, or "Current challenges not identified through available research"]
-- Growth Opportunities: [Specific opportunities with market data and supporting evidence, or "Growth opportunities not identified through available sources"]
-- Competitive Position: [Specific competitive advantages/disadvantages with examples and data, or "Competitive analysis not available through accessible sources"]
-- Strategic Priorities: [Specific strategic initiatives with details and timelines, or "Strategic priorities not identified through available research"]
-- Market Position: [Specific market share data, positioning details, or ranking information, or "Market position data not available"]
-- Investment Focus: [Specific areas of investment with amounts and timelines, or "Investment information not found"]]
-*Sources: [Reference specific market analysis reports with dates, specific competitor information with sources, specific industry reports with publication details, or "Strategic intelligence not accessible through available sources"]*
+**Business Opportunities Identified:**
+[Specific opportunities based on website content analysis, recent news, and social media activity, or "No clear opportunities identified from available research"]
 
-**Data Completeness Assessment:**
-[Provide honest assessment of research completeness:
-- Information Found: [List specific categories where concrete information was discovered]
-- Information Not Found: [List specific categories where information was not accessible or available]
-- Confidence Levels: [Rate confidence in found information as High/Medium/Low with explanations]
-- Research Limitations: [Explain specific limitations encountered (paywall restrictions, private profiles, etc.)]
-- Recommended Follow-up: [Suggest specific additional research methods or sources to fill gaps]]
+**Research Completeness Assessment:**
+- Website Accessibility: [Full access/Partial access/No access with specific limitations]
+- Information Quality: [High/Medium/Low based on depth of content found]
+- Contact Verification: [Verified/Partially verified/Not found]
+- Social Media Coverage: [Comprehensive/Limited/Minimal]
+- Recent Information: [Current within 6 months/Outdated/No recent updates]
 
-**Social Media Strategy Assessment:**
-[Provide specific social media analysis or state what was not accessible:
-*Platform Presence: [Specific platforms with account names, specific follower counts, specific posting frequency (e.g., "3 posts per week"), specific engagement rates, or "Social media presence not found/accessible"]*
-*Content Strategy: [Specific content types with examples, specific posting schedules, specific audience engagement metrics with numbers, or "Content strategy not analyzable through available access"]*
-*Brand Positioning: [Specific brand messaging examples, specific tone and voice characteristics, specific positioning statements, or "Brand positioning not determinable through accessible content"]*
-*Competitive Analysis: [Specific competitor comparisons with metrics, specific industry benchmarks with numbers, specific competitive advantages/disadvantages, or "Competitive social media analysis not possible with available data"]*
+**ALL SOURCES CITED:**
+[Complete list of all URLs, pages, and sources accessed during research, or specific limitations encountered]
 
-CITATION REQUIREMENTS:
-- CRITICAL: Always cite specific sources for external information with format: "Source: [Website Page/Publication] (Date if available)" or clearly state "Information not found"
-- For website exploration, cite specific pages: "Source: Company About Us page (www.example.com/about)", "Source: Services page (www.example.com/services)", "Source: Team page (www.example.com/team)"
-- For contact name searches, specify where searched: "Searched: Leadership page, Team directory, News section, Blog authors" or "Contact name not found on accessible website pages"
-- For social media sources, include specific platform and post/profile URL when accessible, or state "Platform not accessible"
-- For LinkedIn profiles, reference specific profiles: "LinkedIn: [Name] - [Title] at [Company]" or state "LinkedIn information not accessible"
-- For social media sources, include specific platform and post date: "Source: LinkedIn Company Page - Post dated MM/DD/YYYY" or "Social media information not accessible"
-- For LinkedIn contacts, reference specific profiles: "Source: LinkedIn Profile - [Name] ([Title])" or "Contact information not accessible"
-- For unavailable information, clearly state: "Information not found through available sources" rather than making assumptions
-- For general industry knowledge, note: "Based on: Industry standards/Common practices" only when specific data is not available
-- Include specific website URLs when referencing company websites or specific pages, or state "Website not accessible"
-- Include specific social media URLs when referencing specific posts or profiles, or state "Social media not accessible"
-- Date all news sources and press releases when possible, or state "Recent news not found"
-- For social media posts, include specific posting date and engagement metrics when available, or state "Social media metrics not accessible"
-- For Google Reviews, note specific overall rating and review date range, or state "Google Reviews not found"
+CRITICAL REQUIREMENTS:
+1. **MANDATORY WEBSITE EXPLORATION**: You MUST attempt to access and analyze the company website systematically
+2. **SPECIFIC INFORMATION ONLY**: Provide exact quotes, numbers, dates, and details found - never use generic industry assumptions
+3. **EXPLICIT "NOT FOUND" STATEMENTS**: When information is not available, clearly state "Information not found" rather than making assumptions
+4. **COMPLETE SOURCE CITATION**: Cite every specific webpage, URL, and source for all information provided
+5. **CONTACT NAME VERIFICATION**: Specifically search for and report on the contact's presence on the company website
+6. **RECENT CONTENT PRIORITY**: Focus on the most recent website content, news, and social media activity
+7. **FACTUAL ACCURACY**: Only report information that can be directly verified from the sources accessed
 
-CRITICAL INSTRUCTIONS: 
-1. **Website Exploration Priority**: If a company website can be inferred from the email domain, prioritize exploring it systematically for About Us, Services, Team, and News pages
-2. **Contact Name Verification**: Always search for the contact's name ({contactName}) across all website pages, especially Team, Leadership, About Us, and News sections
-3. **Specific Information Only**: Be completely honest about what information is actually found versus what is not available. Do not make assumptions or provide generic industry information when specific company data is not accessible
-4. **Clear Source Attribution**: Always clearly state "Information not found" or "Not accessible through available sources" when you cannot find specific data
-5. **Actionable Intelligence Focus**: Focus on providing concrete, actionable intelligence only when it can be verified through accessible sources
-6. **Website Content Integration**: When website content is found, integrate it meaningfully with other research rather than just listing it separately`;
+Remember: Your goal is to provide a comprehensive analysis based on actual website content and social media findings, not generic industry information. Be thorough in your website exploration and honest about what information is and isn't available.`;
 
 /**
  * Restructured enhanced sales notes prompt focusing on contact notes relationship
