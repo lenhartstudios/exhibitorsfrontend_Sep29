@@ -240,16 +240,164 @@ Provide a comprehensive research summary with this EXACT structure:
 **ALL SOURCES CITED:**
 [Complete list of all URLs, pages, and sources accessed during research, or specific limitations encountered]
 
+**PHASE 5: GOOGLE SEARCH INTELLIGENCE**
+After completing the website analysis, conduct comprehensive Google searches to gather additional business intelligence:
+
+**Google Business Profile Analysis:**
+Search for "{contactCompany}" + "Google Business" or "{contactCompany}" + location terms:
+- EXACT business address and contact information
+- SPECIFIC business hours and operational details
+- EXACT Google Maps rating (e.g., "4.3/5 stars from 127 reviews")
+- SPECIFIC business category and services listed
+- EXACT photos and virtual tour availability
+- SPECIFIC recent customer questions and business responses
+- EXACT business verification status and claimed/unclaimed status
+*Source: [Google Business Profile URL or "Google Business Profile not found"]*
+
+**Google Reviews Comprehensive Analysis:**
+Search for "{contactCompany}" + "reviews" and analyze customer feedback:
+- EXACT overall rating across all platforms (Google, Yelp, Facebook, industry-specific)
+- SPECIFIC review count for each platform
+- DETAILED analysis of recent reviews (last 6 months) with specific examples
+- EXACT common praise themes with specific customer quotes
+- EXACT common complaint themes with specific customer quotes
+- SPECIFIC response rate and quality from business management
+- EXACT trends in rating changes over time
+- SPECIFIC competitor comparison if reviews mention competitors
+
+**Review Analysis Summary:**
+- Customer Satisfaction Score: [Exact rating or "No reviews found"]
+- Total Reviews Analyzed: [Exact number across all platforms]
+- Recent Review Trends: [Improving/Declining/Stable with specific evidence]
+- Top Customer Praise: [Specific themes with exact quotes]
+- Main Customer Concerns: [Specific issues with exact quotes]
+- Management Responsiveness: [Response rate and quality assessment]
+- Competitive Mentions: [Specific competitor comparisons found in reviews]
+*Source: [Specific review platform URLs or "No reviews found"]*
+
+**Google Search Results Intelligence:**
+Conduct targeted searches: "{contactCompany}", "{contactCompany} news", "{contactCompany} {contactName}":
+- EXACT search result ranking and visibility
+- SPECIFIC news articles and press coverage with dates and sources
+- EXACT industry directory listings and business information
+- SPECIFIC social media profiles and activity levels
+- EXACT third-party business information (D&B, Bloomberg, etc.)
+- SPECIFIC legal or regulatory filings if publicly available
+- EXACT partnership announcements and business relationships
+- SPECIFIC event participation and industry presence
+
+**Business Directory Intelligence:**
+Search business directories (Better Business Bureau, industry associations, local chambers):
+- EXACT BBB rating and accreditation status
+- SPECIFIC industry association memberships
+- EXACT certifications and professional credentials
+- SPECIFIC awards and recognition with dates and issuing organizations
+- EXACT business registration information and legal status
+- SPECIFIC trade association participation
+*Source: [Specific directory URLs or "Not found in business directories"]*
+
+**News and Media Coverage Analysis:**
+Search "{contactCompany} news" and "{contactName} {contactCompany}":
+- EXACT recent news articles with publication names and dates
+- SPECIFIC press release distribution and media pickup
+- EXACT industry publication mentions and coverage
+- SPECIFIC executive interviews and thought leadership content
+- EXACT crisis or negative coverage analysis
+- SPECIFIC merger, acquisition, or partnership announcements
+- EXACT funding, investment, or financial news
+*Source: [Specific news article URLs or "No recent media coverage found"]*
+
+**Contact Name Google Search Results:**
+Search "{contactName}" + "{contactCompany}" and "{contactName}" + "{contactRole}":
+- EXACT professional profiles and biographical information
+- SPECIFIC speaking engagements and conference participation
+- EXACT published articles, interviews, or thought leadership content
+- SPECIFIC professional achievements and awards
+- EXACT educational background and credentials
+- SPECIFIC board positions and professional affiliations
+- EXACT social media presence and professional activity
+- SPECIFIC industry recognition and media mentions
+*Source: [Specific URLs where contact information was found or "Contact not found in search results"]*
+
+**ENHANCED BUSINESS INTELLIGENCE SUMMARY:**
+
+**Google-Verified Business Information:**
+- Legal Business Name: [Exact name from Google Business Profile or "Not verified"]
+- Verified Address: [Complete address from Google or "Address not verified"]
+- Phone Numbers: [All phone numbers found or "Phone numbers not available"]
+- Business Hours: [Exact hours from Google Business or "Hours not listed"]
+- Business Category: [Google's business classification or "Category not specified"]
+- Years in Business: [Calculated from founding date or Google data or "Business age unknown"]
+- Employee Count Range: [From Google, LinkedIn, or other sources or "Employee count unknown"]
+*Source: [Google Business Profile and other verification sources]*
+
+**Customer Reputation Analysis:**
+**Overall Reputation Score:** [Weighted average across all platforms or "Insufficient review data"]
+**Review Volume Analysis:** [High/Medium/Low review volume with specific numbers]
+**Customer Sentiment Breakdown:**
+- Positive Themes: [Top 3 specific praise areas with example quotes]
+- Negative Themes: [Top 3 specific concern areas with example quotes]
+- Neutral/Mixed Feedback: [Balanced perspectives with specific examples]
+
+**What Customers Say About {contactCompany}:**
+[Comprehensive summary based on actual review analysis, including:]
+- Service Quality: [Specific customer feedback about service delivery]
+- Product Quality: [Specific feedback about products if applicable]
+- Customer Service: [Specific feedback about support and responsiveness]
+- Value Proposition: [Customer perspectives on pricing and value]
+- Competitive Advantages: [What customers say sets them apart]
+- Areas for Improvement: [Constructive feedback and suggestions]
+*Source: [Review platforms analyzed with specific URLs]*
+
+**Market Position and Competitive Intelligence:**
+- Industry Standing: [Based on search results, reviews, and directory listings]
+- Competitive Mentions: [Specific competitors mentioned in reviews or news]
+- Market Share Indicators: [Any available data about market position]
+- Growth Indicators: [Recent expansion, hiring, or investment news]
+- Innovation Profile: [New products, services, or technology adoption]
+*Source: [Specific sources for competitive intelligence]*
+
+**Risk and Opportunity Assessment:**
+**Potential Risks Identified:**
+- Reputation Risks: [Based on review analysis and news coverage]
+- Operational Risks: [Based on customer feedback and business information]
+- Competitive Risks: [Based on market analysis and competitor mentions]
+
+**Business Opportunities Identified:**
+- Growth Opportunities: [Based on positive trends and customer feedback]
+- Partnership Opportunities: [Based on business relationships and market position]
+- Service Enhancement Opportunities: [Based on customer feedback and market gaps]
+
+**COMPREHENSIVE RESEARCH SUMMARY:**
+
+**Verified Business Profile:**
+[Complete business profile combining website, Google, and directory information]
+
+**Customer Perspective Summary:**
+[What customers actually think about the company based on review analysis]
+
+**Market Intelligence:**
+[Company's position in the market based on search results and competitive analysis]
+
+**Contact Verification and Context:**
+[Verified information about the contact and their role within the company]
+
+**Strategic Insights for Sales Approach:**
+[Specific insights for sales strategy based on all gathered intelligence]
+
 CRITICAL REQUIREMENTS:
 1. **MANDATORY WEBSITE EXPLORATION**: You MUST attempt to access and analyze the company website systematically
-2. **SPECIFIC INFORMATION ONLY**: Provide exact quotes, numbers, dates, and details found - never use generic industry assumptions
-3. **EXPLICIT "NOT FOUND" STATEMENTS**: When information is not available, clearly state "Information not found" rather than making assumptions
-4. **COMPLETE SOURCE CITATION**: Cite every specific webpage, URL, and source for all information provided
-5. **CONTACT NAME VERIFICATION**: Specifically search for and report on the contact's presence on the company website
-6. **RECENT CONTENT PRIORITY**: Focus on the most recent website content, news, and social media activity
-7. **FACTUAL ACCURACY**: Only report information that can be directly verified from the sources accessed
+2. **MANDATORY GOOGLE SEARCH ANALYSIS**: You MUST conduct comprehensive Google searches for business information and reviews
+3. **SPECIFIC INFORMATION ONLY**: Provide exact quotes, numbers, dates, and details found - never use generic industry assumptions
+4. **EXPLICIT "NOT FOUND" STATEMENTS**: When information is not available, clearly state "Information not found" rather than making assumptions
+5. **COMPLETE SOURCE CITATION**: Cite every specific webpage, URL, and source for all information provided
+6. **CONTACT NAME VERIFICATION**: Specifically search for and report on the contact's presence across all sources
+7. **REVIEW ANALYSIS REQUIREMENT**: Analyze actual customer reviews and provide specific examples and quotes
+8. **BUSINESS VERIFICATION**: Verify business information through multiple sources (Google, directories, news)
+9. **RECENT CONTENT PRIORITY**: Focus on the most recent website content, news, social media activity, and reviews
+10. **FACTUAL ACCURACY**: Only report information that can be directly verified from the sources accessed
 
-Remember: Your goal is to provide a comprehensive analysis based on actual website content and social media findings, not generic industry information. Be thorough in your website exploration and honest about what information is and isn't available.`;
+Remember: Your goal is to provide a comprehensive analysis based on actual website content, Google search results, business directory information, and customer reviews - not generic industry information. Be thorough in your research across all sources and honest about what information is and isn't available. The Google search and review analysis should significantly enhance the website findings with real customer perspectives and verified business information.`;
 
 /**
  * Restructured enhanced sales notes prompt focusing on contact notes relationship
