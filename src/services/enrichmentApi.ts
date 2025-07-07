@@ -3,7 +3,18 @@ import { Contact } from '../types';
 =======
 import { Contact } from '../../types';
 import { generateContactHistorySummary } from '../utils/contactHistoryUtils';
+<<<<<<< HEAD
 >>>>>>> fb5768d (Fix missing import error)
+=======
+import { callLLM } from './llm/llmService';
+
+export interface EnrichmentConfig {
+  userProfile: string;
+  userCompanyProfile: string;
+  apiKey?: string;
+  model?: string;
+}
+>>>>>>> 05f0fa6 (Fix missing exports in enrichmentApi.ts)
 
 const SUMMARIZE_WEBSITE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
 
@@ -139,6 +150,7 @@ async function generateResearch(contact: Contact): Promise<string> {
 
 // Business Case: ${valueProposition} Given the current ${industry} landscape, ${companyName} likely faces challenges around ${getIndustryChallenges(industry)}. Our expertise in ${userExpertise} positions us to deliver measurable value through ${getSpecificSolutions(industry)}.
 
+<<<<<<< HEAD
 // Timing & Urgency: ${urgency} This creates a compelling window for engagement, as organizations are actively seeking partners who can help them navigate these challenges effectively.
 
 // ${originalNotes ? `Additional Context: ${originalNotes}` : ''}
@@ -422,3 +434,96 @@ async function generateResearch(contact: Contact): Promise<string> {
 
 //   return urgencyFactors[industry] || 'Current market conditions and competitive pressures create a compelling need for immediate action.';
 // }
+=======
+/**
+ * Extract expertise from user profile
+ */
+function extractExpertise(userProfile: string): string {
+  if (!userProfile) return 'business solutions';
+  
+  const expertiseKeywords = [
+    'technology', 'software', 'consulting', 'finance', 'marketing', 'sales',
+    'operations', 'strategy', 'digital transformation', 'analytics', 'automation',
+    'cloud', 'security', 'data', 'AI', 'machine learning', 'artificial intelligence',
+    'cybersecurity', 'fintech', 'healthcare', 'manufacturing', 'retail', 'logistics',
+    'supply chain', 'human resources', 'legal', 'compliance', 'risk management'
+  ];
+  
+  const profileLower = userProfile.toLowerCase();
+  const foundExpertise = expertiseKeywords.filter(keyword => 
+    profileLower.includes(keyword)
+  );
+  
+  return foundExpertise.length > 0 ? foundExpertise.slice(0, 3).join(', ') : 'business solutions';
+}
+
+/**
+ * Enrich contacts with AI-generated research and enhanced notes
+ */
+export async function enrichContacts(
+  contacts: Contact[],
+  config: EnrichmentConfig,
+  onProgress?: (progress: number) => void
+): Promise<Contact[]> {
+  const enrichedContacts: Contact[] = [];
+  
+  for (let i = 0; i < contacts.length; i++) {
+    const contact = contacts[i];
+    
+    try {
+      // Extract variables for prompt generation
+      const variables = extractPromptVariables(
+        contact,
+        config.userProfile,
+        config.userCompanyProfile
+      );
+      
+      // Generate research prompt
+      const researchPrompt = generatePrompt(RESEARCH_PROMPT, variables);
+      
+      // Call LLM for research
+      const researchResult = await callLLM(researchPrompt, {
+        apiKey: config.apiKey,
+        model: config.model || 'gpt-4o-mini'
+      });
+      
+      // Generate enhanced notes prompt
+      const notesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, variables);
+      
+      // Call LLM for enhanced notes
+      const notesResult = await callLLM(notesPrompt, {
+        apiKey: config.apiKey,
+        model: config.model || 'gpt-4o-mini'
+      });
+      
+      // Create enriched contact
+      const enrichedContact: Contact = {
+        ...contact,
+        aiResearch: researchResult,
+        aiNotes: notesResult,
+        enrichedAt: new Date().toISOString()
+      };
+      
+      enrichedContacts.push(enrichedContact);
+      
+      // Report progress
+      if (onProgress) {
+        onProgress(((i + 1) / contacts.length) * 100);
+      }
+      
+    } catch (error) {
+      console.error(`Error enriching contact ${contact.name}:`, error);
+      
+      // Add contact without enrichment on error
+      enrichedContacts.push({
+        ...contact,
+        aiResearch: `Error during enrichment: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        aiNotes: 'Enrichment failed - please try again',
+        enrichedAt: new Date().toISOString()
+      });
+    }
+  }
+  
+  return enrichedContacts;
+}
+>>>>>>> 05f0fa6 (Fix missing exports in enrichmentApi.ts)
