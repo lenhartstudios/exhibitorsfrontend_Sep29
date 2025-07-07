@@ -290,9 +290,11 @@ export const useContactStore = create<ContactState>()(
         try {
           const enrichmentResults = await enrichContacts(
             selectedContacts,
-            userProfile,
-            userCompanyProfile,
-            config
+            {
+              ...config,
+              userProfile,
+              userCompanyProfile
+            }
           );
           
           // Update contacts with enrichment data
