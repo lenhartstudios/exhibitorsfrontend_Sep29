@@ -39,9 +39,6 @@ CONTACT INFORMATION:
 CONTACT HISTORY:
 {contactHistorySummary}
 
-CRITICAL WEBSITE ACCESS PROTOCOL:
-
-**STEP 1: DETERMINE COMPANY WEBSITE**
 If no company website is provided or company is "Not provided":
 1. Extract domain from email address: {emailDomain}
 2. If email domain is a business domain (not gmail, yahoo, etc.), use it as company website
@@ -52,47 +49,14 @@ If no company website is provided or company is "Not provided":
 You MUST systematically access and analyze the company website. Follow this exact sequence:
 
 1. **Homepage Analysis** (Access: {companyWebsite} or inferred website):
-   - EXACT company tagline and value proposition (quote directly)
-   - SPECIFIC products/services offered (list each one)
-   - EXACT mission statement or company description
-   - SPECIFIC target markets mentioned
-   - EXACT contact information (phone, email, address)
-   - SPECIFIC company size indicators or employee count
    - EXACT founding date or "established since" information
-   *Source: [Homepage URL accessed]*
-
-2. **About/Company Page Analysis** (Access: /about, /company, /about-us):
    - EXACT company history and background
-   - SPECIFIC leadership team information
-   - EXACT company values and culture statements
-   - SPECIFIC achievements, awards, or certifications
    - EXACT office locations and addresses
    - SPECIFIC company milestones or timeline
-   *Source: [About page URL accessed]*
-
-3. **Products/Services Page Analysis** (Access: /products, /services, /solutions):
-   - EXACT list of all products/services offered
    - SPECIFIC pricing information if available
-   - EXACT target customer segments for each offering
-   - SPECIFIC case studies or success stories
-   - EXACT technical specifications or features
-   *Source: [Products/Services page URL accessed]*
-
 4. **Team/Leadership Page Analysis** (Access: /team, /leadership, /about/team):
-   - SEARCH SPECIFICALLY for {contactName} - if found, extract:
-     * Exact title and role description
-     * Professional background and experience
-     * Education and credentials
      * Photo and bio information
-   - EXACT names and titles of all leadership team members
-   - SPECIFIC backgrounds and experience of key executives
-   - EXACT board members or advisors if listed
-   *Source: [Team page URL accessed]*
 
-5. **News/Press/Blog Analysis** (Access: /news, /press, /blog, /media):
-   - EXACT recent announcements with dates
-   - SPECIFIC press releases and media coverage
-   - EXACT company updates and milestones
    - SPECIFIC industry recognition or awards
    - EXACT partnership announcements
    *Source: [News/Press page URL accessed]*
@@ -131,46 +95,14 @@ After completing website analysis, conduct these specific Google searches:
    *Source: [Search results URLs where contact found]*
 
 4. **Company Reviews Search**: Search "{contactCompany} reviews":
-   - EXACT overall rating across all platforms
-   - SPECIFIC review count for each platform (Google, Yelp, Facebook)
-   - EXACT recent reviews with specific customer quotes
-   - SPECIFIC common praise themes with examples
    - EXACT common complaint themes with examples
-   - SPECIFIC management response rate and quality
-   *Source: [Review platform URLs analyzed]*
-
-5. **Company News Search**: Search "{contactCompany} news":
    - EXACT recent news articles with publication names and dates
    - SPECIFIC press coverage and media mentions
-   - EXACT industry publication features
-   - SPECIFIC executive interviews and quotes
-   - EXACT funding, acquisition, or partnership news
    *Source: [News article URLs]*
 
-**STEP 4: STRUCTURED RESEARCH OUTPUT**
-
-Provide a comprehensive research summary with this EXACT structure:
-
-**WEBSITE ANALYSIS RESULTS:**
-
-**Company Overview (from website {companyWebsite}):**
-- Company Tagline: [Exact tagline from homepage or "No tagline found on website"]
 - Value Proposition: [Exact value proposition text or "Not clearly stated on website"]
-- Mission Statement: [Exact mission text in quotes or "Mission statement not found on website"]
-- Products/Services: [Exact list from website or "Products/services not detailed on website"]
-- Target Markets: [Specific markets mentioned on website or "Target markets not specified on website"]
-- Company Size: [Exact employee count or size indicators from website or "Company size not stated on website"]
 - Founded: [Exact founding date from website or "Founding date not found on website"]
-*Source: [Exact website URLs accessed]*
-
-**Leadership Team Analysis (from website team/about pages):**
-- CEO/President: [Exact name and background from website or "CEO information not found on website"]
-- Key Executives: [List of names, titles, and backgrounds from website or "Executive team not listed on website"]
 - {contactName}: [Found as "Exact Title" with bio details or "Not found on website team pages"]
-*Source: [Team/leadership page URLs accessed]*
-
-**Contact Information (from website contact pages):**
-- Business Address: [Exact address from website or "Address not provided on website"]
 - Latest Announcements: [Recent news from website with dates or "No recent news on website"]
 **GOOGLE SEARCH INTELLIGENCE:**
 - Business Category: [Google's business classification or "Category not specified on Google Business"]
