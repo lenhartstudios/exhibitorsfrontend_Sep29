@@ -1,5 +1,5 @@
 import { Contact } from '../../types';
-import { generateContactHistorySummary } from '../../utils/contactHistoryUtils';
+import { generateContactHistorySummary } from '../utils/contactHistoryUtils';
 
 export interface EnrichmentPromptVariables {
   contactName: string;
