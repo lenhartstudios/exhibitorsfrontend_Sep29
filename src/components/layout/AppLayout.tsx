@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FileSpreadsheet, Mail, List, Settings, Home } from 'lucide-react';
+import { FileSpreadsheet, Mail, List, Settings, Home, TestTube } from 'lucide-react';
 import { clsx } from 'clsx';
 
 interface AppLayoutProps {
@@ -15,6 +15,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     { icon: <List size={20} />, label: 'Lists', path: '/lists' },
     { icon: <FileSpreadsheet size={20} />, label: 'Contacts', path: '/contacts' },
     { icon: <Mail size={20} />, label: 'Emails', path: '/emails' },
+    { icon: <TestTube size={20} />, label: 'Feature Tests', path: '/feature-tests' },
     { icon: <Settings size={20} />, label: 'Settings', path: '/settings' },
   ];
   
