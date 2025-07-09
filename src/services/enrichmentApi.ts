@@ -215,42 +215,56 @@ async function generateEnhancedNotesFromSummary(
   config: EnrichmentConfig
 ): Promise<string> {
   try {
-    const prompt = `You are an expert sales professional creating a concise follow-up summary for post-event outreach. Your task is to combine original event notes with company research to create ONE focused paragraph for email follow-up.
+    const prompt = `You are an expert sales strategist analyzing a prospect to identify specific sales opportunities. Your task is to combine event notes, company research, and user capabilities to create strategic sales intelligence that will be used by the email generation service.
 
 CONTACT INFORMATION:
 - Name: ${contact.name}
 - Company: ${contact.company}
 - Role: ${contact.role}
 
-ORIGINAL EVENT NOTES:
+EVENT CONVERSATION NOTES:
 ${contact.notes && contact.notes !== 'Blank' ? contact.notes : 'No specific notes from event interaction'}
 
 COMPANY RESEARCH:
 ${websiteSummary}
 
+USER/SELLER PROFILE:
+${config.userProfile}
+
+USER COMPANY CAPABILITIES:
+${config.userCompanyProfile}
+
 INSTRUCTIONS:
-Create a single, well-crafted paragraph (3-4 sentences maximum) that:
-1. References the specific conversation/interaction from the event notes
-2. Incorporates relevant company context from the research
-3. Creates a natural bridge for follow-up communication
-4. Focuses on actionable next steps or value propositions
+Create a strategic sales opportunity summary (2-3 sentences) that:
 
-The paragraph should feel personal and specific to this contact, not generic. It should sound like you had a meaningful conversation and are following up with relevant, researched insights.
+1. **Identifies specific pain points or needs** mentioned in the conversation or evident from company research
+2. **Connects user capabilities** to those specific needs with concrete value propositions
+3. **Highlights timing opportunities** (recent company changes, growth, challenges, etc.)
+4. **Suggests specific next steps** or conversation starters for follow-up
+5. **References the personal connection** from the event interaction
 
-Return ONLY the paragraph, no additional formatting or explanation.`;
+Focus on:
+- What specific problems can you solve for them?
+- Why is now a good time to engage?
+- What unique value can you provide based on their situation?
+- How does the event conversation create an opening?
+
+This summary will be used by the email generation service to create personalized outreach, so make it actionable and opportunity-focused rather than just descriptive.
+
+Return ONLY the strategic summary, no additional formatting or explanation.`;
 
     const response = await defaultLLMService.generateResponse(prompt);
     return response.content.trim();
   } catch (error) {
     console.error('Failed to generate enhanced notes with LLM:', error);
-    // Fallback: create a simple combination
+    // Fallback: create opportunity-focused summary
     const originalNotes = contact.notes && contact.notes !== 'Blank' ? contact.notes : '';
-    const companyInfo = websiteSummary.substring(0, 200) + '...';
+    const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'their company';
     
     if (originalNotes) {
-      return `Following up on our conversation where we discussed ${originalNotes.toLowerCase()}. Based on my research, ${companyInfo} This presents an excellent opportunity for us to explore how our solutions can address your specific needs.`;
+      return `Based on our event conversation about ${originalNotes.toLowerCase()}, there's a clear opportunity to help ${companyName} with their specific challenges. Our solutions directly address the pain points discussed, and the timing appears ideal given their current situation and growth trajectory.`;
     } else {
-      return `It was great meeting you at the event. Based on my research into ${contact.company}, ${companyInfo} I'd love to continue our conversation and explore potential collaboration opportunities.`;
+      return `${companyName} shows strong potential for our solutions based on their current market position and operational needs. The event interaction established a good foundation for exploring how we can help them achieve their business objectives more efficiently.`;
     }
   }
 }
