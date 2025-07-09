@@ -201,40 +201,8 @@ function generateResearchFromSummary(
   websiteSummary: string,
   config: EnrichmentConfig
 ): string {
-  const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'the company';
-  const contactRole = contact.role && contact.role !== 'Blank' ? contact.role : 'their role';
-  
-  return `**COMPANY RESEARCH SUMMARY**
-
-**Contact:** ${contact.name}
-**Company:** ${companyName}
-**Role:** ${contactRole}
-**Email:** ${contact.email}
-
-**WEBSITE ANALYSIS:**
-
-${websiteSummary}
-
-**STRATEGIC INSIGHTS:**
-
-Based on the website analysis, ${companyName} appears to be positioned in their market with specific focus areas that align with current industry trends. ${contact.name}'s role as ${contactRole} suggests they would be involved in key decision-making processes related to their company's strategic initiatives.
-
-**CONTACT CONTEXT:**
-
-${contact.profile && contact.profile !== 'Blank' ? `Professional Profile: ${contact.profile}` : 'Limited profile information available.'}
-
-${contact.notes && contact.notes !== 'Blank' ? `Additional Notes: ${contact.notes}` : 'No additional notes provided.'}
-
-**MARKET POSITIONING:**
-
-The website analysis reveals key information about ${companyName}'s market position, competitive advantages, and strategic direction. This intelligence can be leveraged to understand their current priorities and potential areas where our solutions could provide value.
-
-**RESEARCH METHODOLOGY:**
-
-This research was conducted using automated website analysis of ${companyName}'s official website. The summary provides insights into their business model, target markets, and strategic positioning based on publicly available information.
-
-**Source:** Website analysis of ${getCompanyWebsite(contact)}
-**Generated:** ${new Date().toLocaleString()}`;
+  // Return only the raw API response
+  return websiteSummary;
 }
 
 /**
@@ -245,60 +213,8 @@ function generateEnhancedNotesFromSummary(
   websiteSummary: string,
   config: EnrichmentConfig
 ): string {
-  const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'their organization';
-  const contactRole = contact.role && contact.role !== 'Blank' ? contact.role : 'key decision maker';
-  const userCompany = extractCompanyName(config.userCompanyProfile);
-  const userExpertise = extractExpertise(config.userProfile);
-  const originalNotes = contact.notes && contact.notes !== 'Blank' ? contact.notes : '';
-
-  return `**EXECUTIVE SALES OPPORTUNITY: ${contact.name} at ${companyName}**
-
-**STRATEGIC ASSESSMENT:**
-
-${contact.name}, serving as ${contactRole} at ${companyName}, represents a high-value prospect for ${userCompany}. Based on comprehensive website analysis, we have identified specific opportunities for strategic engagement.
-
-**COMPANY INTELLIGENCE:**
-
-${websiteSummary}
-
-**SALES OPPORTUNITY ANALYSIS:**
-
-Based on the website analysis, ${companyName} demonstrates characteristics that align well with our value proposition in ${userExpertise}. Their current market position and strategic direction suggest potential areas where our solutions could deliver significant impact.
-
-**ENGAGEMENT STRATEGY:**
-
-1. **Value Alignment:** Position our conversation around their demonstrated priorities as revealed through their website content and strategic messaging.
-
-2. **Decision Maker Access:** ${contact.name}'s role as ${contactRole} indicates they have influence over relevant decision-making processes.
-
-3. **Timing Considerations:** Current market conditions and their strategic positioning create a compelling window for engagement.
-
-**RECOMMENDED APPROACH:**
-
-- Lead with insights about their industry and market position
-- Reference specific elements from their website that align with our capabilities
-- Focus on strategic outcomes rather than product features
-- Demonstrate understanding of their business model and target markets
-
-**CALL TO ACTION:**
-
-${config.userCallToAction || "Schedule a strategic discussion to explore alignment opportunities and demonstrate how our expertise can accelerate their objectives."}
-
-${config.userCalendarLink ? `**Scheduling:** ${config.userCalendarLink}` : ''}
-
-**ORIGINAL CONTEXT:**
-
-${originalNotes ? `Previous Notes: ${originalNotes}` : 'No previous contact context available.'}
-
-**NEXT STEPS:**
-
-1. Initiate contact with personalized outreach referencing their website insights
-2. Prepare case studies relevant to their industry and business model
-3. Schedule executive briefing focused on strategic alignment
-4. Follow up with specific value propositions based on their demonstrated priorities
-
-**Research Source:** Website analysis conducted ${new Date().toLocaleDateString()}
-**Contact Priority:** High - Strategic alignment identified through comprehensive analysis`;
+  // Return only the raw API response
+  return websiteSummary;
 }
 
 /**
