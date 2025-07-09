@@ -8,7 +8,7 @@ interface WebsiteSummaryResult {
   emailAddress: string;
   inferredDomain: string;
   inferredWebsite: string;
-  summary: string;
+  apiResponse: any; // Store the full API response
   error?: string;
   responseTime: number;
   apiStatus: number;
@@ -84,12 +84,9 @@ const FeatureTestsView: React.FC = () => {
       throw new Error(`API returned error: ${data.error}`);
     }
 
-    if (!data.summary) {
-      throw new Error('API returned empty summary');
-    }
 
     return {
-      summary: data.summary,
+      summary: data, // Return the full response object
       status: response.status,
       responseTime
     };
@@ -120,7 +117,7 @@ const FeatureTestsView: React.FC = () => {
           emailAddress: emailAddress.trim(),
           inferredDomain: domain,
           inferredWebsite: website,
-          summary: 'Cannot generate summary - no valid company website available',
+          apiResponse: { message: 'Cannot generate summary - no valid company website available' },
           responseTime: 0,
           apiStatus: 0
         });
@@ -134,7 +131,7 @@ const FeatureTestsView: React.FC = () => {
         emailAddress: emailAddress.trim(),
         inferredDomain: domain,
         inferredWebsite: website,
-        summary: apiResult.summary,
+        apiResponse: apiResult.summary,
         responseTime: apiResult.responseTime,
         apiStatus: apiResult.status
       });
@@ -151,7 +148,7 @@ const FeatureTestsView: React.FC = () => {
         emailAddress: emailAddress.trim(),
         inferredDomain: domain,
         inferredWebsite: website,
-        summary: '',
+        apiResponse: null,
         error: err.message,
         responseTime: 0,
         apiStatus: 0
@@ -347,28 +344,109 @@ const FeatureTestsView: React.FC = () => {
                 </div>
 
                 {/* API Summary Result */}
-                {result.summary && !result.error && (
+                {result.apiResponse && !result.error && !result.apiResponse.message && (
                   <div className="bg-green-50 rounded-lg p-4 border border-green-200">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="font-medium text-green-900 flex items-center">
                         <CheckCircle size={16} className="mr-2" />
-                        Website Summary Result
+                        Complete API Response
                       </h3>
                       <div className="flex items-center space-x-2">
                         <span className="text-xs text-green-700">
-                          {result.summary.length} characters • {result.responseTime}ms
+                          {JSON.stringify(result.apiResponse).length} characters • {result.responseTime}ms
                         </span>
                         <button
-                          onClick={() => copyToClipboard(result.summary)}
+                          onClick={() => copyToClipboard(JSON.stringify(result.apiResponse, null, 2))}
                           className="p-1 text-green-600 hover:text-green-800"
                         >
                           <Copy size={14} />
                         </button>
                       </div>
                     </div>
-                    <div className="bg-white rounded border p-4 max-h-64 overflow-y-auto">
-                      <pre className="whitespace-pre-wrap text-sm text-gray-800 font-sans">
-                        {result.summary}
+                    
+                    {/* API Response Breakdown */}
+                    <div className="space-y-4">
+                      {/* Summary of Response Structure */}
+                      <div className="bg-white rounded border p-3">
+                        <h4 className="font-medium text-gray-900 mb-2">Response Structure</h4>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                          {Object.keys(result.apiResponse).map((key) => (
+                            <div key={key} className="bg-gray-50 rounded p-2">
+                              <div className="font-medium text-gray-700">{key}</div>
+                              <div className="text-xs text-gray-500">
+                                {typeof result.apiResponse[key]} 
+                                {Array.isArray(result.apiResponse[key]) && ` (${result.apiResponse[key].length} items)`}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Individual Parameters */}
+                      <div className="bg-white rounded border p-3">
+                        <h4 className="font-medium text-gray-900 mb-3">All API Parameters</h4>
+                        <div className="space-y-3">
+                          {Object.entries(result.apiResponse).map(([key, value]) => (
+                            <div key={key} className="border-l-4 border-blue-200 pl-3">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="font-medium text-gray-700">{key}</span>
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                                    {typeof value}
+                                    {Array.isArray(value) && ` (${value.length})`}
+                                  </span>
+                                  <button
+                                    onClick={() => copyToClipboard(typeof value === 'string' ? value : JSON.stringify(value, null, 2))}
+                                    className="p-1 text-gray-400 hover:text-gray-600"
+                                  >
+                                    <Copy size={12} />
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="bg-gray-50 rounded p-2 max-h-32 overflow-y-auto">
+                                <pre className="whitespace-pre-wrap text-xs text-gray-800 font-mono">
+                                  {typeof value === 'string' 
+                                    ? value 
+                                    : JSON.stringify(value, null, 2)
+                                  }
+                                </pre>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Raw JSON Response */}
+                      <div className="bg-white rounded border p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="font-medium text-gray-900">Raw JSON Response</h4>
+                          <button
+                            onClick={() => copyToClipboard(JSON.stringify(result.apiResponse, null, 2))}
+                            className="text-xs bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded flex items-center"
+                          >
+                            <Copy size={12} className="mr-1" />
+                            Copy JSON
+                          </button>
+                        </div>
+                        <div className="bg-gray-900 rounded p-3 max-h-64 overflow-y-auto">
+                          <pre className="text-green-400 text-xs font-mono">
+                            {JSON.stringify(result.apiResponse, null, 2)}
+                          </pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {/* No API Response Available */}
+                {result.apiResponse && result.apiResponse.message && (
+                  <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                    <h3 className="font-medium text-yellow-900 mb-2 flex items-center">
+                      <AlertCircle size={16} className="mr-2" />
+                      Summary Not Available
+                    </h3>
+                    <p className="text-sm text-yellow-800">
+                      {result.apiResponse.message}
                       </pre>
                     </div>
                   </div>
@@ -388,17 +466,6 @@ const FeatureTestsView: React.FC = () => {
                 )}
 
                 {/* No Summary Available */}
-                {result.summary && result.summary.includes('Cannot generate summary') && (
-                  <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
-                    <h3 className="font-medium text-yellow-900 mb-2 flex items-center">
-                      <AlertCircle size={16} className="mr-2" />
-                      Summary Not Available
-                    </h3>
-                    <p className="text-sm text-yellow-800">
-                      {result.summary}
-                    </p>
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -411,7 +478,8 @@ const FeatureTestsView: React.FC = () => {
             <p><strong>Endpoint:</strong> https://api.exhibitors.ai/api/v1/website/summarize</p>
             <p><strong>Method:</strong> POST</p>
             <p><strong>Expected Input:</strong> {"{ \"url\": \"https://www.example.com\" }"}</p>
-            <p><strong>Expected Output:</strong> {"{ \"summary\": \"Company description...\" }"}</p>
+            <p><strong>Expected Output:</strong> Complete API response with all available parameters</p>
+            <p><strong>Note:</strong> This test will show all parameters returned by the API, including data types and structure</p>
           </div>
         </div>
       </div>
