@@ -1,5 +1,4 @@
 import { Contact } from '../types';
-import { defaultLLMService } from './llm/llmService';
 
 const SUMMARIZE_WEBSITE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
 
