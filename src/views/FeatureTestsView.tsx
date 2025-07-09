@@ -447,7 +447,7 @@ const FeatureTestsView: React.FC = () => {
                     </h3>
                     <p className="text-sm text-yellow-800">
                       {result.apiResponse.message}
-                      </pre>
+                    </p>
                     </div>
                   </div>
                 )}
