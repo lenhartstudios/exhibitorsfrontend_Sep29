@@ -47,7 +47,6 @@ export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentRes
     console.error('Enrichment process failed:', error);
     throw new Error(`Failed to enrich contacts: ${error.message}`);
   }
-}
 
 /**
  * Generate comprehensive research for a contact
