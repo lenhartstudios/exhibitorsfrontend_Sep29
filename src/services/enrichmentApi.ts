@@ -1,4 +1,5 @@
 import { Contact } from '../types';
+import { defaultLLMService } from './llm/llmService';
 
 export interface EnrichmentConfig {
   userProfile: string;
@@ -62,7 +63,7 @@ export async function enrichContacts(
       
       // Generate research and enhanced notes based on summary
       const research = generateResearchFromSummary(contact, websiteSummary, config);
-      const enrichedNote = generateEnhancedNotesFromSummary(contact, websiteSummary, config);
+      const enrichedNote = await generateEnhancedNotesFromSummary(contact, websiteSummary, config);
       
       const result: EnrichmentResult = {
         contactId: contact.id,
@@ -206,15 +207,52 @@ function generateResearchFromSummary(
 }
 
 /**
- * Generate enhanced notes from website summary
+ * Generate enhanced notes by combining original notes with AI research using LLM
  */
-function generateEnhancedNotesFromSummary(
+async function generateEnhancedNotesFromSummary(
   contact: Contact,
   websiteSummary: string,
   config: EnrichmentConfig
-): string {
-  // Return only the raw API response
-  return websiteSummary;
+): Promise<string> {
+  try {
+    const prompt = `You are an expert sales professional creating a concise follow-up summary for post-event outreach. Your task is to combine original event notes with company research to create ONE focused paragraph for email follow-up.
+
+CONTACT INFORMATION:
+- Name: ${contact.name}
+- Company: ${contact.company}
+- Role: ${contact.role}
+
+ORIGINAL EVENT NOTES:
+${contact.notes && contact.notes !== 'Blank' ? contact.notes : 'No specific notes from event interaction'}
+
+COMPANY RESEARCH:
+${websiteSummary}
+
+INSTRUCTIONS:
+Create a single, well-crafted paragraph (3-4 sentences maximum) that:
+1. References the specific conversation/interaction from the event notes
+2. Incorporates relevant company context from the research
+3. Creates a natural bridge for follow-up communication
+4. Focuses on actionable next steps or value propositions
+
+The paragraph should feel personal and specific to this contact, not generic. It should sound like you had a meaningful conversation and are following up with relevant, researched insights.
+
+Return ONLY the paragraph, no additional formatting or explanation.`;
+
+    const response = await defaultLLMService.generateResponse(prompt);
+    return response.content.trim();
+  } catch (error) {
+    console.error('Failed to generate enhanced notes with LLM:', error);
+    // Fallback: create a simple combination
+    const originalNotes = contact.notes && contact.notes !== 'Blank' ? contact.notes : '';
+    const companyInfo = websiteSummary.substring(0, 200) + '...';
+    
+    if (originalNotes) {
+      return `Following up on our conversation where we discussed ${originalNotes.toLowerCase()}. Based on my research, ${companyInfo} This presents an excellent opportunity for us to explore how our solutions can address your specific needs.`;
+    } else {
+      return `It was great meeting you at the event. Based on my research into ${contact.company}, ${companyInfo} I'd love to continue our conversation and explore potential collaboration opportunities.`;
+    }
+  }
 }
 
 /**
