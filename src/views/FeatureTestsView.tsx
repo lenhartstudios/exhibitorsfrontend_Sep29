@@ -344,7 +344,8 @@ const FeatureTestsView: React.FC = () => {
                 </div>
 
                 {/* API Summary Result */}
-                {result.apiResponse && !result.error && !result.apiResponse.message && (
+                <>
+                  {result.apiResponse && !result.error && !result.apiResponse.message && (
                   <div className="bg-green-50 rounded-lg p-4 border border-green-200">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="font-medium text-green-900 flex items-center">
@@ -436,10 +437,10 @@ const FeatureTestsView: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                )}
+                  )}
                 
-                {/* No API Response Available */}
-                {result.apiResponse && result.apiResponse.message && (
+                  {/* No API Response Available */}
+                  {result.apiResponse && result.apiResponse.message && (
                   <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
                     <h3 className="font-medium text-yellow-900 mb-2 flex items-center">
                       <AlertCircle size={16} className="mr-2" />
@@ -449,11 +450,10 @@ const FeatureTestsView: React.FC = () => {
                       {result.apiResponse.message}
                     </p>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Error in Result */}
-                {result.error && (
+                  {/* Error in Result */}
+                  {result.error && (
                   <div className="bg-red-50 rounded-lg p-4 border border-red-200">
                     <h3 className="font-medium text-red-900 mb-2 flex items-center">
                       <AlertCircle size={16} className="mr-2" />
@@ -463,9 +463,10 @@ const FeatureTestsView: React.FC = () => {
                       <code className="text-sm text-red-800">{result.error}</code>
                     </div>
                   </div>
-                )}
+                  )}
 
-                {/* No Summary Available */}
+                  {/* No Summary Available */}
+                </>
               </div>
             )}
           </div>
