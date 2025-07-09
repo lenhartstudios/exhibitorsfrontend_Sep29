@@ -106,7 +106,7 @@ export async function enrichContacts(
  * Get website summary from the API
  */
 async function getWebsiteSummary(websiteUrl: string): Promise<string> {
-  const API_ENDPOINT = 'https://api.exhibitors.ai/v1/website/summarize';
+  const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
   
   console.log(`Requesting website summary for: ${websiteUrl}`);
   

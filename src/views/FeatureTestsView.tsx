@@ -49,7 +49,7 @@ const FeatureTestsView: React.FC = () => {
   };
 
   const callWebsiteSummaryAPI = async (websiteUrl: string): Promise<{ summary: string; status: number; responseTime: number }> => {
-    const API_ENDPOINT = 'https://api.exhibitors.ai/v1/website/summarize';
+    const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
     const startTime = Date.now();
 
     console.log(`Testing website summary API for: ${websiteUrl}`);
@@ -408,7 +408,7 @@ const FeatureTestsView: React.FC = () => {
         <div className="bg-blue-50 rounded-lg border border-blue-200 p-4">
           <h3 className="font-medium text-blue-900 mb-2">API Information</h3>
           <div className="text-sm text-blue-800 space-y-1">
-            <p><strong>Endpoint:</strong> https://api.exhibitors.ai/v1/website/summarize</p>
+            <p><strong>Endpoint:</strong> https://api.exhibitors.ai/api/v1/website/summarize</p>
             <p><strong>Method:</strong> POST</p>
             <p><strong>Expected Input:</strong> {"{ \"url\": \"https://www.example.com\" }"}</p>
             <p><strong>Expected Output:</strong> {"{ \"summary\": \"Company description...\" }"}</p>
