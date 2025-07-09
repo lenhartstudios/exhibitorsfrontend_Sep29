@@ -1,14 +1,11 @@
 import { Contact } from '../types';
 import { generateContactHistorySummary } from '../utils/contactHistoryUtils';
-import { defaultLLMService } from './llm/llmService';
 import { 
-  RESEARCH_PROMPT, 
-  ENHANCED_NOTES_PROMPT, 
-  generatePrompt, 
-  extractPromptVariables,
-  EnrichmentPromptVariables,
   extractCompanyName,
-  extractExpertise
+  extractExpertise,
+  extractEmailDomain,
+  inferCompanyFromEmailDomain,
+  inferCompanyWebsite
 } from './llm/prompts';
 
 export interface EnrichmentConfig {
@@ -16,10 +13,8 @@ export interface EnrichmentConfig {
   userCompanyProfile: string;
   userCallToAction?: string;
   userCalendarLink?: string;
-  enableRealLLM?: boolean;
+  enableRealAPI?: boolean;
   fallbackToMock?: boolean;
-  apiKey?: string;
-  model?: string;
 }
 
 export interface EnrichmentResult {
@@ -28,8 +23,13 @@ export interface EnrichmentResult {
   enrichedNote: string;
 }
 
+interface WebsiteSummaryResponse {
+  summary: string;
+  error?: string;
+}
+
 /**
- * Enrich contacts with research and enhanced notes using LLM
+ * Enrich contacts with research and enhanced notes using website summarization API
  */
 export async function enrichContacts(
   contacts: Contact[],
@@ -38,7 +38,7 @@ export async function enrichContacts(
 ): Promise<EnrichmentResult[]> {
   console.log('Starting contact enrichment process...', {
     contactCount: contacts.length,
-    enableRealLLM: config.enableRealLLM,
+    enableRealAPI: config.enableRealAPI,
     fallbackToMock: config.fallbackToMock,
     userProfileLength: config.userProfile?.length || 0,
     userCompanyProfileLength: config.userCompanyProfile?.length || 0
@@ -53,46 +53,34 @@ export async function enrichContacts(
     throw new Error('User company profile is required for contact enrichment');
   }
 
-  // Check if we should use real LLM
-  const useRealLLM = config.enableRealLLM !== false; // Default to true
+  // Check if we should use real API
+  const useRealAPI = config.enableRealAPI !== false; // Default to true
   const allowFallback = config.fallbackToMock !== false; // Default to true
 
-  if (useRealLLM) {
+  if (useRealAPI) {
     try {
-      // Test LLM connection first
-      const isLLMAvailable = await defaultLLMService.testConnection();
-      
-      if (!isLLMAvailable) {
-        if (allowFallback) {
-          console.warn('LLM service not available, falling back to mock enrichment');
-          return generateMockEnrichment(contacts, config, onProgress);
-        } else {
-          throw new Error('LLM service is not available and fallback is disabled. Please check your API configuration in Settings.');
-        }
-      }
-
-      console.log('Using real LLM service for enrichment');
-      return await enrichContactsWithLLM(contacts, config, onProgress);
+      console.log('Using website summarization API for enrichment');
+      return await enrichContactsWithAPI(contacts, config, onProgress);
     } catch (error) {
-      console.error('LLM enrichment failed:', error);
+      console.error('API enrichment failed:', error);
       
       if (allowFallback) {
-        console.warn('LLM enrichment failed, falling back to mock enrichment');
+        console.warn('API enrichment failed, falling back to mock enrichment');
         return generateMockEnrichment(contacts, config, onProgress);
       } else {
-        throw new Error(`LLM enrichment failed: ${error.message}. Fallback is disabled.`);
+        throw new Error(`API enrichment failed: ${error.message}. Fallback is disabled.`);
       }
     }
   } else {
-    console.log('Using mock enrichment (LLM disabled)');
+    console.log('Using mock enrichment (API disabled)');
     return generateMockEnrichment(contacts, config, onProgress);
   }
 }
 
 /**
- * Enrich contacts using real LLM service
+ * Enrich contacts using website summarization API
  */
-async function enrichContactsWithLLM(
+async function enrichContactsWithAPI(
   contacts: Contact[],
   config: EnrichmentConfig,
   onProgress?: (progress: number) => void
@@ -105,42 +93,36 @@ async function enrichContactsWithLLM(
     try {
       console.log(`Enriching contact ${i + 1}/${contacts.length}: ${contact.name}`);
       
-      // Extract variables for prompt generation
-      const variables = extractPromptVariables(
-        contact,
-        config.userProfile,
-        config.userCompanyProfile,
-        config.userCallToAction,
-        config.userCalendarLink
-      );
+      // Extract company website from contact data
+      const companyWebsite = getCompanyWebsite(contact);
       
-      // Generate research using LLM
-      const researchPrompt = generatePrompt(RESEARCH_PROMPT, variables);
-      console.log(`Generating research for ${contact.name}...`);
-      
-      const researchResponse = await defaultLLMService.generateResponse(researchPrompt);
-      const research = researchResponse.content;
-      
-      // Generate enhanced notes using LLM
-      const notesPrompt = generatePrompt(ENHANCED_NOTES_PROMPT, variables);
-      console.log(`Generating enhanced notes for ${contact.name}...`);
-      
-      const notesResponse = await defaultLLMService.generateResponse(notesPrompt);
-      const enrichedNote = notesResponse.content;
-      
-      // Create enrichment result
-      const result: EnrichmentResult = {
-        contactId: contact.id,
-        research,
-        enrichedNote
-      };
-      
-      enrichmentResults.push(result);
-      
-      console.log(`Successfully enriched ${contact.name}`, {
-        researchLength: research.length,
-        notesLength: enrichedNote.length
-      });
+      if (!companyWebsite || companyWebsite === 'No website available') {
+        console.log(`No website available for ${contact.name}, using mock data`);
+        const mockResult = generateMockContactEnrichment(contact, config);
+        enrichmentResults.push(mockResult);
+      } else {
+        // Get website summary from API
+        console.log(`Getting website summary for ${companyWebsite}...`);
+        const websiteSummary = await getWebsiteSummary(companyWebsite);
+        
+        // Generate research and enhanced notes based on summary
+        const research = generateResearchFromSummary(contact, websiteSummary, config);
+        const enrichedNote = generateEnhancedNotesFromSummary(contact, websiteSummary, config);
+        
+        const result: EnrichmentResult = {
+          contactId: contact.id,
+          research,
+          enrichedNote
+        };
+        
+        enrichmentResults.push(result);
+        
+        console.log(`Successfully enriched ${contact.name}`, {
+          websiteSummaryLength: websiteSummary.length,
+          researchLength: research.length,
+          notesLength: enrichedNote.length
+        });
+      }
       
       // Report progress
       if (onProgress) {
@@ -149,16 +131,19 @@ async function enrichContactsWithLLM(
       
       // Add delay between requests to respect rate limits
       if (i < contacts.length - 1) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
       
     } catch (error) {
       console.error(`Error enriching contact ${contact.name}:`, error);
-      throw new Error(`Failed to enrich contact ${contact.name}: ${error.message}`);
+      
+      // Use mock data as fallback for individual contact failures
+      const mockResult = generateMockContactEnrichment(contact, config);
+      enrichmentResults.push(mockResult);
     }
   }
   
-  console.log('LLM enrichment completed successfully:', {
+  console.log('API enrichment completed:', {
     enrichedCount: enrichmentResults.length,
     totalContacts: contacts.length
   });
@@ -167,7 +152,200 @@ async function enrichContactsWithLLM(
 }
 
 /**
- * Generate mock enrichment data (fallback when LLM is not available)
+ * Get website summary from the API
+ */
+async function getWebsiteSummary(websiteUrl: string): Promise<string> {
+  const API_ENDPOINT = 'https://api.exhibitors.ai/v1/website/summarize';
+  
+  try {
+    console.log(`Requesting website summary for: ${websiteUrl}`);
+    
+    const response = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        url: websiteUrl
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(`API Error: ${response.status} ${errorData?.message || response.statusText}`);
+    }
+    
+    const data: WebsiteSummaryResponse = await response.json();
+    
+    if (data.error) {
+      throw new Error(`API returned error: ${data.error}`);
+    }
+    
+    if (!data.summary) {
+      throw new Error('API returned empty summary');
+    }
+    
+    console.log('Website summary received:', {
+      url: websiteUrl,
+      summaryLength: data.summary.length,
+      preview: data.summary.substring(0, 200) + '...'
+    });
+    
+    return data.summary;
+    
+  } catch (error) {
+    console.error('Website summary API failed:', error);
+    throw new Error(`Failed to get website summary: ${error.message}`);
+  }
+}
+
+/**
+ * Extract company website from contact data
+ */
+function getCompanyWebsite(contact: Contact): string {
+  // Check if there's a direct website field
+  if (contact.website && contact.website !== 'Blank') {
+    return contact.website;
+  }
+  
+  // Try to infer from email domain
+  const emailDomain = extractEmailDomain(contact.email);
+  if (emailDomain && emailDomain !== 'Not available') {
+    const commonProviders = [
+      'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com',
+      'icloud.com', 'protonmail.com', 'mail.com', 'yandex.com'
+    ];
+    
+    if (!commonProviders.includes(emailDomain.toLowerCase())) {
+      return `https://www.${emailDomain}`;
+    }
+  }
+  
+  // Try to construct from company name
+  if (contact.company && contact.company !== 'Blank') {
+    const companyDomain = contact.company
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .replace(/\s+/g, '');
+    
+    if (companyDomain.length > 2) {
+      return `https://www.${companyDomain}.com`;
+    }
+  }
+  
+  return 'No website available';
+}
+
+/**
+ * Generate research from website summary
+ */
+function generateResearchFromSummary(
+  contact: Contact,
+  websiteSummary: string,
+  config: EnrichmentConfig
+): string {
+  const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'the company';
+  const contactRole = contact.role && contact.role !== 'Blank' ? contact.role : 'their role';
+  
+  return `**COMPANY RESEARCH SUMMARY**
+
+**Contact:** ${contact.name}
+**Company:** ${companyName}
+**Role:** ${contactRole}
+**Email:** ${contact.email}
+
+**WEBSITE ANALYSIS:**
+
+${websiteSummary}
+
+**STRATEGIC INSIGHTS:**
+
+Based on the website analysis, ${companyName} appears to be positioned in their market with specific focus areas that align with current industry trends. ${contact.name}'s role as ${contactRole} suggests they would be involved in key decision-making processes related to their company's strategic initiatives.
+
+**CONTACT CONTEXT:**
+
+${contact.profile && contact.profile !== 'Blank' ? `Professional Profile: ${contact.profile}` : 'Limited profile information available.'}
+
+${contact.notes && contact.notes !== 'Blank' ? `Additional Notes: ${contact.notes}` : 'No additional notes provided.'}
+
+**MARKET POSITIONING:**
+
+The website analysis reveals key information about ${companyName}'s market position, competitive advantages, and strategic direction. This intelligence can be leveraged to understand their current priorities and potential areas where our solutions could provide value.
+
+**RESEARCH METHODOLOGY:**
+
+This research was conducted using automated website analysis of ${companyName}'s official website. The summary provides insights into their business model, target markets, and strategic positioning based on publicly available information.
+
+**Source:** Website analysis of ${getCompanyWebsite(contact)}
+**Generated:** ${new Date().toLocaleString()}`;
+}
+
+/**
+ * Generate enhanced notes from website summary
+ */
+function generateEnhancedNotesFromSummary(
+  contact: Contact,
+  websiteSummary: string,
+  config: EnrichmentConfig
+): string {
+  const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'their organization';
+  const contactRole = contact.role && contact.role !== 'Blank' ? contact.role : 'key decision maker';
+  const userCompany = extractCompanyName(config.userCompanyProfile);
+  const userExpertise = extractExpertise(config.userProfile);
+  const originalNotes = contact.notes && contact.notes !== 'Blank' ? contact.notes : '';
+
+  return `**EXECUTIVE SALES OPPORTUNITY: ${contact.name} at ${companyName}**
+
+**STRATEGIC ASSESSMENT:**
+
+${contact.name}, serving as ${contactRole} at ${companyName}, represents a high-value prospect for ${userCompany}. Based on comprehensive website analysis, we have identified specific opportunities for strategic engagement.
+
+**COMPANY INTELLIGENCE:**
+
+${websiteSummary}
+
+**SALES OPPORTUNITY ANALYSIS:**
+
+Based on the website analysis, ${companyName} demonstrates characteristics that align well with our value proposition in ${userExpertise}. Their current market position and strategic direction suggest potential areas where our solutions could deliver significant impact.
+
+**ENGAGEMENT STRATEGY:**
+
+1. **Value Alignment:** Position our conversation around their demonstrated priorities as revealed through their website content and strategic messaging.
+
+2. **Decision Maker Access:** ${contact.name}'s role as ${contactRole} indicates they have influence over relevant decision-making processes.
+
+3. **Timing Considerations:** Current market conditions and their strategic positioning create a compelling window for engagement.
+
+**RECOMMENDED APPROACH:**
+
+- Lead with insights about their industry and market position
+- Reference specific elements from their website that align with our capabilities
+- Focus on strategic outcomes rather than product features
+- Demonstrate understanding of their business model and target markets
+
+**CALL TO ACTION:**
+
+${config.userCallToAction || "Schedule a strategic discussion to explore alignment opportunities and demonstrate how our expertise can accelerate their objectives."}
+
+${config.userCalendarLink ? `**Scheduling:** ${config.userCalendarLink}` : ''}
+
+**ORIGINAL CONTEXT:**
+
+${originalNotes ? `Previous Notes: ${originalNotes}` : 'No previous contact context available.'}
+
+**NEXT STEPS:**
+
+1. Initiate contact with personalized outreach referencing their website insights
+2. Prepare case studies relevant to their industry and business model
+3. Schedule executive briefing focused on strategic alignment
+4. Follow up with specific value propositions based on their demonstrated priorities
+
+**Research Source:** Website analysis conducted ${new Date().toLocaleDateString()}
+**Contact Priority:** High - Strategic alignment identified through comprehensive analysis`;
+}
+
+/**
+ * Generate mock enrichment data (fallback when API is not available)
  */
 async function generateMockEnrichment(
   contacts: Contact[],
@@ -185,11 +363,7 @@ async function generateMockEnrichment(
       onProgress(((index + 1) / contacts.length) * 100);
     }
     
-    return {
-      contactId: contact.id,
-      research: generateMockResearch(contact),
-      enrichedNote: generateMockEnrichedNote(contact, config.userProfile, config.userCompanyProfile)
-    };
+    return generateMockContactEnrichment(contact, config);
   });
 
   console.log('Mock enrichment completed:', {
@@ -197,6 +371,17 @@ async function generateMockEnrichment(
   });
 
   return enrichmentResults;
+}
+
+/**
+ * Generate mock enrichment for a single contact
+ */
+function generateMockContactEnrichment(contact: Contact, config: EnrichmentConfig): EnrichmentResult {
+  return {
+    contactId: contact.id,
+    research: generateMockResearch(contact),
+    enrichedNote: generateMockEnrichedNote(contact, config.userProfile, config.userCompanyProfile)
+  };
 }
 
 /**
@@ -210,7 +395,7 @@ function generateMockResearch(contact: Contact): string {
   const recentTrends = getIndustryTrends(industry);
   const challenges = getIndustryChallenges(industry);
 
-  return `**MOCK RESEARCH DATA - Configure LLM API for real enrichment**
+  return `**MOCK RESEARCH DATA - Configure website summarization API for real enrichment**
 
 Research Summary for ${companyName}:
 
@@ -224,7 +409,7 @@ Key Insights: ${contact.name}'s role as ${contactRole} suggests they would be in
 
 Contact Profile: ${contact.profile && contact.profile !== 'Blank' ? `Additional context from their profile indicates: ${contact.profile.substring(0, 200)}${contact.profile.length > 200 ? '...' : ''}` : 'Limited additional profile information available.'}
 
-**Note: This is mock research data. Configure your LLM API key in Settings to enable real AI-powered research with citations and current information.**`;
+**Note: This is mock research data. The system will use real website summarization API when properly configured to provide actual company intelligence and market insights.**`;
 }
 
 /**
@@ -240,7 +425,7 @@ function generateMockEnrichedNote(contact: Contact, userProfile: string, userCom
   const valueProposition = generateValueProposition(industry, contactRole, userExpertise);
   const urgency = generateUrgencyFactors(industry);
 
-  return `**MOCK ENHANCED NOTES - Configure LLM API for real enrichment**
+  return `**MOCK ENHANCED NOTES - Configure website summarization API for real enrichment**
 
 Executive Sales Opportunity: ${contact.name} at ${companyName}
 
@@ -256,46 +441,18 @@ Recommended Approach: Position our conversation around their strategic initiativ
 
 Next Steps: Schedule an executive briefing to discuss their current priorities and explore alignment opportunities. Prepare case studies relevant to ${industry} sector and ${contactRole} personas.
 
-**Note: This is mock enhanced notes. Configure your LLM API key in Settings to enable real AI-powered analysis with personalized insights and strategic recommendations.**`;
+**Note: This is mock enhanced notes. The system will use real website analysis to provide personalized insights and strategic recommendations when properly configured.**`;
 }
 
-// Helper functions for mock data generation
+// Helper functions for mock data generation (keeping existing implementations)
 
-function extractCompanyName(userCompanyProfile: string): string {
-  if (!userCompanyProfile) return 'our company';
-  
-  const sentences = userCompanyProfile.split('.');
-  const firstSentence = sentences[0] || userCompanyProfile;
-  
-  const companyIndicators = ['company', 'corporation', 'inc', 'llc', 'ltd', 'we are', 'we\'re'];
-  const words = firstSentence.toLowerCase().split(' ');
-  
-  for (let i = 0; i < words.length; i++) {
-    if (companyIndicators.some(indicator => words[i].includes(indicator))) {
-      if (i > 0) return words.slice(0, i).join(' ');
-    }
+function extractEmailDomain(email: string): string {
+  if (!email || email === 'Blank' || !email.includes('@')) {
+    return 'Not available';
   }
   
-  return 'our company';
-}
-
-function extractExpertise(userProfile: string): string {
-  if (!userProfile) return 'business solutions';
-  
-  const expertiseKeywords = [
-    'technology', 'software', 'consulting', 'finance', 'marketing', 'sales',
-    'operations', 'strategy', 'digital transformation', 'analytics', 'automation',
-    'cloud', 'security', 'data', 'AI', 'machine learning', 'artificial intelligence',
-    'cybersecurity', 'fintech', 'healthcare', 'manufacturing', 'retail', 'logistics',
-    'supply chain', 'human resources', 'legal', 'compliance', 'risk management'
-  ];
-  
-  const profileLower = userProfile.toLowerCase();
-  const foundExpertise = expertiseKeywords.filter(keyword => 
-    profileLower.includes(keyword)
-  );
-  
-  return foundExpertise.length > 0 ? foundExpertise.slice(0, 3).join(', ') : 'business solutions';
+  const domain = email.split('@')[1];
+  return domain || 'Not available';
 }
 
 function inferIndustryFromCompany(company: string, role: string): string {
