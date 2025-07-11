@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server } from 'lucide-react';
+import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server, Search, Sparkles, FileSpreadsheet } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
