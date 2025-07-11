@@ -28,7 +28,6 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
       toast.error('No contacts to export');
       return;
     }
-
     // Prepare data for export
     const exportData = contacts.map(contact => ({
       'Name': contact.name || '',
@@ -90,7 +89,6 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
             >
               <MoreVertical size={18} className="text-gray-500" />
             </button>
-
             {showMenu && (
               <div className="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[120px]">
                 <button
