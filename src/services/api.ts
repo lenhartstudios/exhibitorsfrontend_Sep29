@@ -77,6 +77,10 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     };
 
     // Conditionally include optional parameters if they exist
+    if (params.tradeShowName) {
+      requestBody.tradeShowName = params.tradeShowName;
+    }
+    
     if (params.tone) {
       requestBody.tone = params.tone;
     }

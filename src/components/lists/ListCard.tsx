@@ -11,9 +11,9 @@ interface ListCardProps {
 }
 
 const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
-  const [showMenu, setShowMenu] = useState(false);
-  const { id, name, description, contacts } = list;
+  const { id, name, tradeShowName, contacts } = list;
   const formattedDate = new Date(list.createdAt).toLocaleDateString();
+  const [showMenu, setShowMenu] = useState(false);
   
   const handleDeleteList = (id: string) => {
     if (window.confirm(`THIS IS IRREVERSIBLE. Are you sure you want to delete this list: ${name}?`)) {
@@ -111,14 +111,14 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
             )}
           </div>
         </div>
-
+        
         <div className="mb-4">
-          <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Description</div>
+          <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Trade Show</div>
           <p className="text-gray-800 text-sm font-medium">
-            {description || "No description provided"}
+            {tradeShowName || "No trade show specified"}
           </p>
         </div>
-
+        
         <div className="flex items-center space-x-4 text-sm text-gray-500 mb-4">
           <div className="flex items-center">
             <Users size={16} className="mr-1" />

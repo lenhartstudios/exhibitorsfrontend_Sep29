@@ -36,7 +36,7 @@ const ContactsView: React.FC = () => {
     setGenerationSource('api'); // Assuming API generation for now
     
     try {
-      await generateEmails(list.id, contactIds);
+      await generateEmails(list.id, contactIds, list.tradeShowName);
       toast.success(`${contactIds.length} emails generated using API service`);
       navigate(`/emails/${list.id}`);
     } catch (error) {
@@ -88,6 +88,36 @@ const ContactsView: React.FC = () => {
         </div>
         
         <p className="text-gray-600 mb-6">{list.description}</p>
+        
+        {list.tradeShowName && (
+          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-center">
+              <div className="bg-blue-100 p-2 rounded-full mr-3">
+                <FileSpreadsheet size={16} className="text-blue-600" />
+              </div>
+              <div>
+                <h3 className="font-medium text-blue-900">Trade Show</h3>
+                <p className="text-blue-800">{list.tradeShowName}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Contact Enrichment Status */}
+        {isEnrichingContacts && (
+          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-center">
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent mr-3"></div>
+              <div className="flex items-center">
+                <Search size={16} className="text-blue-600 mr-2" />
+                <span className="text-blue-800 font-medium">Enriching contacts with research and enhanced notes...</span>
+              </div>
+            </div>
+            <p className="text-sm text-blue-600 mt-2 ml-8">
+              Analyzing company information, recent news, and generating CEO-focused sales opportunities
+            </p>
+          </div>
+        )}
         
         {/* Email Generation Status */}
         {isGeneratingEmails && (

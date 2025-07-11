@@ -14,7 +14,7 @@ interface ContactState {
   ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
 
   // List actions
-  createList: (name: string, description: string) => string;
+  createList: (name: string, tradeShowName: string) => string;
   updateList: (id: string, data: Partial<ContactList>) => void;
   deleteList: (id: string) => void;
   getList: (id: string) => ContactList | undefined;
@@ -35,7 +35,7 @@ interface ContactState {
   enrichContactsInList: (listId: string, contactIds: string[]) => Promise<void>;
 
   // Email actions
-  generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
+  generateEmails: (listId: string, contactIds: string[], tradeShowName?: string) => Promise<void>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
@@ -377,8 +377,6 @@ export const useContactStore = create<ContactState>()(
           const params: EmailGenerationParams = {
             userCompanyProfile,
             userProfile,
-            userCallToAction,
-            userCalendarLink,
             prospectName: contact.name,
             prospectEmail: contact.email,
             prospectCompany: contact.company,
