@@ -229,6 +229,7 @@ const ContactsView: React.FC = () => {
                   isEnrichingContacts={isEnrichingContacts}
                   deleteContacts={deleteContacts}
                   listId={list.id}
+                  onExportContacts={handleExportContacts}
                 />
               </div>
               
@@ -242,15 +243,6 @@ const ContactsView: React.FC = () => {
                   <p className="text-sm text-gray-500">
                     in this list
                   </p>
-                  <Button 
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<Download size={16} />}
-                    onClick={handleExportContacts}
-                    className="w-full mt-3"
-                  >
-                    Export Contacts
-                  </Button>
                 </div>
                 
                 {/* Email Generation Info */}

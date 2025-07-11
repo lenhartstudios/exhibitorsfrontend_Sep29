@@ -255,6 +255,7 @@ const AllContactsView: React.FC = () => {
             isEnrichingContacts={isEnrichingContacts}
             deleteContacts={deleteContacts}
             listId={lists[0].id}
+            onExportContacts={undefined}
           />
         )}
       </div>
