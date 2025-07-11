@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server, Search, Sparkles, FileSpreadsheet } from 'lucide-react';
+import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server, Search, Sparkles, FileSpreadsheet, Download } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
 import toast from 'react-hot-toast';
+import * as XLSX from 'xlsx';
 
 const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
@@ -76,6 +77,60 @@ const ContactsView: React.FC = () => {
     } finally {
       setIsEnrichingContacts(false);
     }
+  };
+  
+  const handleExportContacts = () => {
+    if (list.contacts.length === 0) {
+      toast.error('No contacts to export');
+      return;
+    }
+    
+    // Prepare data for export
+    const exportData = list.contacts.map(contact => ({
+      'Name': contact.name || '',
+      'First Name': contact.firstName || '',
+      'Last Name': contact.lastName || '',
+      'Email': contact.email || '',
+      'Company': contact.company || '',
+      'Role': contact.role || '',
+      'Profile': contact.profile !== 'Blank' ? contact.profile : '',
+      'Notes': contact.notes !== 'Blank' ? contact.notes : '',
+      'Research': contact.research !== 'Blank' ? contact.research : '',
+      'Enhanced Notes': contact.enrichedNote !== 'Blank' ? contact.enrichedNote : '',
+      // Add any additional fields from the contact
+      ...Object.keys(contact).reduce((acc, key) => {
+        if (!['id', 'name', 'firstName', 'lastName', 'email', 'company', 'role', 'profile', 'notes', 'research', 'enrichedNote', 'contactHistory', 'originalRecords', 'mergedFrom'].includes(key)) {
+          acc[key] = contact[key] || '';
+        }
+        return acc;
+      }, {} as Record<string, any>)
+    }));
+    
+    // Create workbook and worksheet
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    
+    // Auto-size columns
+    const columnWidths = Object.keys(exportData[0]).map(key => {
+      const maxLength = Math.max(
+        key.length,
+        ...exportData.map(row => String(row[key]).length)
+      );
+      return { wch: Math.min(maxLength + 2, 50) }; // Cap at 50 characters
+    });
+    worksheet['!cols'] = columnWidths;
+    
+    // Add worksheet to workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Contacts');
+    
+    // Generate filename with list name and date
+    const timestamp = new Date().toISOString().split('T')[0];
+    const filename = `${list.name.replace(/[^a-zA-Z0-9]/g, '_')}_contacts_${timestamp}.xlsx`;
+    
+    // Download the file
+    XLSX.writeFile(workbook, filename);
+    
+    toast.success(`Exported ${list.contacts.length} contacts to ${filename}`);
   };
   
   return (
@@ -185,6 +240,15 @@ const ContactsView: React.FC = () => {
                   <p className="text-sm text-gray-500">
                     in this list
                   </p>
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Download size={16} />}
+                    onClick={handleExportContacts}
+                    className="w-full mt-3"
+                  >
+                    Export Contacts
+                  </Button>
                 </div>
                 
                 {/* Contact Enrichment Info */}
