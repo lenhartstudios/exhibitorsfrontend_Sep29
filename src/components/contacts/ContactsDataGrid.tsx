@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Mail, MoreHorizontal, Globe, ExternalLink, ChevronDown, ChevronRight, Users, Search, Sparkles } from 'lucide-react';
+import { Check, Mail, MoreHorizontal, Globe, ExternalLink, ChevronDown, ChevronRight, Users, Search, Sparkles, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import ContactsViewToggle from './ContactsViewToggle';
@@ -12,6 +12,7 @@ interface ContactsDataGridProps {
   onEnrichContacts: (contactIds: string[]) => void;
   isGeneratingEmails?: boolean;
   isEnrichingContacts?: boolean;
+  onExportContacts?: () => void;
 }
 
 const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({ 
@@ -19,7 +20,8 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   onGenerateEmails,
   onEnrichContacts,
   isGeneratingEmails = false,
-  isEnrichingContacts = false
+  isEnrichingContacts = false,
+  onExportContacts
 }) => {
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([]);
   const [sortField, setSortField] = useState<keyof Contact>('name');
@@ -283,6 +285,16 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                 {isGeneratingEmails ? 'Generating...' : 'Generate Emails (API)'}
               </Button>
             </>
+          )}
+          
+          {onExportContacts && (
+            <Button
+              variant="outline"
+              leftIcon={<Download size={16} />}
+              onClick={onExportContacts}
+            >
+              Export Contacts
+            </Button>
           )}
         </div>
       </div>

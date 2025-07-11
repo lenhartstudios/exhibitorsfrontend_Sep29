@@ -301,6 +301,7 @@ const AllContactsView: React.FC = () => {
             onEnrichContacts={handleEnrichContacts}
             isGeneratingEmails={isGeneratingEmails}
             isEnrichingContacts={isEnrichingContacts}
+            onExportContacts={undefined}
           />
         )}
       </div>
