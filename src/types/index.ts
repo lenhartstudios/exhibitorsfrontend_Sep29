@@ -38,7 +38,7 @@ export interface EmailHistoryEntry {
 export interface ContactList {
   id: string;
   name: string;
-  description: string;
+  tradeShowName: string;
   createdAt: string;
   contacts: Contact[];
 }
@@ -61,6 +61,7 @@ export interface EmailGenerationParams {
   prospectRole: string;
   userCallToAction?: string;
   userCalendarLink?: string;
+  tradeShowName?: string;
   tone?: 'Formal' | 'Casual' | 'Pirate';
   phrasesToInclude?: string[];
   phrasesToExclude?: string[];

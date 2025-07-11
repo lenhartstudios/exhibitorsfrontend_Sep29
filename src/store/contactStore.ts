@@ -15,7 +15,7 @@ interface ContactState {
   ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
   
   // List actions
-  createList: (name: string, description: string) => string;
+  createList: (name: string, tradeShowName: string) => string;
   updateList: (id: string, data: Partial<ContactList>) => void;
   deleteList: (id: string) => void;
   getList: (id: string) => ContactList | undefined;
@@ -35,7 +35,7 @@ interface ContactState {
   enrichContactsInList: (listId: string, contactIds: string[], config?: EnrichmentConfig) => Promise<void>;
   
   // Email actions
-  generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
+  generateEmails: (listId: string, contactIds: string[], tradeShowName?: string) => Promise<void>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
   
@@ -57,7 +57,7 @@ export const useContactStore = create<ContactState>()(
       userCalendarLink: '',
       ignoredDuplicates: new Set(),
       
-      createList: (name, description) => {
+      createList: (name, tradeShowName) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
           lists: [
@@ -65,7 +65,7 @@ export const useContactStore = create<ContactState>()(
             {
               id,
               name,
-              description,
+              tradeShowName,
               createdAt: new Date().toISOString(),
               contacts: [],
             },
@@ -337,7 +337,7 @@ export const useContactStore = create<ContactState>()(
         }
       },
       
-      generateEmails: async (listId, contactIds) => {
+      generateEmails: async (listId, contactIds, tradeShowName) => {
         const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
         
         // Add validation for user profiles
@@ -352,6 +352,9 @@ export const useContactStore = create<ContactState>()(
         const list = lists.find((l) => l.id === listId);
         
         if (!list) return;
+        
+        // Use the trade show name from the list if not provided as parameter
+        const tradeShow = tradeShowName || list.tradeShowName;
         
         const selectedContacts = list.contacts.filter((contact) => 
           contactIds.includes(contact.id)
@@ -374,6 +377,7 @@ export const useContactStore = create<ContactState>()(
             prospectEmail: contact.email,
             prospectNotes: notesToUse,
             prospectRole: contact.role,
+            tradeShowName: tradeShow,
           };
           
           try {

@@ -9,7 +9,7 @@ interface ListCardProps {
 }
 
 const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
-  const { id, name, description, contacts } = list;
+  const { id, name, tradeShowName, contacts } = list;
   const formattedDate = new Date(list.createdAt).toLocaleDateString();
   
   return (
@@ -24,9 +24,12 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
           </div>
         </div>
         
-        <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-          {description || "No description provided"}
-        </p>
+        <div className="mb-4">
+          <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Trade Show</div>
+          <p className="text-gray-800 text-sm font-medium">
+            {tradeShowName || "No trade show specified"}
+          </p>
+        </div>
         
         <div className="flex items-center space-x-4 text-sm text-gray-500 mb-4">
           <div className="flex items-center">

@@ -66,7 +66,8 @@ const AllContactsView: React.FC = () => {
       
       // Generate emails for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
-        await generateEmails(listId, contactIdsInList);
+        const list = lists.find(l => l.id === listId);
+        await generateEmails(listId, contactIdsInList, list?.tradeShowName);
       }
       
       toast.success(`${contactIds.length} emails generated using API service`);
