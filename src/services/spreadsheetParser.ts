@@ -1,6 +1,5 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
-import { parseSpreadsheetWithLLM, isLLMParsingAvailable } from './llmSpreadsheetParser';
 
 // Field mapping for common variations of column headers
 const FIELD_MAPPINGS = {
@@ -201,38 +200,8 @@ function normalizeRow(row: Record<string, any>): Contact {
 
 /**
  * Parse spreadsheet file and extract contact data
- * Uses LLM-powered parsing when available, falls back to traditional parsing
  */
 export async function parseSpreadsheet(file: File): Promise<Contact[]> {
-  console.log('Starting spreadsheet parsing...', {
-    fileName: file.name,
-    fileSize: file.size,
-    llmAvailable: isLLMParsingAvailable()
-  });
-  
-  // Try LLM-powered parsing first if available
-  if (isLLMParsingAvailable()) {
-    try {
-      console.log('Attempting LLM-powered spreadsheet parsing...');
-      const contacts = await parseSpreadsheetWithLLM(file);
-      console.log('LLM parsing successful:', { contactCount: contacts.length });
-      return contacts;
-    } catch (error) {
-      console.warn('LLM parsing failed, falling back to traditional parsing:', error.message);
-      // Continue to traditional parsing below
-    }
-  } else {
-    console.log('LLM not available, using traditional parsing...');
-  }
-  
-  // Traditional parsing as fallback
-  return parseSpreadsheetTraditional(file);
-}
-
-/**
- * Traditional spreadsheet parsing (original implementation)
- */
-export async function parseSpreadsheetTraditional(file: File): Promise<Contact[]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     

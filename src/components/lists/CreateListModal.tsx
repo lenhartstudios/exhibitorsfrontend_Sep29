@@ -15,18 +15,18 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
   onSuccess
 }) => {
   const [name, setName] = useState('');
-  const [tradeShowName, setTradeShowName] = useState('');
+  const [description, setDescription] = useState('');
   const createList = useContactStore((state) => state.createList);
   
   if (!isOpen) return null;
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !tradeShowName) return;
+    if (!name) return;
     
-    const listId = createList(name, tradeShowName);
+    const listId = createList(name, description);
     setName('');
-    setTradeShowName('');
+    setDescription('');
     onClose();
     
     if (onSuccess) {
@@ -61,28 +61,24 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
           </div>
           
           <div className="mb-6">
-            <label htmlFor="tradeShowName" className="block text-sm font-medium text-gray-700 mb-1">
-              Trade Show Name <span className="text-red-500">*</span>
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+              Description
             </label>
-            <input
-              id="tradeShowName"
-              type="text"
-              value={tradeShowName}
-              onChange={(e) => setTradeShowName(e.target.value)}
-              placeholder="e.g., CES 2025, SXSW, Tech Summit 2025"
+            <textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What is this list for?"
+              rows={3}
               className="input w-full"
-              required
             />
-            <p className="text-xs text-gray-500 mt-1">
-              This will be used to personalize generated emails
-            </p>
           </div>
           
           <div className="flex justify-end space-x-3">
             <Button variant="outline" type="button" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!name || !tradeShowName}>
+            <Button type="submit" disabled={!name}>
               Create List
             </Button>
           </div>

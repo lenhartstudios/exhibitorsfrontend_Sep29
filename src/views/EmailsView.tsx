@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Mail, Download } from 'lucide-react';
+import { ArrowLeft, Mail } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
@@ -8,7 +8,6 @@ import EmailsViewToggle from '../components/emails/EmailsViewToggle';
 import EmailsDataGrid from '../components/emails/EmailsDataGrid';
 import EmailCard from '../components/emails/EmailCard';
 import toast from 'react-hot-toast';
-import * as XLSX from 'xlsx';
 
 const EmailsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
@@ -44,73 +43,6 @@ const EmailsView: React.FC = () => {
   
   // Check if any emails have been generated
   const hasGeneratedEmails = contactsWithEmails.length > 0;
-  
-  const handleExportEmails = () => {
-    if (contactsWithEmails.length === 0) {
-      toast.error('No emails to export');
-      return;
-    }
-    
-    // Prepare data for export
-    const exportData = contactsWithEmails.map(contact => {
-      const emailData = emails[contact.id];
-      return {
-        'Contact Name': contact.name,
-        'Email Address': contact.email,
-        'Company': contact.company,
-        'Role': contact.role,
-        'Generated Email Subject': extractEmailSubject(emailData.emailContent),
-        'Generated Email Body': emailData.emailContent,
-        'Generation Date': new Date(emailData.lastGeneratedAt).toLocaleDateString(),
-        'Generation Time': new Date(emailData.lastGeneratedAt).toLocaleTimeString(),
-        'Tone': emailData.parameters.tone || 'Standard',
-        'User Call to Action': emailData.parameters.userCallToAction || '',
-        'User Calendar Link': emailData.parameters.userCalendarLink || '',
-        'Contact Profile': contact.profile !== 'Blank' ? contact.profile : '',
-        'Contact Notes': contact.notes !== 'Blank' ? contact.notes : '',
-        'Enhanced Notes': contact.enrichedNote !== 'Blank' ? contact.enrichedNote : '',
-        'Research': contact.research !== 'Blank' ? contact.research : ''
-      };
-    });
-    
-    // Create workbook and worksheet
-    const workbook = XLSX.utils.book_new();
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    
-    // Auto-size columns
-    const columnWidths = Object.keys(exportData[0]).map(key => {
-      const maxLength = Math.max(
-        key.length,
-        ...exportData.map(row => String(row[key]).length)
-      );
-      return { wch: Math.min(maxLength + 2, 50) }; // Cap at 50 characters
-    });
-    worksheet['!cols'] = columnWidths;
-    
-    // Add worksheet to workbook
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Generated Emails');
-    
-    // Generate filename with list name and date
-    const timestamp = new Date().toISOString().split('T')[0];
-    const filename = `${list.name.replace(/[^a-zA-Z0-9]/g, '_')}_emails_${timestamp}.xlsx`;
-    
-    // Download the file
-    XLSX.writeFile(workbook, filename);
-    
-    toast.success(`Exported ${contactsWithEmails.length} emails to ${filename}`);
-  };
-  
-  // Helper function to extract subject from email content
-  const extractEmailSubject = (emailContent: string): string => {
-    const lines = emailContent.split('\n');
-    const subjectLine = lines.find(line => line.toLowerCase().startsWith('subject:'));
-    if (subjectLine) {
-      return subjectLine.replace(/^subject:\s*/i, '').trim();
-    }
-    // If no subject line found, create one from the first line
-    const firstLine = lines.find(line => line.trim().length > 0);
-    return firstLine ? firstLine.substring(0, 50) + '...' : 'Generated Email';
-  };
   
   const handleSort = (field: typeof sortField) => {
     if (sortField === field) {
@@ -153,13 +85,6 @@ const EmailsView: React.FC = () => {
               
               <div className="flex items-center space-x-4">
                 <EmailsViewToggle view={view} onViewChange={setView} />
-                <Button 
-                  variant="outline"
-                  leftIcon={<Download size={16} />}
-                  onClick={handleExportEmails}
-                >
-                  Export Emails
-                </Button>
                 <Button 
                   variant="outline"
                   onClick={() => navigate(`/contacts/${list.id}`)}
