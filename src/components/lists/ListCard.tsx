@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileSpreadsheet, Users, Mail, MoreVertical, Download, Trash } from 'lucide-react';
+import { FileSpreadsheet, Users, Mail, MoreVertical, Trash, Download} from 'lucide-react';
 import { ContactList } from '../../types';
-import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
+import XLSX from 'xlsx';
 
 interface ListCardProps {
   list: ContactList;
@@ -11,7 +11,7 @@ interface ListCardProps {
 }
 
 const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
-  const { id, name, tradeShowName, contacts } = list;
+  const { id, name, description, contacts } = list;
   const formattedDate = new Date(list.createdAt).toLocaleDateString();
   const [showMenu, setShowMenu] = useState(false);
 
@@ -50,7 +50,7 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
     }));
 
     // Create workbook and worksheet
-    const workbook = XLSX.utils.book_new();
+    const workbook = XSLX.utils.book_new();
     const worksheet = XLSX.utils.json_to_sheet(exportData);
 
     // Auto-size columns
@@ -82,11 +82,8 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
       <div className="p-5">
         <div className="flex justify-between items-start mb-2">
           <h3 className="font-semibold text-lg text-gray-800">{name}</h3>
-          <div className="relative" onBlur={() => setTimeout(() => setShowMenu(false), 150)}>
-            <button 
-              className="p-1 rounded-full hover:bg-gray-100"
-              onClick={() => setShowMenu(!showMenu)}
-            >
+          <div className="relative">
+            <button className="p-1 rounded-full hover:bg-gray-100">
               <MoreVertical size={18} className="text-gray-500" />
             </button>
             {showMenu && (
@@ -110,17 +107,14 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
           </div>
         </div>
         
-        <div className="mb-4">
-          <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Trade Show</div>
-          <p className="text-gray-800 text-sm font-medium">
-            {tradeShowName || "No trade show specified"}
-          </p>
-        </div>
+        <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+          {description || "No description provided"}
+        </p>
         
         <div className="flex items-center space-x-4 text-sm text-gray-500 mb-4">
           <div className="flex items-center">
             <Users size={16} className="mr-1" />
-            <span>{contacts.length} {contacts.length !== 1 ? "contacts" : "contact"}</span>
+            <span>{contacts.length} contacts</span>
           </div>
           <div className="flex items-center">
             <FileSpreadsheet size={16} className="mr-1" />
@@ -133,7 +127,7 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
             to={`/contacts/${id}`} 
             className="flex-1 py-2 px-3 bg-primary text-white text-center rounded-md text-sm font-medium transition-colors hover:bg-primary/90"
           >
-            {contacts.length === 0 ? "Upload Contacts" : "View Contacts"}
+            View Contacts
           </Link>
           <Link 
             to={`/emails/${id}`} 

@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server, Search, Sparkles, FileSpreadsheet, Download } from 'lucide-react';
+import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
 import toast from 'react-hot-toast';
-import * as XLSX from 'xlsx';
 
 const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
@@ -37,7 +36,7 @@ const ContactsView: React.FC = () => {
     setGenerationSource('api'); // Assuming API generation for now
     
     try {
-      await generateEmails(list.id, contactIds, list.tradeShowName);
+      await generateEmails(list.id, contactIds);
       toast.success(`${contactIds.length} emails generated using API service`);
       navigate(`/emails/${list.id}`);
     } catch (error) {
@@ -48,87 +47,6 @@ const ContactsView: React.FC = () => {
       setIsGeneratingEmails(false);
       setGenerationSource(null);
     }
-  };
-  
-  const handleEnrichContacts = async (contactIds: string[]) => {
-    if (contactIds.length === 0) return;
-    
-    setIsEnrichingContacts(true);
-    setError(null);
-    
-    try {
-      // Use LLM-powered enrichment with rate limiting
-      await enrichContactsInList(list.id, contactIds, { enableRealLLM: true, fallbackToMock: false });
-      toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
-    } catch (error) {
-      console.error('Failed to enrich contacts:', error);
-      setError(error.message);
-      
-      // Provide more specific error messages
-      if (error.message.includes('quota')) {
-        toast.error('API quota exceeded. Please check your billing and usage limits.');
-      } else if (error.message.includes('rate limit')) {
-        toast.error('Rate limit reached. The system will automatically retry with delays.');
-      } else {
-        toast.error(`Failed to enrich contacts: ${error.message}`);
-      }
-    } finally {
-      setIsEnrichingContacts(false);
-    }
-  };
-  
-  const handleExportContacts = () => {
-    if (list.contacts.length === 0) {
-      toast.error('No contacts to export');
-      return;
-    }
-    
-    // Prepare data for export
-    const exportData = list.contacts.map(contact => ({
-      'Name': contact.name || '',
-      'First Name': contact.firstName || '',
-      'Last Name': contact.lastName || '',
-      'Email': contact.email || '',
-      'Company': contact.company || '',
-      'Role': contact.role || '',
-      'Profile': contact.profile !== 'Blank' ? contact.profile : '',
-      'Notes': contact.notes !== 'Blank' ? contact.notes : '',
-      'Research': contact.research !== 'Blank' ? contact.research : '',
-      'Enhanced Notes': contact.enrichedNote !== 'Blank' ? contact.enrichedNote : '',
-      // Add any additional fields from the contact
-      ...Object.keys(contact).reduce((acc, key) => {
-        if (!['id', 'name', 'firstName', 'lastName', 'email', 'company', 'role', 'profile', 'notes', 'research', 'enrichedNote', 'contactHistory', 'originalRecords', 'mergedFrom'].includes(key)) {
-          acc[key] = contact[key] || '';
-        }
-        return acc;
-      }, {} as Record<string, any>)
-    }));
-    
-    // Create workbook and worksheet
-    const workbook = XLSX.utils.book_new();
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    
-    // Auto-size columns
-    const columnWidths = Object.keys(exportData[0]).map(key => {
-      const maxLength = Math.max(
-        key.length,
-        ...exportData.map(row => String(row[key]).length)
-      );
-      return { wch: Math.min(maxLength + 2, 50) }; // Cap at 50 characters
-    });
-    worksheet['!cols'] = columnWidths;
-    
-    // Add worksheet to workbook
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Contacts');
-    
-    // Generate filename with list name and date
-    const timestamp = new Date().toISOString().split('T')[0];
-    const filename = `${list.name.replace(/[^a-zA-Z0-9]/g, '_')}_contacts_${timestamp}.xlsx`;
-    
-    // Download the file
-    XLSX.writeFile(workbook, filename);
-    
-    toast.success(`Exported ${list.contacts.length} contacts to ${filename}`);
   };
   
   return (
@@ -143,36 +61,6 @@ const ContactsView: React.FC = () => {
         </div>
         
         <p className="text-gray-600 mb-6">{list.description}</p>
-        
-        {list.tradeShowName && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="flex items-center">
-              <div className="bg-blue-100 p-2 rounded-full mr-3">
-                <FileSpreadsheet size={16} className="text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-medium text-blue-900">Trade Show</h3>
-                <p className="text-blue-800">{list.tradeShowName}</p>
-              </div>
-            </div>
-          </div>
-        )}
-        
-        {/* Contact Enrichment Status */}
-        {isEnrichingContacts && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="flex items-center">
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent mr-3"></div>
-              <div className="flex items-center">
-                <Search size={16} className="text-blue-600 mr-2" />
-                <span className="text-blue-800 font-medium">Enriching contacts with research and enhanced notes...</span>
-              </div>
-            </div>
-            <p className="text-sm text-blue-600 mt-2 ml-8">
-              Analyzing company information, recent news, and generating CEO-focused sales opportunities
-            </p>
-          </div>
-        )}
         
         {/* Email Generation Status */}
         {isGeneratingEmails && (

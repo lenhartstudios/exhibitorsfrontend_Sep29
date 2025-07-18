@@ -12,7 +12,6 @@ import { findDuplicateContacts, getDuplicateStats } from '../utils/duplicateDete
 
 const AllContactsView: React.FC = () => {
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
-  const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [showDuplicates, setShowDuplicates] = useState(true);
@@ -65,8 +64,7 @@ const AllContactsView: React.FC = () => {
       
       // Generate emails for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
-        const list = lists.find(l => l.id === listId);
-        await generateEmails(listId, contactIdsInList, list?.tradeShowName);
+        await generateEmails(listId, contactIdsInList);
       }
       
       toast.success(`${contactIds.length} emails generated using API service`);
@@ -250,7 +248,6 @@ const AllContactsView: React.FC = () => {
           <ContactsDataGrid 
             contacts={allContacts}
             onGenerateEmails={handleGenerateEmails}
-            onEnrichContacts={handleEnrichContacts}
             isGeneratingEmails={isGeneratingEmails}
             isEnrichingContacts={isEnrichingContacts}
             deleteContacts={deleteContacts}
