@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileSpreadsheet, Users, Mail, MoreVertical, Download } from 'lucide-react';
+import { FileSpreadsheet, Users, Mail, MoreVertical, Download, Trash } from 'lucide-react';
 import { ContactList } from '../../types';
 import * as XLSX from 'xlsx';
 import toast from 'react-hot-toast';
@@ -14,6 +14,14 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
   const [showMenu, setShowMenu] = React.useState(false);
   const { id, name, tradeShowName, contacts } = list;
   const formattedDate = new Date(list.createdAt).toLocaleDateString();
+
+  const handleDeleteList = (id: string) => {
+    if (window.confirm(`Are you sure you want to delete this list - ${name}?`)) {
+      onDelete(id);
+    }
+    toast.success('List deleted successfully');
+    setShowMenu(false);
+  }
   
   const handleExportContacts = () => {
     if (contacts.length === 0) {
@@ -92,6 +100,13 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
                   <Download size={14} className="mr-2" />
                   Export
                 </button>
+                <button
+                  onClick={() => handleDeleteList(id)}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center"
+                >
+                  <Trash size={14} className="mr-2" />
+                  Delete
+                </button>
               </div>
             )}
           </div>
@@ -107,7 +122,7 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
         <div className="flex items-center space-x-4 text-sm text-gray-500 mb-4">
           <div className="flex items-center">
             <Users size={16} className="mr-1" />
-            <span>{contacts.length} contacts</span>
+            <span>{contacts.length} {contacts.length !== 1 ? "contacts" : "contact"}</span>
           </div>
           <div className="flex items-center">
             <FileSpreadsheet size={16} className="mr-1" />
@@ -120,7 +135,7 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
             to={`/contacts/${id}`} 
             className="flex-1 py-2 px-3 bg-primary text-white text-center rounded-md text-sm font-medium transition-colors hover:bg-primary/90"
           >
-            View Contacts
+            {contacts.length === 0 ? "Upload Contacts" : "View Contacts"}
           </Link>
           <Link 
             to={`/emails/${id}`} 
