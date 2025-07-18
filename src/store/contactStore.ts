@@ -2,20 +2,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
 import { generateEmail } from '../services/api';
-import { enrichContacts, EnrichmentConfig } from '../services/enrichmentApi';
-import { updateContactWithHistory } from '../utils/contactHistoryUtils';
 
 interface ContactState {
   lists: ContactList[];
   emails: Record<string, GeneratedEmail>;
   userCompanyProfile: string;
   userProfile: string;
-  userCallToAction: string;
-  userCalendarLink: string;
   ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
   
   // List actions
-  createList: (name: string, tradeShowName: string) => string;
+  createList: (name: string, description: string) => string;
   updateList: (id: string, data: Partial<ContactList>) => void;
   deleteList: (id: string) => void;
   getList: (id: string) => ContactList | undefined;
@@ -31,19 +27,14 @@ interface ContactState {
   unignoreDuplicateGroup: (groupId: string) => void;
   isGroupIgnored: (groupId: string) => boolean;
   
-  // Enrichment actions
-  enrichContactsInList: (listId: string, contactIds: string[], config?: EnrichmentConfig) => Promise<void>;
-  
   // Email actions
-  generateEmails: (listId: string, contactIds: string[], tradeShowName?: string) => Promise<void>;
+  generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
   
   // User profile actions
   setUserProfile: (profile: string) => void;
   setUserCompanyProfile: (profile: string) => void;
-  setUserCallToAction: (cta: string) => void;
-  setUserCalendarLink: (link: string) => void;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -53,11 +44,9 @@ export const useContactStore = create<ContactState>()(
       emails: {},
       userCompanyProfile: '',
       userProfile: '',
-      userCallToAction: '',
-      userCalendarLink: '',
       ignoredDuplicates: new Set(),
       
-      createList: (name, tradeShowName) => {
+      createList: (name, description) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
           lists: [
@@ -65,7 +54,7 @@ export const useContactStore = create<ContactState>()(
             {
               id,
               name,
-              tradeShowName,
+              description,
               createdAt: new Date().toISOString(),
               contacts: [],
             },
@@ -93,19 +82,12 @@ export const useContactStore = create<ContactState>()(
       },
       
       addContactsToList: (listId, contacts) => {
-        const { lists, emails } = get();
-        
-        // Update each contact with history before adding to list
-        const contactsWithHistory = contacts.map(contact => 
-          updateContactWithHistory(contact, lists, emails)
-        );
-        
         set((state) => ({
           lists: state.lists.map((list) => {
             if (list.id === listId) {
               return {
                 ...list,
-                contacts: [...list.contacts, ...contactsWithHistory],
+                contacts: [...list.contacts, ...contacts],
               };
             }
             return list;
@@ -199,12 +181,6 @@ export const useContactStore = create<ContactState>()(
                 } else if (key === 'profile' && duplicate[key] !== mergedContact[key]) {
                   // Combine profiles
                   mergedContact[key] = `${mergedContact[key]}\n\n[Additional]: ${duplicate[key]}`;
-                } else if (key === 'research' && duplicate[key] !== mergedContact[key]) {
-                  // Combine research
-                  mergedContact[key] = `${mergedContact[key]}\n\n[Additional Research]: ${duplicate[key]}`;
-                } else if (key === 'enrichedNote' && duplicate[key] !== mergedContact[key]) {
-                  // Combine enriched notes
-                  mergedContact[key] = `${mergedContact[key]}\n\n[Additional Context]: ${duplicate[key]}`;
                 }
               }
             });
@@ -267,78 +243,8 @@ export const useContactStore = create<ContactState>()(
         return get().ignoredDuplicates.has(groupId);
       },
       
-      enrichContactsInList: async (listId, contactIds, config = {}) => {
-        const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
-        
-        // Add validation for user profiles
-        if (!userProfile.trim()) {
-          throw new Error('Please set up your personal profile in Settings before enriching contacts');
-        }
-        
-        if (!userCompanyProfile.trim()) {
-          throw new Error('Please set up your company profile in Settings before enriching contacts');
-        }
-        
-        const list = lists.find((l) => l.id === listId);
-        
-        if (!list) {
-          throw new Error('Contact list not found');
-        }
-        
-        const selectedContacts = list.contacts.filter((contact) => 
-          contactIds.includes(contact.id)
-        );
-        
-        if (selectedContacts.length === 0) {
-          throw new Error('No contacts selected for enrichment');
-        }
-        
-        try {
-          const enrichmentResults = await enrichContacts(
-            selectedContacts,
-            {
-              ...config,
-              userProfile,
-              userCompanyProfile,
-              userCallToAction,
-              userCalendarLink
-            }
-          );
-          
-          // Update contacts with enrichment data
-          set((state) => ({
-            lists: state.lists.map((list) => {
-              if (list.id === listId) {
-                return {
-                  ...list,
-                  contacts: list.contacts.map((contact) => {
-                    const enrichmentData = enrichmentResults.find(
-                      result => result.contactId === contact.id
-                    );
-                    
-                    if (enrichmentData) {
-                      return {
-                        ...contact,
-                        research: enrichmentData.research,
-                        enrichedNote: enrichmentData.enrichedNote
-                      };
-                    }
-                    
-                    return contact;
-                  }),
-                };
-              }
-              return list;
-            }),
-          }));
-          
-        } catch (error) {
-          throw new Error(`Failed to enrich contacts: ${error.message}`);
-        }
-      },
-      
-      generateEmails: async (listId, contactIds, tradeShowName) => {
-        const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
+      generateEmails: async (listId, contactIds) => {
+        const { lists, userCompanyProfile, userProfile } = get();
         
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -353,31 +259,20 @@ export const useContactStore = create<ContactState>()(
         
         if (!list) return;
         
-        // Use the trade show name from the list if not provided as parameter
-        const tradeShow = tradeShowName || list.tradeShowName;
-        
         const selectedContacts = list.contacts.filter((contact) => 
           contactIds.includes(contact.id)
         );
         
         for (const contact of selectedContacts) {
-          // Use enrichedNote if available, otherwise fall back to original notes
-          const notesToUse = contact.enrichedNote && contact.enrichedNote !== 'Blank' 
-            ? contact.enrichedNote 
-            : contact.notes;
-          
           const params: EmailGenerationParams = {
             userCompanyProfile,
             userProfile,
-            userCallToAction,
-            userCalendarLink,
             prospectName: contact.name,
             prospectProfile: contact.profile,
             prospectCompany: contact.company,
             prospectEmail: contact.email,
-            prospectNotes: notesToUse,
+            prospectNotes: contact.notes,
             prospectRole: contact.role,
-            tradeShowName: tradeShow,
           };
           
           try {
@@ -421,7 +316,7 @@ export const useContactStore = create<ContactState>()(
       },
       
       regenerateEmail: async (contactId) => {
-        const { emails, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
+        const { emails, userCompanyProfile, userProfile } = get();
         
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -437,21 +332,13 @@ export const useContactStore = create<ContactState>()(
         if (!emailData) return;
         
         try {
-          // Update parameters with current user settings
-          const updatedParams = {
-            ...emailData.parameters,
-            userCallToAction,
-            userCalendarLink
-          };
-          
-          const emailContent = await generateEmail(updatedParams);
+          const emailContent = await generateEmail(emailData.parameters);
           
           set((state) => ({
             emails: {
               ...state.emails,
               [contactId]: {
                 ...emailData,
-                parameters: updatedParams,
                 emailContent,
                 lastGeneratedAt: new Date().toISOString(),
               },
@@ -468,14 +355,6 @@ export const useContactStore = create<ContactState>()(
       
       setUserCompanyProfile: (profile) => {
         set({ userCompanyProfile: profile });
-      },
-      
-      setUserCallToAction: (cta) => {
-        set({ userCallToAction: cta });
-      },
-      
-      setUserCalendarLink: (link) => {
-        set({ userCalendarLink: link });
       },
     }),
     {
