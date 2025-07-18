@@ -3,6 +3,7 @@ import { Upload, FileSpreadsheet, AlertCircle } from 'lucide-react';
 import Button from '../ui/Button';
 import Spinner from '../ui/Spinner';
 import { parseSpreadsheet, isValidSpreadsheet } from '../../services/spreadsheetParser';
+import { isLLMParsingAvailable } from '../../services/llmSpreadsheetParser';
 import { useContactStore } from '../../store/contactStore';
 import toast from 'react-hot-toast';
 
@@ -16,6 +17,7 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
   const [isProcessing, setIsProcessing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [parsingMethod, setParsingMethod] = useState<'auto' | 'traditional' | 'llm'>('auto');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const addContactsToList = useContactStore((state) => state.addContactsToList);
   
@@ -39,6 +41,8 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
     setIsProcessing(true);
     setError(null);
     
+    const startTime = Date.now();
+    
     try {
       const contacts = await parseSpreadsheet(file);
       
@@ -50,14 +54,17 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
       addContactsToList(listId, contacts);
       setFile(null);
       
-      toast.success(`${contacts.length} contacts imported successfully`);
+      const duration = Date.now() - startTime;
+      const method = isLLMParsingAvailable() ? 'AI-powered' : 'traditional';
+      
+      toast.success(`${contacts.length} contacts imported successfully using ${method} parsing (${(duration / 1000).toFixed(1)}s)`);
       
       if (onSuccess) {
         onSuccess();
       }
     } catch (err) {
       console.error('Error importing contacts:', err);
-      setError('Failed to import contacts. Please check your spreadsheet format.');
+      setError(`Failed to import contacts: ${err.message}. Please check your spreadsheet format.`);
     } finally {
       setIsProcessing(false);
     }
@@ -82,6 +89,31 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
   return (
     <div className="bg-white rounded-lg border shadow-sm p-6">
       <h2 className="text-lg font-medium mb-4">Import Contacts</h2>
+      
+      {/* Parsing Method Info */}
+      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <div className="flex items-center mb-2">
+          <div className="flex items-center">
+            {isLLMParsingAvailable() ? (
+              <>
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                <span className="text-sm font-medium text-blue-800">AI-Powered Parsing Enabled</span>
+              </>
+            ) : (
+              <>
+                <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                <span className="text-sm font-medium text-blue-800">Traditional Parsing Mode</span>
+              </>
+            )}
+          </div>
+        </div>
+        <p className="text-xs text-blue-700">
+          {isLLMParsingAvailable() 
+            ? 'Advanced AI will intelligently parse your spreadsheet, handle complex column layouts, and extract company information from various sources.'
+            : 'Using standard column mapping. For advanced parsing features, configure your LLM API key in Settings.'
+          }
+        </p>
+      </div>
       
       <div
         className={`border-2 border-dashed rounded-lg p-8 text-center ${
@@ -122,13 +154,18 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
         ) : (
           <>
             <div className="flex justify-center mb-4">
-              <div className="bg-primary/10 p-3 rounded-full">
-                <Upload size={24} className="text-primary" />
+              <div className={`p-3 rounded-full ${isLLMParsingAvailable() ? 'bg-blue-100' : 'bg-primary/10'}`}>
+                <Upload size={24} className={isLLMParsingAvailable() ? 'text-blue-600' : 'text-primary'} />
               </div>
             </div>
             <p className="text-lg font-medium mb-2">Drag & Drop Your Spreadsheet</p>
             <p className="text-gray-500 text-sm mb-4">
-              Upload a spreadsheet (.xlsx, .xls, .csv) with your contacts
+              Upload a spreadsheet (.xlsx, .xls, .csv) with your contacts.
+              {isLLMParsingAvailable() && (
+                <span className="block mt-1 text-blue-600 font-medium">
+                  AI will automatically detect and map your columns!
+                </span>
+              )}
             </p>
             <input
               type="file"
@@ -157,8 +194,20 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
       <div className="mt-6">
         <h3 className="text-sm font-medium mb-2">Tips for best results:</h3>
         <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
-          <li>Include headers in your spreadsheet</li>
-          <li>Common fields: name, email, company, role, profile, notes</li>
+          {isLLMParsingAvailable() ? (
+            <>
+              <li>Include descriptive headers in your spreadsheet</li>
+              <li>AI can handle various column names and formats automatically</li>
+              <li>Company information can be extracted from emails, job titles, or dedicated columns</li>
+              <li>Names can be in separate columns (First, Last) or combined</li>
+            </>
+          ) : (
+            <>
+              <li>Include headers in your spreadsheet</li>
+              <li>Use standard field names: name, email, company, role, profile, notes</li>
+              <li>For advanced parsing, configure LLM API key in Settings</li>
+            </>
+          )}
           <li>Keep your spreadsheet under 5MB</li>
         </ul>
       </div>
