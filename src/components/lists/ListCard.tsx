@@ -14,7 +14,7 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
   const { id, name, tradeShowName, contacts } = list;
   const formattedDate = new Date(list.createdAt).toLocaleDateString();
   const [showMenu, setShowMenu] = useState(false);
-  
+
   const handleDeleteList = (id: string) => {
     if (window.confirm(`THIS IS IRREVERSIBLE. Are you sure you want to delete this list: ${name}?`)) {
       onDelete(id);

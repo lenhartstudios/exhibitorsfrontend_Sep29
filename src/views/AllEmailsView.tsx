@@ -124,39 +124,6 @@ const AllEmailsView: React.FC = () => {
               from {totalContacts} contacts
             </p>
           </div>
-          
-          <div className="bg-white p-6 rounded-lg border shadow-sm">
-            <div className="flex items-center mb-4">
-              <div className="bg-primary/10 p-2 rounded-full mr-3">
-                <Users size={20} className="text-primary" />
-              </div>
-              <h2 className="font-medium">Coverage</h2>
-            </div>
-            <p className="text-3xl font-semibold">
-              {totalContacts > 0 ? Math.round((totalEmails / totalContacts) * 100) : 0}%
-            </p>
-            <p className="text-sm text-gray-500 mt-1">
-              of contacts have emails
-            </p>
-          </div>
-          
-          <div className="bg-white p-6 rounded-lg border shadow-sm">
-            <div className="flex items-center mb-4">
-              <div className="bg-primary/10 p-2 rounded-full mr-3">
-                <Globe size={20} className="text-primary" />
-              </div>
-              <h2 className="font-medium">Generation Method</h2>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center text-sm">
-                <Globe size={16} className="text-green-600 mr-2" />
-                <span className="text-gray-700">API Service</span>
-              </div>
-              <p className="text-xs text-gray-500">
-                AI-powered personalization
-              </p>
-            </div>
-          </div>
         </div>
         
         {/* Main Content */}
