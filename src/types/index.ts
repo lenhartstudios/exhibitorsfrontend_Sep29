@@ -1,8 +1,8 @@
 export interface Contact {
   id: string;
   name: string;
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   company: string;
   role: string;
