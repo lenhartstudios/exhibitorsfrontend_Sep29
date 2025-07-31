@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
-import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
@@ -15,7 +14,7 @@ const ContactsView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   
-  const { getList, generateEmails } = useContactStore();
+  const { getList, generateEmails, enrichContactsInList, deleteContacts } = useContactStore();
   
   const list = listId ? getList(listId) : null;
   
@@ -102,16 +101,21 @@ const ContactsView: React.FC = () => {
         
         <div className="flex flex-col md:flex-row gap-6">
           {list.contacts.length === 0 ? (
+            // if empty list, show import contacts module
             <div className="w-full md:w-1/3">
               <ImportContacts listId={list.id} />
             </div>
           ) : (
+            // if not empty list, show contacts data grid
             <>
               <div className="w-full md:w-3/4">
                 <ContactsDataGrid 
                   contacts={list.contacts}
                   onGenerateEmails={handleGenerateEmails}
                   isGeneratingEmails={isGeneratingEmails}
+                  isEnrichingContacts={isEnrichingContacts}
+                  deleteContacts={deleteContacts}
+                  listId={list.id}
                 />
               </div>
               

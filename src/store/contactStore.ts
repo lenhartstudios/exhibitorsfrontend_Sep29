@@ -20,6 +20,7 @@ interface ContactState {
   addContactsToList: (listId: string, contacts: Contact[]) => void;
   updateContact: (listId: string, contactId: string, data: Partial<Contact>) => void;
   deleteContact: (listId: string, contactId: string) => void;
+  deleteContacts: (listId: string, contactIds: string[]) => void;
   mergeContacts: (primaryContactId: string, duplicateContactIds: string[]) => void;
   
   // Duplicate management
@@ -118,6 +119,24 @@ export const useContactStore = create<ContactState>()(
               return {
                 ...list,
                 contacts: list.contacts.filter((contact) => contact.id !== contactId),
+              };
+            }
+            return list;
+          }),
+        }));
+      },
+
+      deleteContacts: (listId, contactIds) => {
+        set((state) => ({
+          lists: state.lists.map((list) => {
+            if (list.id === listId) {
+              return {
+                ...list,
+                contacts: (() => {
+                  if (!contactIds || contactIds.length === 0) return list.contacts;
+                  const idSet = new Set(contactIds);
+                  return list.contacts.filter((contact) => !idSet.has(contact.id));
+                })(),
               };
             }
             return list;

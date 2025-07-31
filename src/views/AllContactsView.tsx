@@ -16,7 +16,7 @@ const AllContactsView: React.FC = () => {
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [showDuplicates, setShowDuplicates] = useState(true);
   
-  const { lists, generateEmails, isGroupIgnored } = useContactStore();
+  const { lists, generateEmails, enrichContactsInList, isGroupIgnored, deleteContacts } = useContactStore();
   
   // Aggregate all contacts from all lists with list information
   const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap(list => 
@@ -224,6 +224,9 @@ const AllContactsView: React.FC = () => {
             contacts={allContacts}
             onGenerateEmails={handleGenerateEmails}
             isGeneratingEmails={isGeneratingEmails}
+            isEnrichingContacts={isEnrichingContacts}
+            deleteContacts={deleteContacts}
+            listId={lists[0].id}
           />
         )}
       </div>
