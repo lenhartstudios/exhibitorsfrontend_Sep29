@@ -93,7 +93,7 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
       >
         {isProcessing ? (
           <div className="py-4 flex flex-col items-center">
-            <Spinner size="lg\" className="mb-3" />
+            <Spinner size="lg" className="mb-3" />
             <p className="text-gray-600">Processing spreadsheet...</p>
           </div>
         ) : file ? (

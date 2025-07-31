@@ -100,7 +100,7 @@ const Dashboard: React.FC = () => {
                 <div key={list.id} className="bg-white rounded-lg border shadow-sm p-4">
                   <h3 className="font-medium mb-2">{list.name}</h3>
                   <p className="text-sm text-gray-500 mb-3">
-                    {list.contacts.length} contacts
+                  {list.contacts.length} {list.contacts.length ===  1 ? "contact" : "contacts"}
                   </p>
                   <Link 
                     to={`/contacts/${list.id}`}
