@@ -9,6 +9,7 @@ interface AppLayoutProps {
 
 const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const location = useLocation();
+  const currentPath = "/" + location.pathname.split('/')[1] // select only the first path segment
   
   const navItems = [
     { icon: <Home size={20} />, label: 'Dashboard', path: '/' },
@@ -25,7 +26,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         <div className="p-4 border-b">
           <h1 className="text-xl font-semibold text-primary flex items-center">
             <Mail className="mr-2" />
-            ContactHub
+            Exhibitors AI
           </h1>
         </div>
         <ul className="py-4">
@@ -35,7 +36,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
                 to={item.path}
                 className={clsx(
                   'flex items-center px-4 py-3 text-sm font-medium transition-colors',
-                  location.pathname === item.path
+                  currentPath === item.path
                     ? 'bg-primary/10 text-primary border-r-2 border-primary'
                     : 'text-gray-700 hover:bg-gray-100'
                 )}
@@ -57,7 +58,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               to={item.path}
               className={clsx(
                 'flex flex-col items-center p-2 text-xs',
-                location.pathname === item.path
+                currentPath === item.path
                   ? 'text-primary'
                   : 'text-gray-500'
               )}

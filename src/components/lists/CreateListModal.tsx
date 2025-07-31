@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import Button from '../ui/Button';
 import { useContactStore } from '../../store/contactStore';
+import { toast } from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 interface CreateListModalProps {
   isOpen: boolean;
@@ -17,6 +19,7 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const createList = useContactStore((state) => state.createList);
+  const navigate = useNavigate();
   
   if (!isOpen) return null;
   
@@ -29,9 +32,14 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
     setDescription('');
     onClose();
     
-    if (onSuccess) {
+    // @TODO event handler for successful list creation
+    if (onSuccess) { 
       onSuccess(listId);
     }
+    toast.success('List created successfully');
+    
+    // navigate to newly created list
+    navigate(`/contacts/${listId}`);
   };
   
   return (
