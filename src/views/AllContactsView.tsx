@@ -12,6 +12,7 @@ import { findDuplicateContacts, getDuplicateStats } from '../utils/duplicateDete
 
 const AllContactsView: React.FC = () => {
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
+  const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [showDuplicates, setShowDuplicates] = useState(true);
@@ -77,6 +78,40 @@ const AllContactsView: React.FC = () => {
       setGenerationSource(null);
     }
   };
+
+  const handleEnrichContacts = async (contactIds: string[]) => {
+    if (contactIds.length === 0) return;
+   
+    setIsEnrichingContacts(true);
+    setError(null);
+    
+    try {
+      // Group contacts by their list ID for batch enrichment
+      const contactsByList = contactIds.reduce((acc, contactId) => {
+        const contact = allContacts.find(c => c.id === contactId);
+        if (contact) {
+          if (!acc[contact.listId]) {
+            acc[contact.listId] = [];
+          }
+          acc[contact.listId].push(contactId);
+        }
+        return acc;
+      }, {} as Record<string, string[]>);
+      
+      // Enrich contacts for each list
+      for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
+        await enrichContactsInList(listId, contactIdsInList);
+      }
+      
+      toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
+    } catch (error) {
+      console.error('Failed to enrich contacts:', error);
+      setError(error.message);
+      toast.error('Failed to enrich contacts');
+    } finally {
+      setIsEnrichingContacts(false);
+    }
+  };
   
   return (
     <AppLayout>
@@ -134,26 +169,8 @@ const AllContactsView: React.FC = () => {
             <p className="text-sm text-gray-500 mt-1">
               {duplicateStats.totalDuplicates} contacts affected
             </p>
-          </div>
-          
-          <div className="bg-white p-6 rounded-lg border shadow-sm">
-            <div className="flex items-center mb-4">
-              <div className="bg-primary/10 p-2 rounded-full mr-3">
-                <Mail size={20} className="text-primary" />
-              </div>
-              <h2 className="font-medium">Email Generation</h2>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center text-sm">
-                <Globe size={16} className="text-green-600 mr-2" />
-                <span className="text-gray-700">API Service Available</span>
-              </div>
-              <div className="flex items-center text-sm">
-                <Server size={16} className="text-gray-400 mr-2" />
-                <span className="text-gray-500">Local Service (Fallback)</span>
-              </div>
-            </div>
-          </div>
+          </div>   
+        
         </div>
         
         {/* Duplicate Detection Panel */}
@@ -223,6 +240,7 @@ const AllContactsView: React.FC = () => {
           <ContactsDataGrid 
             contacts={allContacts}
             onGenerateEmails={handleGenerateEmails}
+            onEnrichContacts={handleEnrichContacts}
             isGeneratingEmails={isGeneratingEmails}
             isEnrichingContacts={isEnrichingContacts}
             deleteContacts={deleteContacts}
