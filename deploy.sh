@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
+
+# — ensure npm is on PATH, fallback to nvm if not
+if ! command -v npm &>/dev/null; then
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+  # try to use the default or install LTS
+  nvm use --silent || nvm install --lts
+fi
 
 cd "$(dirname "$0")"
 
-# 1. fetch latest from origin
+# 1. fetch & compare
 git fetch origin main
-
-# 2. compare local vs remote
 LOCAL=$(git rev-parse HEAD)
 REMOTE=$(git rev-parse origin/main)
 
@@ -17,11 +23,12 @@ fi
 
 echo "$(date): new commits detected, deploying…"
 
-# 3. pull, rebuild, reload
+# 2. pull, install, build
 git pull origin main
 npm ci
 npm run build
+
+# 3. reload your process
 pm2 reload frontend
 
 echo "$(date): deploy complete"
-
