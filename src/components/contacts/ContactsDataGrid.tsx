@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, MoreHorizontal, ExternalLink, ChevronDown, ChevronRight, Users, Search, Sparkles, Trash, Download } from 'lucide-react';
+import { Mail, MoreHorizontal, ExternalLink, ChevronDown, ChevronRight, Users, Sparkles, Trash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import { Contact } from '../../types';
@@ -12,7 +12,6 @@ interface ContactsDataGridProps {
   isGeneratingEmails?: boolean;
   isEnrichingContacts?: boolean;
   listId: string;
-  onExportContacts?: () => void;
 }
 
 const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({ 
@@ -23,7 +22,6 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   isGeneratingEmails = false,
   isEnrichingContacts = false,
   listId,
-  onExportContacts
 }) => {
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([]);
   const [sortField, setSortField] = useState<keyof Contact>('name');
@@ -177,23 +175,6 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
               </Button>
             </>
           )}
-          
-          {onExportContacts && (
-            <Button
-              leftIcon={isGeneratingEmails ? (
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-              ) : (
-                <div className="flex items-center">
-                  <Mail size={14} className="mr-1" />
-                  <Globe size={12} />
-                </div>
-              )}
-              onClick={() => onGenerateEmails(selectedContactIds)}
-              disabled={isGeneratingEmails}
-            >
-              {isGeneratingEmails ? 'Generating...' : 'Generate Emails (API)'}
-            </Button>
-          )}
         </div>
       </div>
       
@@ -214,8 +195,10 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
               )}
               {displayFields.map((field) => (
                 <th 
-                  key={field}
-                  className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                  key={field + Math.random().toString(36)}
+                  className={`px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100 ${
+                    field === 'research' || field === 'enrichedNote' ? 'bg-blue-50' : ''
+                  }`}
                   onClick={() => handleSort(field as keyof Contact)}
                 >
                   {field}

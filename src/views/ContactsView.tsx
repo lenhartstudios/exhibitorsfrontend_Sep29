@@ -117,7 +117,6 @@ const ContactsView: React.FC = () => {
                   isEnrichingContacts={isEnrichingContacts}
                   deleteContacts={deleteContacts}
                   listId={list.id}
-                  onExportContacts={handleExportContacts}
                 />
               </div>
               
