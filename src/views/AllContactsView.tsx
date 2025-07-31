@@ -12,6 +12,7 @@ import { findDuplicateContacts, getDuplicateStats } from '../utils/duplicateDete
 
 const AllContactsView: React.FC = () => {
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
+  const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [showDuplicates, setShowDuplicates] = useState(true);
@@ -99,23 +100,14 @@ const AllContactsView: React.FC = () => {
       
       // Enrich contacts for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
-        // Use LLM-powered enrichment with rate limiting
-        await enrichContactsInList(listId, contactIdsInList, { enableRealLLM: true, fallbackToMock: false });
+        await enrichContactsInList(listId, contactIdsInList);
       }
       
       toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
     } catch (error) {
       console.error('Failed to enrich contacts:', error);
       setError(error.message);
-      
-      // Provide more specific error messages
-      if (error.message.includes('quota')) {
-        toast.error('API quota exceeded. Please check your billing and usage limits.');
-      } else if (error.message.includes('rate limit')) {
-        toast.error('Rate limit reached. The system will automatically retry with delays.');
-      } else {
-        toast.error(`Failed to enrich contacts: ${error.message}`);
-      }
+      toast.error('Failed to enrich contacts');
     } finally {
       setIsEnrichingContacts(false);
     }
@@ -248,6 +240,7 @@ const AllContactsView: React.FC = () => {
           <ContactsDataGrid 
             contacts={allContacts}
             onGenerateEmails={handleGenerateEmails}
+            onEnrichContacts={handleEnrichContacts}
             isGeneratingEmails={isGeneratingEmails}
             isEnrichingContacts={isEnrichingContacts}
             deleteContacts={deleteContacts}
