@@ -51,13 +51,13 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
               
               {/* Contact Details */}
               <div className="space-y-1">
-                {contact?.company && contact.company !== 'Blank' && (
+                {contact?.company && contact.company !== '' && (
                   <div className="flex items-center text-sm text-gray-600">
                     <Building size={12} className="mr-2 flex-shrink-0" />
                     <span className="truncate">{contact.company}</span>
                   </div>
                 )}
-                {contact?.role && contact.role !== 'Blank' && (
+                {contact?.role && contact.role !== '' && (
                   <div className="flex items-center text-sm text-gray-600">
                     <User size={12} className="mr-2 flex-shrink-0" />
                     <span className="truncate">{contact.role}</span>

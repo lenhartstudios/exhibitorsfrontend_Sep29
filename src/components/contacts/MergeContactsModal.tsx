@@ -41,10 +41,10 @@ const MergeContactsModal: React.FC<MergeContactsModalProps> = ({
     const primaryValue = primaryContact?.[field];
     const duplicateValues = duplicateContacts
       .map(c => c[field])
-      .filter(value => value && value !== 'Blank' && value !== primaryValue);
+      .filter(value => value && value !== '' && value !== primaryValue);
     
-    if (!primaryValue || primaryValue === 'Blank') {
-      return duplicateValues[0] || 'Blank';
+    if (!primaryValue || primaryValue === '') {
+      return duplicateValues[0] || '';
     }
     
     if (field === 'notes' || field === 'profile') {
@@ -111,19 +111,19 @@ const MergeContactsModal: React.FC<MergeContactsModalProps> = ({
                         </div>
                         
                         <div className="ml-7 space-y-1 text-sm text-gray-600">
-                          {contact.email && contact.email !== 'Blank' && (
+                          {contact.email && contact.email !== '' && (
                             <div className="flex items-center">
                               <Mail size={12} className="mr-2 flex-shrink-0" />
                               <span className="truncate">{contact.email}</span>
                             </div>
                           )}
-                          {contact.company && contact.company !== 'Blank' && (
+                          {contact.company && contact.company !== '' && (
                             <div className="flex items-center">
                               <Building size={12} className="mr-2 flex-shrink-0" />
                               <span className="truncate">{contact.company}</span>
                             </div>
                           )}
-                          {contact.role && contact.role !== 'Blank' && (
+                          {contact.role && contact.role !== '' && (
                             <div className="flex items-center">
                               <User size={12} className="mr-2 flex-shrink-0" />
                               <span className="truncate">{contact.role}</span>
@@ -165,7 +165,7 @@ const MergeContactsModal: React.FC<MergeContactsModalProps> = ({
                     <div className="text-sm text-gray-900">{getMergedValue('role')}</div>
                   </div>
                   
-                  {(getMergedValue('profile') !== 'Blank') && (
+                  {(getMergedValue('profile') !== '') && (
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Profile</label>
                       <div className="text-sm text-gray-900 max-h-20 overflow-y-auto">
@@ -174,7 +174,7 @@ const MergeContactsModal: React.FC<MergeContactsModalProps> = ({
                     </div>
                   )}
                   
-                  {(getMergedValue('notes') !== 'Blank') && (
+                  {(getMergedValue('notes') !== '') && (
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
                       <div className="text-sm text-gray-900 max-h-20 overflow-y-auto">

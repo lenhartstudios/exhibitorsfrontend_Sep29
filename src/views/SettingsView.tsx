@@ -23,41 +23,39 @@ const SettingsView: React.FC = () => {
         <h1 className="text-2xl font-semibold mb-6">Settings</h1>
         
         <div className="bg-white rounded-lg border shadow-sm p-6">
-          <h2 className="text-lg font-medium mb-4">Email Generation Settings</h2>
-          
+          <h2 className="text-lg font-medium mb-2">Email Generation Settings</h2>
+          <div className="text-xs text-gray-500 mb-4">
+            This information will be used when generating emails to your leads
+          </div>
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
               <label htmlFor="userProfile" className="block text-sm font-medium text-gray-700 mb-1">
-                Your Profile
+                {/* Your Profile */}
+                Name and Title
               </label>
               <textarea
                 id="userProfile"
                 value={userProfile}
                 onChange={(e) => setUserProfile(e.target.value)}
-                placeholder="Describe your role, experience, and expertise..."
+                placeholder="Your name and title..."
                 rows={4}
                 className="input w-full"
               />
-              <p className="text-xs text-gray-500 mt-1">
-                This will be used when generating emails to prospects
-              </p>
+              
             </div>
             
             <div className="mb-6">
               <label htmlFor="companyProfile" className="block text-sm font-medium text-gray-700 mb-1">
-                Company Profile
+                Company Name and Industry
               </label>
               <textarea
                 id="companyProfile"
                 value={userCompanyProfile}
                 onChange={(e) => setUserCompanyProfile(e.target.value)}
-                placeholder="Describe your company, products, services, and value proposition..."
+                placeholder="Your company name, primary product or service, and value proposition..."
                 rows={4}
                 className="input w-full"
               />
-              <p className="text-xs text-gray-500 mt-1">
-                This information will be used to customize emails to your prospects
-              </p>
             </div>
             
             <Button type="submit">

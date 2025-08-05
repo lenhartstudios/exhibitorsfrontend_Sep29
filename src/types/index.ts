@@ -1,17 +1,23 @@
 export interface Contact {
+  // Required contact fields
   id: string;
   name: string;
-  firstName?: string;
-  lastName?: string;
   email: string;
   company: string;
   role: string;
   profile: string;
   notes: string;
+  // Additional contact fields
+  firstName?: string;
+  lastName?: string;
+  // Enrichment fields
+  research?: string;
+  enrichedNote?: string;
   // Fields for merged contacts
   originalRecords?: (Contact & { listId: string; listName: string })[];
   mergedFrom?: string[];
-  [key: string]: any; // For additional fields from spreadsheet
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any; // to hold any fields from imported spreadsheet
 }
 
 export interface ContactList {

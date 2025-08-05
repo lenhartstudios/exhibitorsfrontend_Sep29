@@ -1,37 +1,82 @@
 import * as XLSX from 'xlsx';
 import { Contact } from '../types';
 
-const NORMALIZE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
+/**
+ * Check if a header indicates a date or timestamp column
+ */
+function isDateHeader(header: string): boolean {
+  const dateKeywords = [
+    'date',
+    'time',
+    'timestamp',
+    'created',
+    'updated',
+    'start',
+    'end',
+    'due',
+    'deadline',
+    'schedule',
+    'appointment',
+    'meeting',
+    'scan date',
+    'scan time',
+    'scan timestamp',
+    'scan created',
+    'scan updated',
+    'scan start',
+    'scan end',
+    'generated at',
+    'generated date',
+    'generated time',
+    'generated timestamp',
+    'generated created',
+    'generated updated',
+    'generated start',
+    'generation date',
+    'generation time',
+    'generation timestamp',
+    'generation created',
+    'generation updated',
+    'generation start',
+    'generation end',
+    'generation due',
+  ];
+
+  const normalizedHeader = header.toLowerCase().replace(/[^a-z]/g, ' ');
+  return dateKeywords.some((keyword) => normalizedHeader.includes(keyword));
+}
 
 /**
- * Normalize contact data fields
+ * Convert value to datetime string for locale
  */
-async function normalizeRow(headers: string[], row: string[]): Promise<Contact> {
-  // Create FormData instead of JSON
-  const formData = new FormData();
-  formData.append('headers', headers.join(','));
-  formData.append('row', row.join(','));
+function convertToDateTime(value: unknown): string | null {
+  if (!value) return null;
 
-  const response = await fetch(NORMALIZE_API_ENDPOINT, {
-    method: 'POST',
-    body: formData, // Send as FormData instead of JSON
-  });
+  try {
+    // Handle Excel date numbers (days since 1900-01-01)
+    if (typeof value === 'number' && value > 1000) {
+      const date = new Date((value - 25569) * 86400 * 1000);
+      return date.toLocaleString();
+    }
 
-  if (!response.ok) throw new Error('Failed to normalize contact: ' + row);
+    // Handle string dates
+    if (typeof value === 'string') {
+      const date = new Date(value);
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleString();
+      }
+    }
 
-  const data = await response.json();
-  // Create contact object with required fields for email generation
-  const contact: Contact = {
-    id: `contact-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-    name: data.prospectName,
-    email: data.prospectEmail,
-    company: data.prospectCompany,
-    role: data.prospectRole,
-    profile: data.prospectProfile,
-    notes: data.prospectNotes,
-  };
+    // Handle Date objects
+    if (value instanceof Date) {
+      return value.toLocaleString();
+    }
 
-  return contact;
+    return String(value);
+  } catch (error) {
+    console.warn('Failed to convert value to datetime:', value, error);
+    return String(value);
+  }
 }
 
 /**
@@ -47,7 +92,7 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         const workbook = XLSX.read(data, { type: 'array' });
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
-        const headers = XLSX.utils.sheet_to_json(worksheet, { header: 1, range: 0, raw: true })[0];
+        const headers = XLSX.utils.sheet_to_json(worksheet, { header: 1, range: 0, raw: true })[0] as string[];
 
         // Convert to JSON with raw values
         const jsonData = XLSX.utils.sheet_to_json(worksheet, {
@@ -62,9 +107,30 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         // Ensure each row is a plain object before Object.values
         const rowsAsArrays = jsonData.map((row) => Object.values(row as Record<string, unknown>));
 
-        // Normalize each row (handle async)
+        // Make each row a contact
         const contactPromises = rowsAsArrays.map((row) => {
-          return normalizeRow(headers as string[], row as string[]);
+          const contact: Contact = {
+            id: `contact-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+            // @TODO: add all fields from Contact interface
+          };
+
+          for (let i = 0; i < headers.length; i++) {
+            const header = headers[i].toLowerCase(); // @TODO standardize headers
+            const value = row[i];
+
+            if (header && value) {
+              // Check if this is a date column and convert accordingly
+              if (isDateHeader(header)) {
+                const dateTimeValue = convertToDateTime(value);
+                if (dateTimeValue) {
+                  contact[header] = dateTimeValue;
+                }
+              } else {
+                contact[header] = value as string;
+              }
+            }
+          }
+          return contact;
         });
 
         const contacts = await Promise.all(contactPromises);

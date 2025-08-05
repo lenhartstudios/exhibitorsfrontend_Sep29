@@ -185,19 +185,19 @@ const DuplicateContactsPanel: React.FC<DuplicateContactsPanelProps> = ({
                                 </div>
                                 
                                 <div className="space-y-1 text-sm text-gray-600">
-                                  {contact.email && contact.email !== 'Blank' && (
+                                  {contact.email && contact.email !== '' && (
                                     <div className="flex items-center">
                                       <Mail size={12} className="mr-2 flex-shrink-0" />
                                       <span className="truncate">{contact.email}</span>
                                     </div>
                                   )}
-                                  {contact.company && contact.company !== 'Blank' && (
+                                  {contact.company && contact.company !== '' && (
                                     <div className="flex items-center">
                                       <Building size={12} className="mr-2 flex-shrink-0" />
                                       <span className="truncate">{contact.company}</span>
                                     </div>
                                   )}
-                                  {contact.role && contact.role !== 'Blank' && (
+                                  {contact.role && contact.role !== '' && (
                                     <div className="flex items-center">
                                       <User size={12} className="mr-2 flex-shrink-0" />
                                       <span className="truncate">{contact.role}</span>

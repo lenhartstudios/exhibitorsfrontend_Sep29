@@ -41,7 +41,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
     <>
       <div className="bg-white rounded-lg border shadow-sm">
         <div className="p-4 border-b">
-          <h2 className="font-medium">All Generated Emails ({emailsData.length})</h2>
+          <h2 className="font-medium">Generated Emails Count: {emailsData.length}</h2>
         </div>
         
         <div className="overflow-x-auto">
@@ -94,18 +94,23 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
             </thead>
             <tbody className="divide-y divide-gray-200">
               {emailsData.map(({ contactId, emailData, contact, listInfo }) => (
+                // @TODO remove after testing
+                console.log('contactId:', contactId),
+                console.log('emailData:', emailData),
+                console.log('contact:', contact),
+                console.log('listInfo:', listInfo),
                 <tr key={contactId} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <div>
-                      <div className="font-medium text-gray-900">{contact?.name}</div>
-                      <div className="text-sm text-gray-500">{contact?.email}</div>
+                      <div className="font-medium text-gray-900">{emailData.parameters.prospectName}</div>
+                      <div className="text-sm text-gray-500">{emailData.parameters.prospectEmail}</div>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-900">
-                    {contact?.company === 'Blank' ? (
-                      <span className="text-gray-400 italic">No company</span>
+                    {emailData.parameters.prospectCompany === '' ? (
+                      <span className="text-gray-400 italic">No company provided</span>
                     ) : (
-                      contact?.company
+                      emailData.parameters.prospectCompany
                     )}
                   </td>
                   <td className="px-4 py-3 text-sm">
@@ -114,7 +119,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
                         to={`/emails/${listInfo.id}`}
                         className="text-primary hover:text-primary/80 flex items-center"
                       >
-                        {listInfo.name}
+                        {listInfo.name} - click to see all emails
                         <ExternalLink size={12} className="ml-1" />
                       </Link>
                     )}

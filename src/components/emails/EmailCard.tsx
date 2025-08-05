@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { Copy, Edit2, CheckCircle, Globe, Server } from 'lucide-react';
 import Button from '../ui/Button';
-import { Contact, GeneratedEmail } from '../../types';
+import { Contact, EmailGenerationParams, GeneratedEmail } from '../../types';
 import EmailEditor from './EmailEditor';
 
 interface EmailCardProps {
   contact: Contact;
   emailData: GeneratedEmail;
+  parameters: EmailGenerationParams;
 }
 
-const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData }) => {
+const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData, parameters }) => {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   
@@ -30,7 +31,7 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData }) => {
       <div className="bg-white rounded-lg border shadow-sm overflow-hidden transition-all hover:shadow-md">
         <div className="p-4 border-b bg-gray-50">
           <div className="flex justify-between items-center">
-            <h3 className="font-medium">{contact.name}</h3>
+            <h3 className="font-medium">{parameters.prospectName}</h3>
             <div className="flex items-center space-x-2">
               <div className="flex items-center">
                 {generationSource === 'api' ? (
@@ -51,7 +52,7 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData }) => {
             </div>
           </div>
           <div className="text-sm text-gray-600 mt-1">
-            {contact.email}
+            {parameters.prospectEmail}
           </div>
         </div>
         

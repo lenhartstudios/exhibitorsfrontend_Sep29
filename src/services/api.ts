@@ -1,6 +1,8 @@
-import { EmailGenerationParams } from '../types';
+import { EmailGenerationParams, Contact } from '../types';
+import { enrichContacts } from './enrichmentApi';
 
-const API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
+const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
+const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
 
 interface ApiResponse {
   data: {
@@ -16,17 +18,50 @@ interface ApiResponse {
 }
 
 /**
+ * Normalize contact data fields
+ */
+export async function normalizeRow(contactId: string, headers: string[], row: string[]): Promise<Contact> {
+  // Create FormData instead of JSON
+  const formData = new FormData();
+  formData.append('headers', headers.join(','));
+  formData.append('row', row.join(','));
+
+  const response = await fetch(NORMALIZE_ROW_API_ENDPOINT, {
+    method: 'POST',
+    body: formData, // Send as FormData instead of JSON
+  });
+
+  if (!response.ok) throw new Error('Failed to normalize contact: ' + row);
+
+  const data = await response.json();
+  // Create contact object with required fields for email generation
+  const contact: Contact = {
+    id: contactId,
+    name: data.prospectName,
+    email: data.prospectEmail,
+    company: data.prospectCompany,
+    role: data.prospectRole,
+    profile: data.prospectProfile,
+    notes: data.prospectNotes,
+  };
+
+  console.log('Normalized contact:', contact);
+
+  return contact;
+}
+
+/**
  * Generate an email using the Exhibitors AI API
  */
 export async function generateEmail(params: EmailGenerationParams): Promise<string> {
   console.log('API Configuration:', {
-    endpoint: API_ENDPOINT,
-    environment: import.meta.env.MODE
+    endpoint: GENERATE_EMAIL_API_ENDPOINT,
+    environment: import.meta.env.MODE,
   });
 
   try {
     console.log('Sending request to API...');
-    
+
     // Build request body with all parameters, including optional ones
     const requestBody: any = {
       userCompanyProfile: params.userCompanyProfile,
@@ -43,20 +78,20 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     if (params.tone) {
       requestBody.tone = params.tone;
     }
-    
+
     if (params.phrasesToInclude && params.phrasesToInclude.length > 0) {
       requestBody.phrasesToInclude = params.phrasesToInclude;
     }
-    
+
     if (params.phrasesToExclude && params.phrasesToExclude.length > 0) {
       requestBody.phrasesToExclude = params.phrasesToExclude;
     }
 
     console.log('Request body (raw object):', requestBody);
-    
+
     // Create FormData instead of JSON
     const formData = new FormData();
-    Object.keys(requestBody).forEach(key => {
+    Object.keys(requestBody).forEach((key) => {
       const value = requestBody[key];
       if (Array.isArray(value)) {
         formData.append(key, value.join(','));
@@ -65,11 +100,11 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       }
     });
 
-    console.log('Sending as FormData...');
-    
-    const response = await fetch(API_ENDPOINT, {
+    console.log('Sending FormData to:', GENERATE_EMAIL_API_ENDPOINT);
+
+    const response = await fetch(GENERATE_EMAIL_API_ENDPOINT, {
       method: 'POST',
-//mode: 'no-cors', // This bypasses CORS restrictions
+      //mode: 'no-cors', // This bypasses CORS restrictions
       body: formData, // Send as FormData instead of JSON
     });
 
@@ -77,14 +112,14 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       status: response.status,
       statusText: response.statusText,
       type: response.type,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     // Note: With no-cors mode, we can't read the response body or check status
     // The response will be opaque, so we need to handle this differently
     if (response.type === 'opaque') {
       console.log('Received opaque response (no-cors mode)');
-      
+
       // Since we can't read the actual response with no-cors mode,
       // we'll return a placeholder response for now
       // In a real implementation, you'd need to use a proxy or have the API support CORS
@@ -111,37 +146,35 @@ Note: This is a fallback email generated due to CORS restrictions. For full API 
       console.error('API Error:', {
         status: response.status,
         statusText: response.statusText,
-        error: errorData
+        error: errorData,
       });
-      
-      throw new Error(
-        `API Error: ${response.status} ${errorData?.message || response.statusText}`
-      );
+
+      throw new Error(`API Error: ${response.status} ${errorData?.message || response.statusText}`);
     }
 
     const data = (await response.json()) as ApiResponse;
-    
+
     // Validate that we received a valid email body
     if (!data?.data?.body) {
       console.error('Invalid API Response:', {
-        received: data
+        received: data,
       });
       throw new Error('API returned an invalid response: Missing email body');
     }
-    
+
     console.log('API Success:', {
       emailLength: data.data.body.length,
-      preview: data.data.body.substring(0, 100) + '...'
+      preview: data.data.body.substring(0, 100) + '...',
     });
-    
+
     return data.data.body;
   } catch (error) {
     console.error('API Request Failed:', {
       name: error.name,
       message: error.message,
-      stack: error.stack
+      stack: error.stack,
     });
-    
+
     // Provide a fallback email if the API fails
     console.log('Generating fallback email...');
     return `Dear ${params.prospectName},

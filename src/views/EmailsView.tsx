@@ -57,9 +57,10 @@ const EmailsView: React.FC = () => {
     <AppLayout>
       <div className="mb-6">
         <div className="flex items-center mb-2">
-          <Link to={`/contacts/${list.id}`} className="text-gray-500 hover:text-gray-700 mr-2">
-            <ArrowLeft size={18} />
+          <Link to={`/contacts/${list.id}`} className="text-gray-500 hover:text-gray-700 mr-2 flex items-center">
+            <ArrowLeft size={18} /> <h1 className="ml-2 text-2xl font-semibold">Contacts</h1>
           </Link>
+          <h2 className="text-2xl mx-2">/</h2>
           <h1 className="text-2xl font-semibold">Emails for {list.name}</h1>
         </div>
         
@@ -80,7 +81,7 @@ const EmailsView: React.FC = () => {
           <>
             <div className="flex justify-between items-center mb-6">
               <p className="text-gray-600">
-                {contactsWithEmails.length} emails generated
+                {contactsWithEmails.length === 1 ? '1 email generated' : `${contactsWithEmails.length} emails generated`}
               </p>
               
               <div className="flex items-center space-x-4">
@@ -107,6 +108,7 @@ const EmailsView: React.FC = () => {
                   <EmailCard 
                     key={contact.id}
                     contact={contact}
+                    parameters={emails[contact.id].parameters}
                     emailData={emails[contact.id]}
                   />
                 ))}

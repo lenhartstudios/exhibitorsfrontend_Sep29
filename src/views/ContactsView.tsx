@@ -53,10 +53,11 @@ const ContactsView: React.FC = () => {
     <AppLayout>
       <div className="mb-6">
         <div className="flex items-center mb-2">
-          <Link to="/lists" className="text-gray-500 hover:text-gray-700 mr-2">
-            <ArrowLeft size={18} />
+          <Link to="/lists" className="text-gray-500 hover:text-gray-700 mr-2 flex items-center">
+            <ArrowLeft size={18} /> <h1 className="ml-2 text-2xl font-semibold">Lists</h1>
           </Link>
-          <h1 className="text-2xl font-semibold">{list.name}</h1>
+          <h2 className="text-2xl mx-2">/</h2>
+          <h1 className="text-2xl font-semibold">Contacts for {list.name}</h1>
         </div>
         
         <p className="text-gray-600 mb-6">{list.description}</p>
@@ -103,7 +104,7 @@ const ContactsView: React.FC = () => {
           {list.contacts.length === 0 ? (
             // if empty list, show import contacts module
             <div className="w-full md:w-1/3">
-              <ImportContacts listId={list.id} />
+              <ImportContacts listId={list.id} onSuccess={() => console.log("Contacts successfully imported")}/>
             </div>
           ) : (
             // if not empty list, show contacts data grid
@@ -148,14 +149,13 @@ const ContactsView: React.FC = () => {
                     </div>
                   </div>
                   <p className="text-xs text-gray-500 mt-3">
-                    Emails are generated using AI-powered personalization
+                    Emails use notes when available for better personalization
                   </p>
                 </div>
-                
-                <ImportContacts 
+                {/* <ImportContacts 
                   listId={list.id} 
                   onSuccess={() => toast.success('Contacts imported successfully')}
-                />
+                /> */}
               </div>
             </>
           )}

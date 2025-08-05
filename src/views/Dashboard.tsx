@@ -5,16 +5,40 @@ import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
 import CreateListModal from '../components/lists/CreateListModal';
+import { Contact } from '../types';
 
 const Dashboard: React.FC = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const { lists, emails } = useContactStore();
+
+  // Aggregate all emails with contact and list information
+  const allEmailsData = Object.entries(emails).map(([contactId, emailData]) => {
+    // Find the contact and list for this email
+    let contact: Contact | null = null;
+    let listInfo: { id: string; name: string } | null = null;
+    
+    for (const list of lists) {
+      const foundContact = list.contacts.find(c => c.id === contactId);
+      if (foundContact) {
+        contact = foundContact;
+        listInfo = { id: list.id, name: list.name };
+        break;
+      }
+    }
+    
+    return {
+      contactId,
+      emailData,
+      contact,
+      listInfo
+    };
+  }).filter(item => item.contact && item.listInfo); // Only include emails with valid contact/list data
   
   // Get total contact count across all lists
   const totalContacts = lists.reduce((total, list) => total + list.contacts.length, 0);
   
-  // Get total emails generated
-  const totalEmails = Object.keys(emails).length;
+  // // Get total emails generated
+  const totalEmails = allEmailsData.length;
   
   // Get most recent list
   const recentLists = [...lists].sort((a, b) => 

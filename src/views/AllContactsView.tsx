@@ -223,12 +223,12 @@ const AllContactsView: React.FC = () => {
         )}
         
         {/* Main Content */}
-        {totalContacts === 0 ? (
+        {lists.length === 0 || totalContacts === 0 ? (
           <div className="bg-white rounded-lg border shadow-sm p-8 text-center">
             <Users size={40} className="mx-auto mb-3 text-gray-400" />
             <h3 className="text-lg font-medium mb-2">No contacts found</h3>
             <p className="text-gray-500 mb-4">
-              Create a contact list and import contacts to get started
+              {lists.length === 0 ? 'Create a contact list and import contacts to get started' : 'Import contacts into a contact list to get started'}
             </p>
             <Link to="/lists">
               <Button leftIcon={<Plus size={16} />}>

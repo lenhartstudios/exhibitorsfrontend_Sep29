@@ -7,6 +7,7 @@ import { useContactStore } from '../store/contactStore';
 import EmailsViewToggle from '../components/emails/EmailsViewToggle';
 import EmailsDataGrid from '../components/emails/EmailsDataGrid';
 import EmailsCardView from '../components/emails/EmailsCardView';
+import { Contact } from '../types';
 
 const AllEmailsView: React.FC = () => {
   const [view, setView] = useState<'grid' | 'cards'>('grid');
@@ -75,7 +76,6 @@ const AllEmailsView: React.FC = () => {
   
   const totalEmails = allEmailsData.length;
   const totalContacts = lists.reduce((total, list) => total + list.contacts.length, 0);
-  const totalLists = lists.length;
   
   const handleSort = (field: typeof sortField) => {
     if (sortField === field) {
