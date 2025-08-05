@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, MoreHorizontal, ExternalLink, ChevronDown, ChevronRight, Users, Sparkles, Trash } from 'lucide-react';
+import { Mail, ExternalLink, ChevronDown, ChevronRight, Users, Search, Sparkles, Trash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import { Contact } from '../../types';
@@ -273,20 +273,23 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                     {displayFields.map((field) => {
                       const value = renderFieldValue(contact[field]);
                       return (
-                        <td key={field} className="px-4 py-3 text-sm whitespace-nowrap">
-                          {value === 'Blank' ? (
-                            <span className="text-gray-400 italic">Blank</span>
+                        <td 
+                          key={field} 
+                          className={`px-4 py-3 text-sm whitespace-nowrap ${
+                            isEnrichmentField ? 'bg-blue-50/50' : ''
+                          }`}
+                          title={value !== '' && value.length > 100 ? contact[field] : undefined}
+                        >
+                          {value === '' ? (
+                            <span className="text-gray-400 italic">
+                              {isEnrichmentField ? 'Not enriched' : ''}
+                            </span>
                           ) : (
                             value
                           )}
                         </td>
                       );
                     })}
-                    <td className="w-10 px-4 py-3">
-                      <button className="p-1 rounded-full text-gray-400 hover:text-gray-600">
-                        <MoreHorizontal size={16} />
-                      </button>
-                    </td>
                   </tr>
                   
                   {/* Expanded merged contact details */}
@@ -316,8 +319,8 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                               
                               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
                                 {displayFields.map((field) => {
-                                  const value = renderFieldValue(originalRecord[field]);
-                                  if (!value || value === 'Blank') return null;
+                                  const value = renderFieldValue(originalRecord[field], field);
+                                  if (!value || value === '') return null;
                                   
                                   return (
                                     <div key={field}>

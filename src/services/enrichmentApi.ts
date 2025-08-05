@@ -416,4 +416,4 @@ async function generateResearch(contact: Contact): Promise<string> {
 //   };
 
 //   return urgencyFactors[industry] || 'Current market conditions and competitive pressures create a compelling need for immediate action.';
-// // }
+// }
