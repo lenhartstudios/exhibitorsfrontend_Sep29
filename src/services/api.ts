@@ -1,30 +1,19 @@
-import { EmailGenerationParams, Contact } from '../types';
+import { EmailGenerationParams, Contact, GenerateEmailApiResponse } from '../types';
 import { enrichContacts } from './enrichmentApi';
 
 const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
 const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
-
-interface ApiResponse {
-  data: {
-    prospectName: string;
-    prospectEmail: string;
-    prospectCompany: string;
-    prospectRole: string;
-    prospectProfile: string;
-    prospectNotes: string;
-    subject: string;
-    body: string;
-  };
-}
 
 /**
  * Normalize contact data fields
  */
 export async function normalizeRow(contactId: string, headers: string[], row: string[]): Promise<Contact> {
   // Create FormData instead of JSON
+  console.log('************ Normalizing row:', row);
   const formData = new FormData();
-  formData.append('headers', headers.join(','));
-  formData.append('row', row.join(','));
+  // @TODO: remove the first header and row which we assume is the ID
+  formData.append('headers', headers.slice(1).join(','));
+  formData.append('row', row.slice(1).join(','));
 
   const response = await fetch(NORMALIZE_ROW_API_ENDPOINT, {
     method: 'POST',
@@ -46,21 +35,21 @@ export async function normalizeRow(contactId: string, headers: string[], row: st
   };
 
   console.log('Normalized contact:', contact);
-
   return contact;
 }
 
 /**
  * Generate an email using the Exhibitors AI API
  */
-export async function generateEmail(params: EmailGenerationParams): Promise<string> {
+export async function generateEmail(params: EmailGenerationParams): Promise<GenerateEmailApiResponse> {
+  console.log('************ Generating email:');
   console.log('API Configuration:', {
     endpoint: GENERATE_EMAIL_API_ENDPOINT,
     environment: import.meta.env.MODE,
   });
 
   try {
-    console.log('Sending request to API...');
+    console.log('Sending request to Generate EmailAPI...');
 
     // Build request body with all parameters, including optional ones
     const requestBody: any = {
@@ -124,21 +113,24 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
       // Since we can't read the actual response with no-cors mode,
       // we'll return a placeholder response for now
       // In a real implementation, you'd need to use a proxy or have the API support CORS
-      return `Dear ${params.prospectName},
+      const dummySubject = 'Dummy Subject';
+      const dummyBody = 'Dummy Body';
+      //       const dummyBody = `Dear ${params.prospectName},
 
-I hope this email finds you well. I'm reaching out from ${params.userCompanyProfile.split('.')[0] || 'our company'} regarding potential collaboration opportunities.
+      // I hope this email finds you well. I'm reaching out from ${params.userCompanyProfile.split('.')[0] || 'our company'} regarding potential collaboration opportunities.
 
-Based on your role as ${params.prospectRole} at ${params.prospectCompany}, I believe there could be valuable synergies between our organizations.
+      // Based on your role as ${params.prospectRole} at ${params.prospectCompany}, I believe there could be valuable synergies between our organizations.
 
-${params.prospectProfile ? `I noticed your background in ${params.prospectProfile.substring(0, 100)}...` : ''}
+      // ${params.prospectProfile ? `I noticed your background in ${params.prospectProfile.substring(0, 100)}...` : ''}
 
-I'd love to schedule a brief call to discuss how we might work together.
+      // I'd love to schedule a brief call to discuss how we might work together.
 
-Best regards,
-${params.userProfile.split('.')[0] || 'Your Name'}
+      // Best regards,
+      // ${params.userProfile.split('.')[0] || 'Your Name'}
 
----
-Note: This is a fallback email generated due to CORS restrictions. For full API functionality, please configure proper CORS headers or use a proxy server.`;
+      // ---
+      // Note: This is a fallback email generated due to CORS restrictions. For full API functionality, please configure proper CORS headers or use a proxy server.`;
+      return { data: { subject: dummySubject, body: dummyBody } };
     }
 
     // This code will only run if CORS is properly configured
@@ -153,22 +145,21 @@ Note: This is a fallback email generated due to CORS restrictions. For full API 
       throw new Error(`API Error: ${response.status} ${errorData?.message || response.statusText}`);
     }
 
-    const data = (await response.json()) as ApiResponse;
+    const data = (await response.json()) as GenerateEmailApiResponse;
 
     // Validate that we received a valid email body
     if (!data?.data?.body) {
-      console.error('Invalid API Response:', {
-        received: data,
-      });
+      console.error('Invalid API Response:', data);
       throw new Error('API returned an invalid response: Missing email body');
     }
 
     console.log('API Success:', {
       emailLength: data.data.body.length,
-      preview: data.data.body.substring(0, 100) + '...',
+      subject: data.data.subject,
+      body: data.data.body,
     });
 
-    return data.data.body;
+    return data;
   } catch (error) {
     console.error('API Request Failed:', {
       name: error.name,
@@ -178,22 +169,25 @@ Note: This is a fallback email generated due to CORS restrictions. For full API 
 
     // Provide a fallback email if the API fails
     console.log('Generating fallback email...');
-    return `Dear ${params.prospectName},
+    const dummySubject = 'Dummy Subject';
+    const dummyBody = 'Dummy Body';
+    //     const dummyBody = `Dear ${params.prospectName},
 
-I hope this email finds you well. I'm reaching out from ${params.userCompanyProfile.split('.')[0] || 'our company'} regarding potential collaboration opportunities.
+    // I hope this email finds you well. I'm reaching out from ${params.userCompanyProfile.split('.')[0] || 'our company'} regarding potential collaboration opportunities.
 
-Based on your role as ${params.prospectRole} at ${params.prospectCompany}, I believe there could be valuable synergies between our organizations.
+    // Based on your role as ${params.prospectRole} at ${params.prospectCompany}, I believe there could be valuable synergies between our organizations.
 
-${params.prospectProfile ? `I noticed your background in ${params.prospectProfile.substring(0, 100)}...` : ''}
+    // ${params.prospectProfile ? `I noticed your background in ${params.prospectProfile.substring(0, 100)}...` : ''}
 
-${params.prospectNotes ? `Additional context: ${params.prospectNotes.substring(0, 100)}...` : ''}
+    // ${params.prospectNotes ? `Additional context: ${params.prospectNotes.substring(0, 100)}...` : ''}
 
-I'd love to schedule a brief call to discuss how we might work together.
+    // I'd love to schedule a brief call to discuss how we might work together.
 
-Best regards,
-${params.userProfile.split('.')[0] || 'Your Name'}
+    // Best regards,
+    // ${params.userProfile.split('.')[0] || 'Your Name'}
 
----
-Note: This is a fallback email generated due to API connectivity issues. Please check your network connection and API configuration.`;
+    // ---
+    // Note: This is a fallback email generated due to API connectivity issues. Please check your network connection and API configuration.`;
+    return { data: { subject: dummySubject, body: dummyBody } };
   }
 }
