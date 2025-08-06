@@ -6,6 +6,7 @@ import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
 import toast from 'react-hot-toast';
+import { Contact } from '../types';
 
 const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
@@ -15,10 +16,18 @@ const ContactsView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   
-  const { getList, generateEmails, enrichContactsInList, deleteContacts } = useContactStore();
+  const { getList, generateEmails, enrichContactsInList, deleteContacts, lists } = useContactStore();
   
   const list = listId ? getList(listId) : null;
   
+    // Aggregate all contacts from all lists with list information
+    const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap(list => 
+      list.contacts.map(contact => ({
+        ...contact,
+        listId: list.id,
+        listName: list.name
+      }))
+  );
   // Redirect if list doesn't exist
   useEffect(() => {
     if (listId && !list) {
@@ -49,7 +58,41 @@ const ContactsView: React.FC = () => {
       setGenerationSource(null);
     }
   };
-  
+
+  const handleEnrichContacts = async (contactIds: string[]) => {
+    if (contactIds.length === 0) return;
+   
+    setIsEnrichingContacts(true);
+    setError(null);
+    
+    try {
+      // Group contacts by their list ID for batch enrichment
+      const contactsByList = contactIds.reduce((acc, contactId) => {
+        const contact = allContacts.find(c => c.id === contactId);
+        if (contact) {
+          if (!acc[contact.listId]) {
+            acc[contact.listId] = [];
+          }
+          acc[contact.listId].push(contactId);
+        }
+        return acc;
+      }, {} as Record<string, string[]>);
+      
+      // Enrich contacts for each list
+      for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
+        await enrichContactsInList(listId, contactIdsInList);
+      }
+      
+      toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
+    } catch (error) {
+      console.error('Failed to enrich contacts:', error);
+      setError(error.message);
+      toast.error('Failed to enrich contacts');
+    } finally {
+      setIsEnrichingContacts(false);
+    }
+  };
+
   return (
     <AppLayout>
       <div className="mb-6">
@@ -114,6 +157,7 @@ const ContactsView: React.FC = () => {
                 <ContactsDataGrid 
                   contacts={list.contacts}
                   onGenerateEmails={handleGenerateEmails}
+                  onEnrichContacts={handleEnrichContacts}
                   isGeneratingEmails={isGeneratingEmails}
                   isEnrichingContacts={isEnrichingContacts}
                   deleteContacts={deleteContacts}
