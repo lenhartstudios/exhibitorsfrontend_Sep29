@@ -18,6 +18,7 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [tradeshowName, setTradeshowName] = useState('');
   const createList = useContactStore((state) => state.createList);
   const navigate = useNavigate();
   
@@ -27,9 +28,10 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
     e.preventDefault();
     if (!name) return;
     
-    const listId = createList(name, description);
+    const listId = createList(name, description, tradeshowName);
     setName('');
     setDescription('');
+    setTradeshowName('');
     onClose();
     
     // @TODO event handler for successful list creation
@@ -63,6 +65,21 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Conference Leads 2025"
+              className="input w-full"
+              required
+            />
+          </div>
+          
+          <div className="mb-4">
+            <label htmlFor="tradeshowName" className="block text-sm font-medium text-gray-700 mb-1">
+              Tradeshow Name
+            </label>
+            <input
+              id="tradeshowName"
+              type="text"
+              value={tradeshowName}
+              onChange={(e) => setTradeshowName(e.target.value)}
+              placeholder="Dreamforce 2025"
               className="input w-full"
               required
             />

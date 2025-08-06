@@ -24,6 +24,7 @@ export interface ContactList {
   id: string;
   name: string;
   description: string;
+  tradeshowName: string;
   createdAt: string;
   contacts: Contact[];
 }
@@ -38,6 +39,7 @@ export interface GeneratedEmail {
 export interface EmailGenerationParams {
   userCompanyProfile: string;
   userProfile: string;
+  tradeshowName: string;
   prospectName: string;
   prospectProfile: string;
   prospectCompany: string;

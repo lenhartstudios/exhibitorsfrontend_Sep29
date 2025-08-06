@@ -66,6 +66,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<stri
     const requestBody: any = {
       userCompanyProfile: params.userCompanyProfile,
       userProfile: params.userProfile,
+      tradeshowName: params.tradeshowName,
       prospectName: params.prospectName,
       prospectProfile: params.prospectProfile,
       prospectCompany: params.prospectCompany,

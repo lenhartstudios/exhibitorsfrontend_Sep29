@@ -11,7 +11,7 @@ interface ContactState {
   ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
 
   // List actions
-  createList: (name: string, description: string) => string;
+  createList: (name: string, description: string, tradeshowName: string) => string;
   updateList: (id: string, data: Partial<ContactList>) => void;
   deleteList: (id: string) => void;
   getList: (id: string) => ContactList | undefined;
@@ -46,7 +46,7 @@ export const useContactStore = create<ContactState>()(
       userProfile: '',
       ignoredDuplicates: new Set(),
 
-      createList: (name, description) => {
+      createList: (name, description, tradeshowName) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
           lists: [
@@ -54,6 +54,7 @@ export const useContactStore = create<ContactState>()(
             {
               id,
               name,
+              tradeshowName,
               description: description,
               createdAt: new Date().toISOString(),
               contacts: [],
