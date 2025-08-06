@@ -132,7 +132,7 @@ const AllContactsView: React.FC = () => {
         </div>
         
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="bg-white p-6 rounded-lg border shadow-sm">
             <div className="flex items-center mb-4">
               <div className="bg-primary/10 p-2 rounded-full mr-3">
