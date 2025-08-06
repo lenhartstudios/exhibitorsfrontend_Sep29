@@ -2,9 +2,12 @@ import React from 'react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 const SettingsView: React.FC = () => {
+  const navigate = useNavigate();
+
   const { 
     userProfile, 
     userCompanyProfile, 
@@ -15,6 +18,7 @@ const SettingsView: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast.success('Settings saved successfully');
+    navigate('/');
   };
   
   return (
