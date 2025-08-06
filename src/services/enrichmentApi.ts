@@ -35,7 +35,8 @@ export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentRes
     return Promise.all(enrichmentResults);
   } catch (error) {
     console.error('Enrichment process failed:', error);
-    throw new Error(`Failed to enrich contacts: ${error.message}`);
+    // throw new Error(`Failed to enrich contacts: ${error.message}`);
+    return [];
   }
 }
 
@@ -43,13 +44,6 @@ export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentRes
  * Generate comprehensive research for a contact
  */
 async function generateResearch(contact: Contact): Promise<string> {
-  // const companyName = contact.company && contact.company !== 'Blank' ? contact.company : 'the company';
-  // const contactRole = contact.role && contact.role !== 'Blank' ? contact.role : 'their role';
-  // const industry = inferIndustryFromCompany(contact.company, contact.role);
-  // const companySize = inferCompanySize(contact.company);
-  // const recentTrends = getIndustryTrends(industry);
-  // const challenges = getIndustryChallenges(industry);
-
   const formData = new FormData();
   formData.append('url', contact.email.split('@')[1]);
 
@@ -76,14 +70,15 @@ async function generateResearch(contact: Contact): Promise<string> {
     throw new Error(`API Error: ${response.status} ${errorData?.message || response.statusText}`);
   }
 
-  const data = (await response.json()) as SummarizeWebsiteApiResponse;
+  const data = await response.json();
 
   // Validate that we received a valid summary body
   if (!data?.data?.summary) {
     console.error('Invalid API Response:', {
       received: data,
     });
-    throw new Error('API returned an invalid response: Missing summary');
+    // throw new Error('API returned an invalid response: Missing summary');
+    return '';
   }
 
   console.log('API Success:', {
@@ -95,6 +90,9 @@ async function generateResearch(contact: Contact): Promise<string> {
       .map(([key, value]) => `${key}: ${value}`)
       .join(', '),
   });
+
+  return data.data.summary;
+}
 
 //   return `**MOCK RESEARCH DATA - Configure LLM API for real enrichment**
 
