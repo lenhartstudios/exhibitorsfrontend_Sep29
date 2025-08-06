@@ -121,7 +121,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-900 max-w-xs">
                     <div className="truncate">
-                      {emailData.emailContent.substring(0, 100)}...
+                      {emailData.emailContent.data.body ? `${emailData.emailContent.data.body.substring(0, 100)}...` : ""}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-500">
@@ -139,7 +139,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
                         variant="outline"
                         size="sm"
                         leftIcon={copiedEmailId === contactId ? <CheckCircle size={14} /> : <Copy size={14} />}
-                        onClick={() => handleCopy(emailData.emailContent, contactId)}
+                        onClick={() => handleCopy(emailData.emailContent.data.body, contactId)}
                       >
                         {copiedEmailId === contactId ? 'Copied!' : 'Copy'}
                       </Button>

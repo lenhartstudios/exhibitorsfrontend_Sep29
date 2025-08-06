@@ -38,8 +38,8 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
             <div className="p-4 border-b bg-gray-50">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-gray-900 truncate">{contact?.name}</h3>
-                  <p className="text-sm text-gray-500 truncate">{contact?.email}</p>
+                  <h3 className="font-medium text-gray-900 truncate">{emailData.parameters.prospectName}</h3>
+                  <p className="text-sm text-gray-500 truncate">{emailData.parameters.prospectEmail}</p>
                 </div>
                 <div className="flex items-center ml-2">
                   <div className="flex items-center text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
@@ -51,16 +51,16 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
               
               {/* Contact Details */}
               <div className="space-y-1">
-                {contact?.company && contact.company !== '' && (
+                {emailData.parameters?.prospectCompany && emailData.parameters.prospectCompany !== '' && (
                   <div className="flex items-center text-sm text-gray-600">
                     <Building size={12} className="mr-2 flex-shrink-0" />
-                    <span className="truncate">{contact.company}</span>
+                    <span className="truncate">{emailData.parameters.prospectCompany}</span>
                   </div>
                 )}
-                {contact?.role && contact.role !== '' && (
+                {emailData.parameters?.prospectRole && emailData.parameters.prospectRole !== '' && (
                   <div className="flex items-center text-sm text-gray-600">
                     <User size={12} className="mr-2 flex-shrink-0" />
-                    <span className="truncate">{contact.role}</span>
+                    <span className="truncate">{emailData.parameters.prospectRole}</span>
                   </div>
                 )}
                 {listInfo && (
@@ -81,8 +81,8 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
             <div className="p-4">
               <div className="h-32 overflow-hidden relative">
                 <pre className="whitespace-pre-wrap font-sans text-sm text-gray-700 leading-relaxed">
-                  {emailData.emailContent.substring(0, 250)}
-                  {emailData.emailContent.length > 250 && '...'}
+                  {emailData.emailContent.data.body.substring(0, 250)}
+                  {emailData.emailContent.data.body.length > 250 && '...'}
                 </pre>
                 <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>
               </div>
@@ -106,7 +106,7 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
                   size="sm"
                   leftIcon={copiedEmailId === contactId ? <CheckCircle size={14} /> : <Copy size={14} />}
                   className="flex-1"
-                  onClick={() => handleCopy(emailData.emailContent, contactId)}
+                  onClick={() => handleCopy(emailData.emailContent.data.body, contactId)}
                 >
                   {copiedEmailId === contactId ? 'Copied!' : 'Copy'}
                 </Button>

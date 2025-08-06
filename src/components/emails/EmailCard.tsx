@@ -15,7 +15,7 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData, parameters })
   const [isCopied, setIsCopied] = useState(false);
   
   const handleCopy = () => {
-    navigator.clipboard.writeText(emailData.emailContent);
+    navigator.clipboard.writeText(emailData.emailContent.data.body);
     setIsCopied(true);
     
     setTimeout(() => {
@@ -59,8 +59,8 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData, parameters })
         <div className="p-4">
           <div className="h-32 overflow-hidden relative">
             <pre className="whitespace-pre-wrap font-sans text-sm">
-              {emailData.emailContent.substring(0, 250)}
-              {emailData.emailContent.length > 250 && '...'}
+              {emailData.emailContent.data.body.substring(0, 250)}
+              {emailData.emailContent.data.body.length > 250 && '...'}
             </pre>
             
             <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>

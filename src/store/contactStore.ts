@@ -298,6 +298,7 @@ export const useContactStore = create<ContactState>()(
           const params: EmailGenerationParams = {
             userCompanyProfile,
             userProfile,
+            tradeshowName: list.tradeshowName,
             prospectName: contact.name,
             prospectEmail: contact.email,
             prospectCompany: contact.company,

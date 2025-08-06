@@ -139,7 +139,7 @@ const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }
                 </div>
               ) : (
                 <pre className="whitespace-pre-wrap font-sans">
-                  {emailData.emailContent}
+                  {emailData.emailContent.data.body}
                 </pre>
               )}
             </div>

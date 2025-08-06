@@ -29,11 +29,26 @@ export interface ContactList {
   contacts: Contact[];
 }
 
+export interface EmailData {
+  data: {
+    subject: string;
+    body: string;
+    footer?: string;
+  };
+}
+
 export interface GeneratedEmail {
   contactId: string;
-  emailContent: string;
+  emailContent: EmailData;
   lastGeneratedAt: string;
   parameters: EmailGenerationParams;
+}
+
+export interface GenerateEmailApiResponse {
+  data: {
+    subject: string;
+    body: string;
+  };
 }
 
 export interface EmailGenerationParams {
