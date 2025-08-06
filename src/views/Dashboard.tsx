@@ -122,7 +122,8 @@ const Dashboard: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {recentLists.map(list => (
                 <div key={list.id} className="bg-white rounded-lg border shadow-sm p-4">
-                  <h3 className="font-medium mb-2">{list.name}</h3>
+                  <h2 className="font-medium mb-2">{list.name}</h2>
+                  <p className="text-gray-500 text-sm mb-2">{list.tradeshowName}</p>
                   <p className="text-sm text-gray-500 mb-3">
                   {list.contacts.length} {list.contacts.length ===  1 ? "contact" : "contacts"}
                   </p>
