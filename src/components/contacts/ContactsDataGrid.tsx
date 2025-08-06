@@ -27,6 +27,9 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
   const [sortField, setSortField] = useState<keyof Contact>('name');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [expandedMergedContacts, setExpandedMergedContacts] = useState<Set<string>>(new Set());
+
+  // @TODO remove this after testing
+  const [isEnrichmentField, setIsEnrichmentField] = useState(false);
   
   const toggleSelectAll = () => {
     if (selectedContactIds.length === contacts.length) {
