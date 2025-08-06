@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Mail, AlertCircle, Globe, Server, List, Plus } from 'lucide-react';
+import { Users, AlertCircle, Globe, Server, List, Plus } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import Button from '../components/ui/Button';
 import { useContactStore } from '../store/contactStore';
@@ -79,6 +79,7 @@ const AllContactsView: React.FC = () => {
     }
   };
 
+  // @TODO remove this
   const handleEnrichContacts = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
    

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, ExternalLink, ChevronDown, ChevronRight, Users, Search, Sparkles, Trash } from 'lucide-react';
+import { Mail, ExternalLink, ChevronDown, ChevronRight, Users, Trash } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../ui/Button';
 import { Contact } from '../../types';
@@ -322,6 +322,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                               
                               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
                                 {displayFields.map((field) => {
+                                  // @TODO fix this
                                   const value = renderFieldValue(originalRecord[field], field);
                                   if (!value || value === '') return null;
                                   

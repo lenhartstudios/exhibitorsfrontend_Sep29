@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Users, Check, Building, Mail, User, FileText, AlertCircle } from 'lucide-react';
+import { X, Users, Check, Building, Mail, User, AlertCircle } from 'lucide-react';
 import Button from '../ui/Button';
 import { Contact } from '../../types';
 

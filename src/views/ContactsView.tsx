@@ -104,7 +104,7 @@ const ContactsView: React.FC = () => {
         <div className="flex flex-col md:flex-row gap-6">
           {list.contacts.length === 0 ? (
             // if empty list, show import contacts module
-            <div className="w-full md:w-1/3">
+            <div className="w-full md:w-2/3">
               <ImportContacts listId={list.id} onSuccess={() => console.log("Contacts successfully imported")}/>
             </div>
           ) : (

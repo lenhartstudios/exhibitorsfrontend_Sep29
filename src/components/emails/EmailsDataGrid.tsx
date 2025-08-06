@@ -94,11 +94,6 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
             </thead>
             <tbody className="divide-y divide-gray-200">
               {emailsData.map(({ contactId, emailData, contact, listInfo }) => (
-                // @TODO remove after testing
-                console.log('contactId:', contactId),
-                console.log('emailData:', emailData),
-                console.log('contact:', contact),
-                console.log('listInfo:', listInfo),
                 <tr key={contactId} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
                     <div>
@@ -119,8 +114,8 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
                         to={`/emails/${listInfo.id}`}
                         className="text-primary hover:text-primary/80 flex items-center"
                       >
-                        {listInfo.name} - click to see all emails
-                        <ExternalLink size={12} className="ml-1" />
+                        {listInfo.name}
+                        <span><ExternalLink size={16} className="ml-1" /></span>
                       </Link>
                     )}
                   </td>

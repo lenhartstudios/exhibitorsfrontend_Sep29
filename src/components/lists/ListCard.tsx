@@ -78,7 +78,7 @@ const ListCard: React.FC<ListCardProps> = ({ list, onDelete }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 transition-all hover:shadow-md">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 transition-all hover:shadow-md max-w-xl m-4">
       <div className="p-5">
         <div className="flex justify-between items-start mb-2">
           <h3 className="font-semibold text-lg text-gray-800">{name}</h3>
