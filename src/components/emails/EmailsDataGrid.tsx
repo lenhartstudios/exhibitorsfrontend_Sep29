@@ -82,15 +82,15 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Contacts and Emails');
     
-    // Auto-size columns
-    const colWidths = Object.keys(exportData[0]).map(key => {
-      const maxLength = Math.max(
-        key.length,
-        ...exportData.map(row => String(row[key as keyof typeof row]).length)
-      );
-      return { wch: maxLength };
-    });
-    ws['!cols'] = colWidths;
+    // // Auto-size columns
+    // const colWidths = Object.keys(exportData[0]).map(key => {
+    //   const maxLength = Math.max(
+    //     key.length,
+    //     ...exportData.map(row => String(row[key as keyof typeof row]).length)
+    //   );
+    //   return { wch: maxLength };
+    // });
+    // ws['!cols'] = colWidths;
     
     const listName = emailsData[0].listInfo?.name || "contact-emails-export";
     const tradeshowName = emailsData[0].emailData.parameters.tradeshowName;

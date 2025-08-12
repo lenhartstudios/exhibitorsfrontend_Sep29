@@ -102,7 +102,7 @@ async function generateResearch(contact: Contact): Promise<string> {
     }
   }
 
-  return data.summary;
+  return data.data.summary;
 }
 
 //   return `**MOCK RESEARCH DATA - Configure LLM API for real enrichment**
