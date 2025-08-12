@@ -79,7 +79,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             </h1>
             <div className="flex items-center">
               <span className="bg-primary text-white text-xs font-medium px-2 py-1 rounded">
-                BETA v0.08.12.04
+                BETA v0.08.12.05
               </span>
             </div>
           </div>

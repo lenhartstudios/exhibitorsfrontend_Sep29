@@ -101,6 +101,10 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
     if (value === null || value === undefined || value === '') {
       return '';
     }
+
+    if (typeof value === 'object' && "summary" in value) {
+      return value.summary;
+    }
     
     if (Array.isArray(value)) {
       return value.join(', ');
