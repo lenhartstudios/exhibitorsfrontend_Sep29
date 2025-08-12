@@ -341,21 +341,8 @@ export const useContactStore = create<ContactState>()(
         if (!list) return;
 
         const selectedContacts = list.contacts.filter((contact) => contactIds.includes(contact.id));
-        const normalizedSelectedContacts = await Promise.all(
-          selectedContacts.map(async (contact) => {
-            console.log('contact to normalize:', contact);
-            return await normalizeRow(contact.id, listHeaders, Object.values(contact));
-          }),
-        );
 
-        // @TODO: fix /summarize API call
-        // const enrichedContactsResearch = await enrichContacts(
-        //   normalizedSelectedContacts,
-        //   userProfile,
-        //   userCompanyProfile,
-        // );
-
-        for (const contact of normalizedSelectedContacts) {
+        for (const contact of selectedContacts) {
           // @TODO: remove this after /summarize API call is fixed
           // Use enrichedNote if available, otherwise fall back to original notes
           // const notesToUse =

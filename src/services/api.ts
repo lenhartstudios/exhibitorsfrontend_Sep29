@@ -7,13 +7,23 @@ const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normali
 /**
  * Normalize contact data fields
  */
-export async function normalizeRow(contactId: string, headers: string[], row: string[]): Promise<Contact> {
-  // Create FormData instead of JSON
-  console.log('************ Normalizing row:', row);
+export async function normalizeContact(contact: Contact): Promise<Contact> {
+  console.log('************ Normalizing contact:', Object.entries(contact));
+
+  const contactId = contact.id;
+  const headers: string[] = [];
+  const row: string[] = [];
+
+  for (const [key, value] of Object.entries(contact)) {
+    if (key === 'id') continue; // skip the id field
+    headers.push(key);
+    row.push(value);
+  }
+
+  // Create FormData
   const formData = new FormData();
-  // @TODO: remove the first header and row which we assume is the ID
-  formData.append('headers', headers.slice(1).join(','));
-  formData.append('row', row.slice(1).join(','));
+  formData.append('headers', headers.join(','));
+  formData.append('row', row.join(','));
 
   const response = await fetch(NORMALIZE_ROW_API_ENDPOINT, {
     method: 'POST',
@@ -24,7 +34,7 @@ export async function normalizeRow(contactId: string, headers: string[], row: st
 
   const data = await response.json();
   // Create contact object with required fields for email generation
-  const contact: Contact = {
+  const normalizedContact: Contact = {
     id: contactId,
     name: data.prospectName,
     email: data.prospectEmail,
@@ -34,8 +44,8 @@ export async function normalizeRow(contactId: string, headers: string[], row: st
     notes: data.prospectNotes,
   };
 
-  console.log('Normalized contact:', contact);
-  return contact;
+  console.log('Normalized contact:', normalizedContact);
+  return normalizedContact;
 }
 
 /**

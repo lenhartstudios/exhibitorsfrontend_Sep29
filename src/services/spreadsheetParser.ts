@@ -111,11 +111,46 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         const contactPromises = rowsAsArrays.map((row) => {
           const contact: Contact = {
             id: `contact-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-            // @TODO: add all fields from Contact interface
+            name: '',
+            email: '',
+            company: '',
+            role: '',
+            profile: '',
+            notes: '',
+            research: '',
           };
 
           for (let i = 0; i < headers.length; i++) {
-            const header = headers[i].toLowerCase(); // @TODO standardize headers
+            // Standardize headers to map common variations to Contact fields
+            const headerMap: Record<string, string> = {
+              name: 'name',
+              'full name': 'name',
+              'contact name': 'name',
+              firstname: 'firstName',
+              'first name': 'firstName',
+              lastname: 'lastName',
+              'last name': 'lastName',
+              email: 'email',
+              'e-mail': 'email',
+              'email address': 'email',
+              company: 'company',
+              'company name': 'company',
+              organization: 'company',
+              org: 'company',
+              role: 'role',
+              title: 'role',
+              position: 'role',
+              profile: 'profile',
+              // linkedin: 'profile',
+              // 'linkedin url': 'profile',
+              // 'linkedin profile': 'profile',
+              notes: 'notes',
+              note: 'notes',
+              research: 'research',
+              'enriched note': 'enrichedNote',
+            };
+            const rawHeader = headers[i]?.toString().trim().toLowerCase();
+            const header = headerMap[rawHeader] || rawHeader;
             const value = row[i];
 
             if (header && value) {
@@ -156,6 +191,7 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
  */
 export function isValidSpreadsheet(file: File): boolean {
   const validExtensions = ['.xlsx', '.xls', '.csv'];
+  const fileSizeLimit = 5 * 1024 * 1024; // 10MB
   const fileName = file.name.toLowerCase();
-  return validExtensions.some((ext) => fileName.endsWith(ext));
+  return validExtensions.some((ext) => fileName.endsWith(ext)) && file.size <= fileSizeLimit;
 }
