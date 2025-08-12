@@ -11,6 +11,8 @@ export async function enrichContact(contact: Contact): Promise<EnrichContactApiR
   try {
     const research = await generateResearch(contact);
 
+    console.log('##### Research generated #####', research);
+
     return {
       contactId: contact.id,
       research,
@@ -83,10 +85,10 @@ async function generateResearch(contact: Contact): Promise<string> {
   // }
 
   console.log('Summarize API Success:', {
-    summary: data.data.summary,
-    aboutUs: data.data.aboutUs,
-    meetTheTeam: data.data.meetTheTeam,
-    socials: Object.entries(data.data.socials)
+    summary: data.summary,
+    aboutUs: data.aboutUs,
+    meetTheTeam: data.meetTheTeam,
+    socials: Object.entries(data.socials)
       .map(([key, value]) => `${key}: ${value}`)
       .join(', '),
   });
@@ -102,7 +104,7 @@ async function generateResearch(contact: Contact): Promise<string> {
     }
   }
 
-  return data.data.summary;
+  return data.summary;
 }
 
 //   return `**MOCK RESEARCH DATA - Configure LLM API for real enrichment**
