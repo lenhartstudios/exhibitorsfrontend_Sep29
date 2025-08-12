@@ -19,15 +19,17 @@ const ContactsView: React.FC = () => {
   const { getList, generateEmails, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
 
   const list = listId ? getList(listId) : null;
-  
-    // Aggregate all contacts from all lists with list information
-    const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap(list => 
-      list.contacts.map(contact => ({
-        ...contact,
-        listId: list.id,
-        listName: list.name
-      }))
+
+  // @TODO duplicate code
+  // Aggregate all contacts from all lists with list information
+  const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap((list) =>
+    list.contacts.map((contact) => ({
+      ...contact,
+      listId: list.id,
+      listName: list.name,
+    })),
   );
+
   // Redirect if list doesn't exist
   useEffect(() => {
     if (listId && !list) {
@@ -46,15 +48,18 @@ const ContactsView: React.FC = () => {
   }, [userProfile.length, userCompanyProfile.length]);
 
   if (!list) return null;
-  
+
+  // @TODO repeated in AllContactsView.tsx
   const handleGenerateEmails = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
-    
+
     setIsGeneratingEmails(true);
     setError(null);
     setGenerationSource('api'); // Assuming API generation for now
-    
+
     try {
+      // Enrich (summarize), then generate emails for each list
+      await enrichContactsInList(list.id, contactIds);
       await generateEmails(list.id, contactIds);
       toast.success(`${contactIds.length} emails generated using API service`);
       navigate(`/emails/${list.id}`);
@@ -62,36 +67,41 @@ const ContactsView: React.FC = () => {
       console.error('Failed to generate emails:', error);
       setError(error.message);
       toast.error('Failed to generate emails');
+      throw new Error('Failed to generate emails');
     } finally {
       setIsGeneratingEmails(false);
       setGenerationSource(null);
     }
   };
 
+  // @TODO repeated in AllContactsView.tsx
   const handleEnrichContacts = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
-   
+
     setIsEnrichingContacts(true);
     setError(null);
-    
+
     try {
       // Group contacts by their list ID for batch enrichment
-      const contactsByList = contactIds.reduce((acc, contactId) => {
-        const contact = allContacts.find(c => c.id === contactId);
-        if (contact) {
-          if (!acc[contact.listId]) {
-            acc[contact.listId] = [];
+      const contactsByList = contactIds.reduce(
+        (acc, contactId) => {
+          const contact = allContacts.find((c) => c.id === contactId);
+          if (contact) {
+            if (!acc[contact.listId]) {
+              acc[contact.listId] = [];
+            }
+            acc[contact.listId].push(contactId);
           }
-          acc[contact.listId].push(contactId);
-        }
-        return acc;
-      }, {} as Record<string, string[]>);
-      
+          return acc;
+        },
+        {} as Record<string, string[]>,
+      );
+
       // Enrich contacts for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
         await enrichContactsInList(listId, contactIdsInList);
       }
-      
+
       toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
     } catch (error) {
       console.error('Failed to enrich contacts:', error);
@@ -112,9 +122,9 @@ const ContactsView: React.FC = () => {
           <h2 className="text-2xl mx-2">/</h2>
           <h1 className="text-2xl font-semibold">Contacts for {list.name}</h1>
         </div>
-        
+
         <p className="text-gray-600 mb-6">{list.description}</p>
-        
+
         {/* Email Generation Status */}
         {isGeneratingEmails && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -135,24 +145,23 @@ const ContactsView: React.FC = () => {
               </div>
             </div>
             <p className="text-sm text-blue-600 mt-2 ml-8">
-              {generationSource === 'api' 
+              {generationSource === 'api'
                 ? 'Using external AI service for personalized email generation'
-                : 'Using local templates and processing'
-              }
+                : 'Using local templates and processing'}
             </p>
           </div>
         )}
-        
+
         {error && (
           <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg flex items-start">
             <AlertCircle className="text-error mr-3 mt-0.5 flex-shrink-0" size={18} />
             <div>
-              <h3 className="font-medium text-error mb-1">{error}</h3>
-              {/* <p className="text-sm text-error/80">{error}</p> */}
+              {/* <h3 className="font-medium text-error mb-1">{error}</h3> */}
+              <p className="text-sm text-error/80">{error}</p>
             </div>
           </div>
         )}
-        
+
         <div className="flex flex-col md:flex-row gap-6">
           {list.contacts.length === 0 ? (
             // if empty list, show import contacts module
@@ -163,7 +172,7 @@ const ContactsView: React.FC = () => {
             // if not empty list, show contacts data grid
             <>
               <div className="w-full md:w-3/4">
-                <ContactsDataGrid 
+                <ContactsDataGrid
                   contacts={list.contacts}
                   onGenerateEmails={handleGenerateEmails}
                   onEnrichContacts={handleEnrichContacts}
@@ -173,7 +182,7 @@ const ContactsView: React.FC = () => {
                   listId={list.id}
                 />
               </div>
-              
+
               <div className="w-full md:w-1/4">
                 <div className="bg-white rounded-lg border shadow-sm p-6 mb-4">
                   <div className="flex items-center mb-4">
@@ -181,11 +190,9 @@ const ContactsView: React.FC = () => {
                     <h2 className="font-medium">Contacts</h2>
                   </div>
                   <p className="text-3xl font-semibold mb-2">{list.contacts.length}</p>
-                  <p className="text-sm text-gray-500">
-                    in this list
-                  </p>
+                  <p className="text-sm text-gray-500">in this list</p>
                 </div>
-                
+
                 {/* Email Generation Info */}
                 <div className="bg-white rounded-lg border shadow-sm p-6 mb-4">
                   <div className="flex items-center mb-4">

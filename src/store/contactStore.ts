@@ -1,18 +1,20 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
+import { Contact, ContactList, GeneratedEmail, EmailGenerationParams, EnrichContactApiResponse } from '../types';
 import { generateEmail } from '../services/api';
-import { enrichContacts } from '../services/enrichmentApi';
+import { enrichContact } from '../services/enrichmentApi';
 
 interface ContactState {
   lists: ContactList[];
   emails: Record<string, GeneratedEmail>;
+  ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
   userCompanyProfile: string;
   userProfile: string;
-  ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
+  userCallToAction: string;
+  userCalendarLink: string;
 
   // List actions
-  createList: (name: string, description: string) => string;
+  createList: (name: string, description: string, tradeshowName: string) => string;
   updateList: (id: string, data: Partial<ContactList>) => void;
   deleteList: (id: string) => void;
   getList: (id: string) => ContactList | undefined;
@@ -51,8 +53,10 @@ export const useContactStore = create<ContactState>()(
       emails: {},
       userCompanyProfile: '',
       userProfile: '',
+      userCallToAction: '',
+      userCalendarLink: '',
       ignoredDuplicates: new Set(),
-      createList: (name, description) => {
+      createList: (name, tradeshowName, description) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
           lists: [
@@ -62,7 +66,7 @@ export const useContactStore = create<ContactState>()(
               name,
               description: description,
               createdAt: new Date().toISOString(),
-              tradeshowName: '',
+              tradeshowName,
               contacts: [],
             },
           ],
@@ -268,7 +272,6 @@ export const useContactStore = create<ContactState>()(
         return get().ignoredDuplicates.has(groupId);
       },
 
-      // @TODO do not use this function
       enrichContactsInList: async (listId, contactIds) => {
         const { lists, userCompanyProfile, userProfile } = get();
 
@@ -294,7 +297,38 @@ export const useContactStore = create<ContactState>()(
         }
 
         try {
-          const enrichmentResults = await enrichContacts(selectedContacts);
+          const summarizeRetryQueue: [Contact, number][] = [];
+          // resolve each Promise individually
+          const enrichmentResults: EnrichContactApiResponse[] = [];
+          for (const contact of selectedContacts) {
+            try {
+              console.log('contact to enrich:', contact);
+              await new Promise((resolve) => setTimeout(resolve, 250));
+              const enrichmentResult = await enrichContact(contact);
+              enrichmentResults.push(enrichmentResult);
+            } catch (error) {
+              console.error('Failed to enrich contact:', contact.id, error);
+              summarizeRetryQueue.push([contact, 2]);
+            }
+          }
+
+          while (summarizeRetryQueue.length > 0) {
+            const retryItem = summarizeRetryQueue.shift();
+            if (!retryItem) continue;
+            const [contact, retriesLeft] = retryItem;
+            console.log('retrying contact:', Object.entries(contact));
+            console.log('retry attempts left:', retriesLeft);
+            if (retriesLeft > 0) {
+              try {
+                await new Promise((resolve) => setTimeout(resolve, 250));
+                const enrichmentResult = await enrichContact(contact);
+                enrichmentResults.push(enrichmentResult);
+              } catch (error) {
+                console.error('Failed to enrich contact:', contact.id, error);
+                summarizeRetryQueue.push([contact, retriesLeft - 1]);
+              }
+            }
+          }
 
           // Update contacts with enrichment data
           set((state) => ({
@@ -306,9 +340,12 @@ export const useContactStore = create<ContactState>()(
                     const enrichmentData = enrichmentResults.find((result) => result.contactId === contact.id);
 
                     if (enrichmentData) {
+                      const currentProfile = contact.profile;
                       return {
                         ...contact,
-                        research: enrichmentData.research,
+                        // @TODO: research field is not used yet
+                        // research: enrichmentData.research,
+                        profile: enrichmentData.research + '. ' + currentProfile,
                       };
                     }
 
@@ -320,11 +357,13 @@ export const useContactStore = create<ContactState>()(
             }),
           }));
         } catch (error) {
-          throw new Error(`Failed to enrich contacts: ${error.message}`);
+          console.error(`Failed to enrich contacts: ${error.message}`);
         }
       },
 
       generateEmails: async (listId, contactIds) => {
+        // @TODO: add userCallToAction, userCalendarLink to email later
+        // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
         const { lists, userCompanyProfile, userProfile } = get();
 
         // Add validation for user profiles
@@ -369,8 +408,29 @@ export const useContactStore = create<ContactState>()(
             tradeshowName: list.tradeshowName,
           };
 
+          const generateEmailRetryQueue: [Contact, EmailGenerationParams, number][] = [];
           try {
+            await new Promise((resolve) => setTimeout(resolve, 250));
             const emailContent = await generateEmail(params);
+
+            console.log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! emailcontent', emailContent);
+
+            while (generateEmailRetryQueue.length > 0) {
+              const retryItem = generateEmailRetryQueue.shift();
+              if (!retryItem) continue;
+              const [contact, params, retriesLeft] = retryItem;
+              console.log('retrying generate email for contact:', contact.name);
+              console.log('retry attempts left:', retriesLeft);
+              if (retriesLeft > 0) {
+                try {
+                  await new Promise((resolve) => setTimeout(resolve, 250));
+                  await generateEmail(params);
+                } catch (error) {
+                  console.error('Failed to generate email:', error);
+                  generateEmailRetryQueue.push([contact, params, retriesLeft - 1]);
+                }
+              }
+            }
 
             set((state) => ({
               emails: {
@@ -384,7 +444,7 @@ export const useContactStore = create<ContactState>()(
               },
             }));
           } catch (error) {
-            throw new Error(`Failed to generate email for ${contact.name}: ${error.message}`);
+            console.error(`Failed to generate email for ${contact.name}: ${error.message}`);
           }
         }
       },
@@ -437,7 +497,7 @@ export const useContactStore = create<ContactState>()(
             },
           }));
         } catch (error) {
-          throw new Error(`Failed to regenerate email: ${error.message}`);
+          console.error(`Failed to regenerate email: ${error.message}`);
         }
       },
 
@@ -457,13 +517,13 @@ export const useContactStore = create<ContactState>()(
         set({ userCompanyProfile: profile });
       },
 
-      // setUserCallToAction: (cta: string) => {
-      //   set({ userCallToAction: cta });
-      // },
+      setUserCallToAction: (cta: string) => {
+        set({ userCallToAction: cta });
+      },
 
-      // setUserCalendarLink: (link: string) => {
-      //   set({ userCalendarLink: link });
-      // },
+      setUserCalendarLink: (link: string) => {
+        set({ userCalendarLink: link });
+      },
     }),
     {
       name: 'contact-email-storage',

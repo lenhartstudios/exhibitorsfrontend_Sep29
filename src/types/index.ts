@@ -13,6 +13,11 @@ export interface Contact {
   // Enrichment fields
   research?: string;
   enrichedNote?: string;
+  // Expanded profile fields
+  summary?: string;
+  aboutUs?: string;
+  meetTheTeam?: string;
+  socials?: Record<string, string>;
   // Fields for merged contacts
   originalRecords?: (Contact & { listId: string; listName: string })[];
   mergedFrom?: string[];
@@ -38,10 +43,12 @@ export interface EmailData {
 }
 
 export interface GeneratedEmail {
-  contactId: string;
-  emailContent: EmailData;
-  lastGeneratedAt: string;
-  parameters: EmailGenerationParams;
+  data: {
+    contactId: string;
+    emailContent: EmailData;
+    lastGeneratedAt: string;
+    parameters: EmailGenerationParams;
+  };
 }
 
 export interface GenerateEmailApiResponse {
@@ -64,4 +71,9 @@ export interface EmailGenerationParams {
   tone?: 'Formal' | 'Casual' | 'Pirate';
   phrasesToInclude?: string[];
   phrasesToExclude?: string[];
+}
+
+export interface EnrichContactApiResponse {
+  contactId: string;
+  research: string;
 }

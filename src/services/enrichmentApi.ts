@@ -1,42 +1,31 @@
-import { Contact } from '../types';
+import { Contact, EnrichContactApiResponse } from '../types';
 
-const SUMMARIZE_WEBSITE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
-
-export interface EnrichmentResult {
-  contactId: string;
-  research: string;
-}
+const SUMMARIZE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
 
 /**
- * Enrich contacts with research and enhanced notes
- * Using a mock implementation that simulates the enrichment process
+ * Enrich a contact with research based on user's email address
  */
-export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentResult[]> {
-  console.log('Starting contact enrichment process...', {
-    contactCount: contacts.length,
-  });
+export async function enrichContact(contact: Contact): Promise<EnrichContactApiResponse> {
+  console.log('##### Researching contact #####', Object.entries(contact));
 
   try {
-    const enrichmentResults: Promise<EnrichmentResult>[] = contacts.map(async (contact) => {
-      const research = await generateResearch(contact);
+    const research = await generateResearch(contact);
 
-      return {
-        contactId: contact.id,
-        research,
-      };
-      // enrichedNote: generateEnrichedNote(contact, userProfile, userCompanyProfile),
-    });
+    return {
+      contactId: contact.id,
+      research,
+    };
+    // enrichedNote: generateEnrichedNote(contact, userProfile, userCompanyProfile),
+    // };
 
     // console.log('Contact enrichment completed successfully:', {
     //   enrichedCount: enrichmentResults.length,
     //   sampleResearch: enrichmentResults[0]?.research?.substring(0, 100) + '...',
     // });
-
-    return Promise.all(enrichmentResults);
   } catch (error) {
     console.error('Enrichment process failed:', error);
     // throw new Error(`Failed to enrich contacts: ${error.message}`);
-    return [];
+    return { contactId: contact.id, research: 'Failed to generate research' };
   }
 }
 
@@ -44,15 +33,24 @@ export async function enrichContacts(contacts: Contact[]): Promise<EnrichmentRes
  * Generate comprehensive research for a contact
  */
 async function generateResearch(contact: Contact): Promise<string> {
-  const formData = new FormData();
-  formData.append('url', contact.email.split('@')[1]);
+  const url = contact.email.split('@')[1];
+  // Use browser cache (localStorage) for research summaries
+  const cacheKey = `researchCache:${url}`;
+  const cached = typeof window !== 'undefined' ? window.localStorage.getItem(cacheKey) : null;
+  if (cached) {
+    console.log('Using cached research for:', url);
+    return cached;
+  }
 
-  const response = await fetch(SUMMARIZE_WEBSITE_API_ENDPOINT, {
+  const formData = new FormData();
+  formData.append('url', url);
+
+  const response = await fetch(SUMMARIZE_API_ENDPOINT, {
     method: 'POST',
     body: formData,
   });
 
-  console.log('Research result:', {
+  console.log('Summarize API result:', {
     status: response.status,
     statusText: response.statusText,
     type: response.type,
@@ -61,29 +59,31 @@ async function generateResearch(contact: Contact): Promise<string> {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);
-    console.error('API Error:', {
+    console.error('Summarize API Error:', {
       status: response.status,
       statusText: response.statusText,
       error: errorData,
     });
 
-    throw new Error(`API Error: ${response.status} ${errorData?.message || response.statusText}`);
+    console.error(`Summarize API Error occurred: ${response.status} ${errorData?.message || response.statusText}`);
+    return `Summarize API Error occurred: ${errorData}`;
   }
 
   const data = await response.json();
 
-  // Validate that we received a valid summary body
-  if (!data?.data?.summary) {
-    console.error('Invalid API Response:', {
-      received: data,
-    });
-    // throw new Error('API returned an invalid response: Missing summary');
-    return '';
-  }
+  console.log('Summarize API Response:', data);
 
-  console.log('API Success:', {
-    summaryLength: data.data.summary.length,
-    preview: data.data.summary.substring(0, 100) + '...',
+  // // Validate that we received a valid summary body
+  // if (!data.data?.summary) {
+  //   console.error('Invalid Summarize API Response:', {
+  //     received: data,
+  //   });
+  //   // throw new Error('API returned an invalid response: Missing summary');
+  //   return '';
+  // }
+
+  console.log('Summarize API Success:', {
+    summary: data.data.summary,
     aboutUs: data.data.aboutUs,
     meetTheTeam: data.data.meetTheTeam,
     socials: Object.entries(data.data.socials)
@@ -91,7 +91,18 @@ async function generateResearch(contact: Contact): Promise<string> {
       .join(', '),
   });
 
-  return data.data.summary;
+  // Cache the result for this URL
+  if (typeof window !== 'undefined') {
+    try {
+      const cacheKey = `researchCache:${url}`;
+      const cacheValue = JSON.stringify(data);
+      window.localStorage.setItem(cacheKey, cacheValue);
+    } catch (e) {
+      console.warn('Failed to cache summarize API result:', e);
+    }
+  }
+
+  return data.summary;
 }
 
 //   return `**MOCK RESEARCH DATA - Configure LLM API for real enrichment**

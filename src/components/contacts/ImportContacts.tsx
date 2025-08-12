@@ -50,7 +50,7 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isPr
         return;
       }
 
-      const retryQueue: [Contact, number][] = [];
+      const normalizeRetryQueue: [Contact, number][] = [];
       // resolve each Promise individually
       const normalizedContacts: Contact[] = [];
       for (const contact of contacts) {
@@ -61,12 +61,12 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isPr
           normalizedContacts.push(normalized);
         } catch (err) {
           console.error('Failed to normalize contact:', contact.id, err);
-          retryQueue.push([contact, 3]);
+          normalizeRetryQueue.push([contact, 2]);
         }
       }
 
-      while (retryQueue.length > 0) { 
-        const retryItem = retryQueue.shift();
+      while (normalizeRetryQueue.length > 0) { 
+        const retryItem = normalizeRetryQueue.shift();
         if (!retryItem) continue;
         const [contact, retriesLeft] = retryItem;
         console.log('retrying contact:', Object.entries(contact));
@@ -78,7 +78,7 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isPr
             normalizedContacts.push(normalized);
           } catch (err) {
             console.error('Failed to normalize contact:', contact.id, err);
-            retryQueue.push([contact, retriesLeft - 1]);
+            normalizeRetryQueue.push([contact, retriesLeft - 1]);
           }
         }
       }

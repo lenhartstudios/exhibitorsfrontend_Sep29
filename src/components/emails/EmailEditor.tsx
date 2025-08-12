@@ -12,6 +12,11 @@ interface EmailEditorProps {
   onClose: () => void;
 }
 
+// const EMAIL_TONES = {
+//   'Formal': 'PROFESSIONAL',
+//   'Casual': 'CASUAL',
+// }
+
 const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }) => {
   const [tone, setTone] = useState<'Formal' | 'Casual' | 'Pirate'>(emailData.parameters.tone || 'Formal');
   const [phrasesToInclude, setPhrasesToInclude] = useState<string>(
@@ -35,15 +40,36 @@ const EmailEditor: React.FC<EmailEditorProps> = ({ contact, emailData, onClose }
     setIsRegenerating(true);
     setError(null);
     
+    const regenerateEmailRetryQueue: [Contact, number][] = [];
     try {
+      await new Promise((resolve) => setTimeout(resolve, 250));
       await regenerateEmail(contact.id);
-      toast.success('Email regenerated successfully');
+      toast.success('Email regenerated successfully for ' + contact.name);
     } catch (error) {
+      regenerateEmailRetryQueue.push([contact, 2]);
       console.error('Failed to regenerate email:', error);
       setError(error.message);
       toast.error('Failed to regenerate email');
     } finally {
       setIsRegenerating(false);
+    }
+
+    while (regenerateEmailRetryQueue.length > 0) {
+      const retryItem = regenerateEmailRetryQueue.shift();
+      if (!retryItem) continue;
+      const [contact, retriesLeft] = retryItem;
+      console.log('retrying regenerate email for contact:', contact.name);
+      console.log('retry attempts left:', retriesLeft);
+      if (retriesLeft > 0) {
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          await regenerateEmail(contact.id);
+          toast.success('Email regenerated successfully for ' + contact.name);
+        } catch (error) {
+          console.error('Failed to regenerate email:', error);
+          regenerateEmailRetryQueue.push([contact, retriesLeft - 1]);
+        }
+      }
     }
   };
   

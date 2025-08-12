@@ -19,6 +19,7 @@ const AllContactsView: React.FC = () => {
   
   const { lists, generateEmails, enrichContactsInList, isGroupIgnored, deleteContacts } = useContactStore();
   
+  // @TODO duplicate code
   // Aggregate all contacts from all lists with list information
   const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap(list => 
     list.contacts.map(contact => ({
@@ -43,6 +44,7 @@ const AllContactsView: React.FC = () => {
   const totalContacts = allContacts.length;
   const totalLists = lists.length;
   
+  // @TODO repeated in AllContactsView.tsx
   const handleGenerateEmails = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
     
@@ -63,8 +65,9 @@ const AllContactsView: React.FC = () => {
         return acc;
       }, {} as Record<string, string[]>);
       
-      // Generate emails for each list
+      // Enrich (summarize), then generate emails for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
+        await enrichContactsInList(listId, contactIdsInList);
         await generateEmails(listId, contactIdsInList);
       }
       
@@ -73,13 +76,14 @@ const AllContactsView: React.FC = () => {
       console.error('Failed to generate emails:', error);
       setError(error.message);
       toast.error('Failed to generate emails');
+      throw new Error('Failed to generate emails');
     } finally {
       setIsGeneratingEmails(false);
       setGenerationSource(null);
     }
   };
 
-  // @TODO remove this
+  // @TODO repeated in ContactsView.tsx
   const handleEnrichContacts = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
    

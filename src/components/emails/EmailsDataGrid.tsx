@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, CheckCircle, Globe, ExternalLink, Edit2 } from 'lucide-react';
+import { Copy, CheckCircle, Globe, ExternalLink, Edit2, Download } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import Button from '../ui/Button';
 import EmailEditor from './EmailEditor';
 import { Contact, GeneratedEmail } from '../../types';
@@ -8,7 +9,7 @@ import { Contact, GeneratedEmail } from '../../types';
 interface EmailsDataGridProps {
   emailsData: Array<{
     contactId: string;
-    emailData: GeneratedEmail;
+    emailData: GeneratedEmail['data'];
     contact: Contact | null;
     listInfo: { id: string; name: string } | null;
   }>;
@@ -25,6 +26,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
 }) => {
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
   const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
+  const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   
   const handleCopy = (emailContent: string, contactId: string) => {
     navigator.clipboard.writeText(emailContent);
@@ -34,20 +36,106 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
       setCopiedEmailId(null);
     }, 2000);
   };
+
+  const handleRowSelection = (contactId: string) => {
+    const newSelected = new Set(selectedRows);
+    if (newSelected.has(contactId)) {
+      newSelected.delete(contactId);
+    } else {
+      newSelected.add(contactId);
+    }
+    setSelectedRows(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    if (selectedRows.size === emailsData.length) {
+      setSelectedRows(new Set());
+    } else {
+      setSelectedRows(new Set(emailsData.map(item => item.contactId)));
+    }
+  };
+
+  const handleExport = () => {
+    if (selectedRows.size === 0) return;
+
+    const selectedData = emailsData.filter(item => selectedRows.has(item.contactId));
+    
+    const exportData = selectedData.map(item => ({
+      'Contact Name': item.emailData.parameters.prospectName,
+      'Email': item.emailData.parameters.prospectEmail,
+      'Company': item.emailData.parameters.prospectCompany,
+      'Role': item.emailData.parameters.prospectRole,
+      'Profile': item.emailData.parameters.prospectProfile,
+      'Notes': item.emailData.parameters.prospectNotes,
+      'Generated Date': new Date(item.emailData.lastGeneratedAt).toLocaleDateString(),
+      'Email Subject': item.emailData.emailContent.data.subject,
+      'Email Body': item.emailData.emailContent.data.body,
+      // 'User Company Profile': item.emailData.parameters.userCompanyProfile,
+      // 'User Profile': item.emailData.parameters.userProfile,
+      // 'Tradeshow Name': item.emailData.parameters.tradeshowName,
+      // 'Tone': item.emailData.parameters.tone || 'N/A',
+      // 'Phrases to Include': item.emailData.parameters.phrasesToInclude?.join(', ') || 'N/A',
+      // 'Phrases to Exclude': item.emailData.parameters.phrasesToExclude?.join(', ') || 'N/A'
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Contacts and Emails');
+    
+    // Auto-size columns
+    const colWidths = Object.keys(exportData[0]).map(key => {
+      const maxLength = Math.max(
+        key.length,
+        ...exportData.map(row => String(row[key as keyof typeof row]).length)
+      );
+      return { wch: maxLength };
+    });
+    ws['!cols'] = colWidths;
+    
+    const listName = emailsData[0].listInfo?.name || "contact-emails-export";
+    const tradeshowName = emailsData[0].emailData.parameters.tradeshowName;
+
+    XLSX.writeFile(
+      wb,
+      `${listName}-${tradeshowName}-contacts-emails-export-${new Date().toISOString().replace(/:/g, '-').replace(/\..+/, '')}.xlsx`
+    );
+  };
   
   const selectedEmailData = selectedEmailId ? emailsData.find(item => item.contactId === selectedEmailId) : null;
   
   return (
     <>
       <div className="bg-white rounded-lg border shadow-sm">
-        <div className="p-4 border-b">
+        <div className="p-4 border-b flex justify-between items-center">
           <h2 className="font-medium">Generated Emails Count: {emailsData.length}</h2>
+          <div className="flex items-center space-x-3">
+            <span className="text-sm text-gray-600">
+              {selectedRows.size} of {emailsData.length} selected
+            </span>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Download size={14} />}
+              onClick={handleExport}
+              disabled={selectedRows.size === 0}
+            >
+              Export Selected ({selectedRows.size})
+            </Button>
+          </div>
         </div>
         
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead className="bg-gray-50">
               <tr>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
+                  <input
+                    type="checkbox"
+                    checked={selectedRows.size === emailsData.length && emailsData.length > 0}
+                    onChange={handleSelectAll}
+                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                  />
+                </th>
                 <th 
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b cursor-pointer hover:bg-gray-100"
                   onClick={() => onSort('name')}
@@ -95,6 +183,14 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
             <tbody className="divide-y divide-gray-200">
               {emailsData.map(({ contactId, emailData, contact, listInfo }) => (
                 <tr key={contactId} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.has(contactId)}
+                      onChange={() => handleRowSelection(contactId)}
+                      className="rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                  </td>
                   <td className="px-4 py-3">
                     <div>
                       <div className="font-medium text-gray-900">{emailData.parameters.prospectName}</div>

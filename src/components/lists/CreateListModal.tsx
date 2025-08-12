@@ -17,8 +17,8 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
   onSuccess
 }) => {
   const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
   const [tradeshowName, setTradeshowName] = useState('');
+  const [description, setDescription] = useState('');
   const createList = useContactStore((state) => state.createList);
   const navigate = useNavigate();
   
@@ -28,10 +28,10 @@ const CreateListModal: React.FC<CreateListModalProps> = ({
     e.preventDefault();
     if (!name) return;
     
-    const listId = createList(name, description, tradeshowName);
+    const listId = createList(name, tradeshowName, description);
     setName('');
-    setDescription('');
     setTradeshowName('');
+    setDescription('');
     onClose();
     
     // @TODO event handler for successful list creation

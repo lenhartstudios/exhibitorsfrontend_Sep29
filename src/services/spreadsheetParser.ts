@@ -171,7 +171,8 @@ export async function parseSpreadsheet(file: File): Promise<Contact[]> {
         const contacts = await Promise.all(contactPromises);
 
         if (contacts.length === 0) {
-          throw new Error('Failed to normalize contacts from the spreadsheet');
+          console.error('Failed to normalize contacts from the spreadsheet');
+          return [];
         }
 
         resolve(contacts);
