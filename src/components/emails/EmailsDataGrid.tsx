@@ -68,7 +68,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
       'Profile': item.emailData.parameters.prospectProfile,
       'Notes': item.emailData.parameters.prospectNotes,
       'Generated Date': new Date(item.emailData.lastGeneratedAt).toLocaleDateString(),
-      'Email Subject': item.emailData.emailContent.data.subject,
+      // 'Email Subject': item.emailData.emailContent.data.subject,
       'Email Body': item.emailData.emailContent.data.body,
       // 'User Company Profile': item.emailData.parameters.userCompanyProfile,
       // 'User Profile': item.emailData.parameters.userProfile,
