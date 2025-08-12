@@ -210,9 +210,9 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                   )}
                 </th>
               ))}
-              <th className="w-10 px-4 py-3 border-b bg-gray-50">
+              {/* <th className="w-10 px-4 py-3 border-b bg-gray-50">
                 <span className="sr-only">Actions</span>
-              </th>
+              </th> */}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">

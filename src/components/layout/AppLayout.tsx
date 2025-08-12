@@ -22,7 +22,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   return (
     <div className="min-h-screen flex bg-gray-50">
       {/* Sidebar */}
-      <nav className="w-64 bg-white shadow-md hidden md:block">
+      <nav className="w-52 bg-white shadow-md hidden md:block">
         <div className="p-4 border-b">
           <h1 className="text-xl font-semibold text-primary flex items-center">
             <Mail className="mr-2" />

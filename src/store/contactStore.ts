@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams } from '../types';
-import { generateEmail, normalizeRow } from '../services/api';
+import { generateEmail } from '../services/api';
 import { enrichContacts } from '../services/enrichmentApi';
 
 interface ContactState {
@@ -60,6 +60,7 @@ export const useContactStore = create<ContactState>()(
               name,
               description: description,
               createdAt: new Date().toISOString(),
+              tradeshowName: '',
               contacts: [],
             },
           ],
@@ -363,6 +364,7 @@ export const useContactStore = create<ContactState>()(
             prospectRole: contact.role,
             prospectProfile: contact.profile,
             prospectNotes: contact.notes,
+            tradeshowName: list.tradeshowName,
           };
 
           try {
@@ -445,13 +447,13 @@ export const useContactStore = create<ContactState>()(
         set({ userCompanyProfile: profile });
       },
 
-      setUserCallToAction: (cta: string) => {
-        set({ userCallToAction: cta });
-      },
+      // setUserCallToAction: (cta: string) => {
+      //   set({ userCallToAction: cta });
+      // },
 
-      setUserCalendarLink: (link: string) => {
-        set({ userCalendarLink: link });
-      },
+      // setUserCalendarLink: (link: string) => {
+      //   set({ userCalendarLink: link });
+      // },
     }),
     {
       name: 'contact-email-storage',

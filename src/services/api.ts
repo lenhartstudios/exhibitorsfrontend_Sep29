@@ -1,5 +1,4 @@
 import { EmailGenerationParams, Contact, GenerateEmailApiResponse } from '../types';
-import { enrichContacts } from './enrichmentApi';
 
 const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
 const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
@@ -62,7 +61,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
     console.log('Sending request to Generate EmailAPI...');
 
     // Build request body with all parameters, including optional ones
-    const requestBody: any = {
+    const requestBody: EmailGenerationParams = {
       userCompanyProfile: params.userCompanyProfile,
       userProfile: params.userProfile,
       tradeshowName: params.tradeshowName,
@@ -92,7 +91,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
     // Create FormData instead of JSON
     const formData = new FormData();
     Object.keys(requestBody).forEach((key) => {
-      const value = requestBody[key];
+      const value = requestBody[key as keyof EmailGenerationParams];
       if (Array.isArray(value)) {
         formData.append(key, value.join(','));
       } else {
