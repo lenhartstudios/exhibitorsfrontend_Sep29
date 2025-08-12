@@ -11,9 +11,10 @@ import { Contact } from '../../types';
 interface ImportContactsProps {
   listId: string;
   onSuccess?: () => void;
+  isProfileIncomplete: boolean;
 }
 
-const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) => {
+const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isProfileIncomplete: isProfileInComplete }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -147,7 +148,7 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess }) =>
               <Button variant="outline" onClick={() => setFile(null)}>
                 Remove
               </Button>
-              <Button onClick={handleImport}>Import Contacts</Button>
+              <Button disabled={isProfileInComplete} onClick={handleImport}>Import Contacts</Button>
             </div>
           </div>
         ) : (

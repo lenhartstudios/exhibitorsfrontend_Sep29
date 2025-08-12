@@ -15,9 +15,9 @@ const ContactsView: React.FC = () => {
   const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
-  
-  const { getList, generateEmails, enrichContactsInList, deleteContacts, lists } = useContactStore();
-  
+
+  const { getList, generateEmails, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
+
   const list = listId ? getList(listId) : null;
   
     // Aggregate all contacts from all lists with list information
@@ -35,7 +35,16 @@ const ContactsView: React.FC = () => {
       toast.error('Contact list not found');
     }
   }, [listId, list, navigate]);
-  
+
+  const userProfile = getUserProfile();
+  const userCompanyProfile = getUserCompanyProfile();
+
+  useEffect(() => {
+    if (userProfile.length === 0 || userCompanyProfile.length === 0) {
+      setError("Please first set up your profile in Settings");
+    }
+  }, [userProfile.length, userCompanyProfile.length]);
+
   if (!list) return null;
   
   const handleGenerateEmails = async (contactIds: string[]) => {
@@ -138,8 +147,8 @@ const ContactsView: React.FC = () => {
           <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg flex items-start">
             <AlertCircle className="text-error mr-3 mt-0.5 flex-shrink-0" size={18} />
             <div>
-              <h3 className="font-medium text-error mb-1">Failed to generate emails</h3>
-              <p className="text-sm text-error/80">{error}</p>
+              <h3 className="font-medium text-error mb-1">{error}</h3>
+              {/* <p className="text-sm text-error/80">{error}</p> */}
             </div>
           </div>
         )}
@@ -148,7 +157,7 @@ const ContactsView: React.FC = () => {
           {list.contacts.length === 0 ? (
             // if empty list, show import contacts module
             <div className="w-full md:w-2/3">
-              <ImportContacts listId={list.id} onSuccess={() => console.log("Contacts successfully imported")}/>
+              <ImportContacts listId={list.id} onSuccess={() => console.log('Contacts successfully imported')} isProfileIncomplete={userProfile.length === 0 || userCompanyProfile.length === 0} />
             </div>
           ) : (
             // if not empty list, show contacts data grid

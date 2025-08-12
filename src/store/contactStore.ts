@@ -38,6 +38,8 @@ interface ContactState {
   regenerateEmail: (contactId: string) => Promise<void>;
 
   // User profile actions
+  getUserProfile: () => string;
+  getUserCompanyProfile: () => string;
   setUserProfile: (profile: string) => void;
   setUserCompanyProfile: (profile: string) => void;
 }
@@ -437,6 +439,14 @@ export const useContactStore = create<ContactState>()(
         } catch (error) {
           throw new Error(`Failed to regenerate email: ${error.message}`);
         }
+      },
+
+      getUserProfile: () => {
+        return get().userProfile;
+      },
+
+      getUserCompanyProfile: () => {
+        return get().userCompanyProfile;
       },
 
       setUserProfile: (profile) => {
