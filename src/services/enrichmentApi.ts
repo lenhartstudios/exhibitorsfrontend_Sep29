@@ -68,7 +68,7 @@ async function generateResearch(contact: Contact): Promise<string> {
     });
 
     console.error(`Summarize API Error occurred: ${response.status} ${errorData?.message || response.statusText}`);
-    return `Summarize API Error occurred: ${errorData}`;
+    throw new Error(`Summarize API Error occurred: ${errorData}`);
   }
 
   const data = await response.json();

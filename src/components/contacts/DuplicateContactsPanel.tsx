@@ -68,7 +68,7 @@ const DuplicateContactsPanel: React.FC<DuplicateContactsPanelProps> = ({
               <AlertTriangle size={20} className="text-warning mr-2" />
               <h2 className="font-medium">Potential Duplicate Contacts</h2>
               <span className="ml-2 bg-warning/10 text-warning text-xs font-medium px-2 py-1 rounded-full">
-                {visibleGroups.length} groups
+                {visibleGroups.length === 1 ? "group" : "groups"} 
               </span>
               {ignoredGroups.length > 0 && (
                 <span className="ml-2 bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded-full">

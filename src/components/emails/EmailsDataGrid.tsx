@@ -9,7 +9,7 @@ import { Contact, GeneratedEmail } from '../../types';
 interface EmailsDataGridProps {
   emailsData: Array<{
     contactId: string;
-    emailData: GeneratedEmail['data'];
+    emailData: GeneratedEmail;
     contact: Contact | null;
     listInfo: { id: string; name: string } | null;
   }>;
@@ -61,15 +61,15 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({
     const selectedData = emailsData.filter(item => selectedRows.has(item.contactId));
     
     const exportData = selectedData.map(item => ({
-      'Contact Name': item.emailData.parameters.prospectName,
-      'Email': item.emailData.parameters.prospectEmail,
-      'Company': item.emailData.parameters.prospectCompany,
-      'Role': item.emailData.parameters.prospectRole,
-      'Profile': item.emailData.parameters.prospectProfile,
-      'Notes': item.emailData.parameters.prospectNotes,
-      'Generated Date': new Date(item.emailData.lastGeneratedAt).toLocaleDateString(),
+      'Contact Name': item.emailData.data.parameters.prospectName,
+      'Email': item.emailData.data.parameters.prospectEmail,
+      'Company': item.emailData.data.parameters.prospectCompany,
+      'Role': item.emailData.data.parameters.prospectRole,
+      'Profile': item.emailData.data.parameters.prospectProfile,
+      'Notes': item.emailData.data.parameters.prospectNotes,
+      'Generated Date': new Date(item.emailData.data.lastGeneratedAt).toLocaleDateString(),
       // 'Email Subject': item.emailData.emailContent.data.subject,
-      'Email Body': item.emailData.emailContent.data.body,
+      'Email Body': item.emailData.data.emailContent.data.body,
       // 'User Company Profile': item.emailData.parameters.userCompanyProfile,
       // 'User Profile': item.emailData.parameters.userProfile,
       // 'Tradeshow Name': item.emailData.parameters.tradeshowName,
