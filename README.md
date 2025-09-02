@@ -30,8 +30,10 @@ This creates a file named `exhibitors-frontend-copy-YYYY-MM-DD.bundle`.
    ```git remote remove origin```
    
 5. Add the new Git remote by running this:
-```git remote add origin https://github.com/geewey/exhibitors-frontend-copy-[YYYY-MM-DD].git
+```
+git remote add origin https://github.com/geewey/exhibitors-frontend-copy-[YYYY-MM-DD].git
 git branch -M main
-git push -u origin main```
+git push -u origin main
+```
 
 6. Import into Bolt (rec: use Git repo URL)
