@@ -5,6 +5,7 @@ import AppLayout from '../components/layout/AppLayout';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
+import GreetingDropdown from '../components/ui/GreetingDropdown';
 import toast from 'react-hot-toast';
 import { Contact } from '../types';
 
@@ -15,6 +16,10 @@ const ContactsView: React.FC = () => {
   const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
+  const [selectedGreeting, setSelectedGreeting] = useState<string>('');
+  const [selectedCallToAction, setSelectedCallToAction] = useState<string>('');
+  const [selectedTone, setSelectedTone] = useState<string>('professional');
+  const [selectedExclusionList, setSelectedExclusionList] = useState<string>('');
 
   const { getList, generateEmails, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
 
@@ -60,7 +65,7 @@ const ContactsView: React.FC = () => {
     try {
       // Enrich (summarize), then generate emails for each list
       await enrichContactsInList(list.id, contactIds);
-      await generateEmails(list.id, contactIds);
+      await generateEmails(list.id, contactIds, selectedGreeting);
       toast.success(`${contactIds.length} emails generated using API service`);
       navigate(`/emails/${list.id}`);
     } catch (error) {
@@ -184,34 +189,69 @@ const ContactsView: React.FC = () => {
               </div>
 
               <div className="w-full md:w-1/4">
-                <div className="bg-white rounded-lg border shadow-sm p-6 mb-4">
-                  <div className="flex items-center mb-4">
-                    <Users size={20} className="text-primary mr-2" />
-                    <h2 className="font-medium">Contacts</h2>
+                <div className="space-y-4">
+                  {/* Greeting Dropdown */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Greeting
+                    </label>
+                    <GreetingDropdown
+                      value={selectedGreeting}
+                      onChange={setSelectedGreeting}
+                    />
                   </div>
-                  <p className="text-3xl font-semibold mb-2">{list.contacts.length}</p>
-                  <p className="text-sm text-gray-500">in this list</p>
-                </div>
 
-                {/* Email Generation Info */}
-                <div className="bg-white rounded-lg border shadow-sm p-6 mb-4">
-                  <div className="flex items-center mb-4">
-                    <Mail size={20} className="text-primary mr-2" />
-                    <h2 className="font-medium">Email Generation</h2>
+                  {/* Call To Action Dropdown */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Call To Action
+                    </label>
+                    <select 
+                      value={selectedCallToAction}
+                      onChange={(e) => setSelectedCallToAction(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white"
+                    >
+                      <option value="">Choose a Call To Action ...</option>
+                      <option value="schedule-meeting">Schedule a Meeting</option>
+                      <option value="book-demo">Book a Demo</option>
+                      <option value="learn-more">Learn More</option>
+                      <option value="contact-us">Contact Us</option>
+                    </select>
                   </div>
-                  <div className="space-y-3">
-                    <div className="flex items-center text-sm">
-                      <Globe size={16} className="text-green-600 mr-2" />
-                      <span className="text-gray-700">API Service Available</span>
-                    </div>
-                    <div className="flex items-center text-sm">
-                      <Server size={16} className="text-gray-400 mr-2" />
-                      <span className="text-gray-500">Local Service (Fallback)</span>
-                    </div>
+
+                  {/* Tone Dropdown */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Tone
+                    </label>
+                    <select 
+                      value={selectedTone}
+                      onChange={(e) => setSelectedTone(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white"
+                    >
+                      <option value="professional">Professional (Default)</option>
+                      <option value="casual">Casual</option>
+                      <option value="formal">Formal</option>
+                      <option value="friendly">Friendly</option>
+                    </select>
                   </div>
-                  <p className="text-xs text-gray-500 mt-3">
-                    Emails use notes when available for better personalization
-                  </p>
+
+                  {/* Exclusion List Dropdown */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Exclusion List
+                    </label>
+                    <select 
+                      value={selectedExclusionList}
+                      onChange={(e) => setSelectedExclusionList(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white"
+                    >
+                      <option value="">Choose an Exclusion List ...</option>
+                      <option value="competitors">Competitors</option>
+                      <option value="existing-customers">Existing Customers</option>
+                      <option value="do-not-contact">Do Not Contact</option>
+                    </select>
+                  </div>
                 </div>
                 {/* <ImportContacts 
                   listId={list.id} 

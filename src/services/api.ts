@@ -84,6 +84,10 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
       requestBody.phrasesToExclude = params.phrasesToExclude;
     }
 
+    if (params.selectedGreeting) {
+      requestBody.selectedGreeting = params.selectedGreeting;
+    }
+
     console.log('Email generation request body:', requestBody);
 
     // Create FormData instead of JSON

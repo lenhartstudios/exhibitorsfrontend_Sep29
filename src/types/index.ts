@@ -71,6 +71,7 @@ export interface EmailGenerationParams {
   tone?: 'Formal' | 'Casual' | 'Pirate';
   phrasesToInclude?: string[];
   phrasesToExclude?: string[];
+  selectedGreeting?: string;
 }
 
 export interface EnrichContactApiResponse {

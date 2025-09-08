@@ -12,6 +12,7 @@ interface ContactState {
   userProfile: string;
   userCallToAction: string;
   userCalendarLink: string;
+  greetings: Array<{ id: string; name: string; content: string }>;
 
   // List actions
   createList: (name: string, description: string, tradeshowName: string) => string;
@@ -35,7 +36,7 @@ interface ContactState {
   enrichContactsInList: (listId: string, contactIds: string[]) => Promise<void>;
 
   // Email actions
-  generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
+  generateEmails: (listId: string, contactIds: string[], selectedGreeting?: string) => Promise<void>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
@@ -44,6 +45,12 @@ interface ContactState {
   getUserCompanyProfile: () => string;
   setUserProfile: (profile: string) => void;
   setUserCompanyProfile: (profile: string) => void;
+
+  // Greeting actions
+  addGreeting: (name: string, content: string) => void;
+  updateGreeting: (id: string, name: string, content: string) => void;
+  deleteGreeting: (id: string) => void;
+  getGreetings: () => Array<{ id: string; name: string; content: string }>;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -56,6 +63,11 @@ export const useContactStore = create<ContactState>()(
       userCallToAction: '',
       userCalendarLink: '',
       ignoredDuplicates: new Set(),
+      greetings: [
+        { id: 'standard', name: 'Standard Brand Greeting', content: 'Hello [Name], I hope this message finds you well.' },
+        { id: 'asae', name: 'ASAE Greeting', content: 'Hi [Name], It was great meeting you at ASAE.' }
+      ],
+
       createList: (name, tradeshowName, description) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
@@ -361,10 +373,10 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
-      generateEmails: async (listId, contactIds) => {
+      generateEmails: async (listId, contactIds, selectedGreeting) => {
         // @TODO: add userCallToAction, userCalendarLink to email later
         // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
-        const { lists, userCompanyProfile, userProfile } = get();
+        const { lists, userCompanyProfile, userProfile, greetings } = get();
 
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -407,6 +419,14 @@ export const useContactStore = create<ContactState>()(
             prospectNotes: contact.notes,
             tradeshowName: list.tradeshowName,
           };
+
+          // Add selected greeting if provided
+          if (selectedGreeting) {
+            const greeting = greetings.find(g => g.id === selectedGreeting);
+            if (greeting) {
+              params.selectedGreeting = greeting.content;
+            }
+          }
 
           const generateEmailRetryQueue: [Contact, EmailGenerationParams, number][] = [];
           try {
@@ -523,6 +543,31 @@ export const useContactStore = create<ContactState>()(
 
       setUserCalendarLink: (link: string) => {
         set({ userCalendarLink: link });
+      },
+
+      addGreeting: (name: string, content: string) => {
+        const id = `greeting-${Date.now()}`;
+        set((state) => ({
+          greetings: [...state.greetings, { id, name, content }]
+        }));
+      },
+
+      updateGreeting: (id: string, name: string, content: string) => {
+        set((state) => ({
+          greetings: state.greetings.map(greeting => 
+            greeting.id === id ? { ...greeting, name, content } : greeting
+          )
+        }));
+      },
+
+      deleteGreeting: (id: string) => {
+        set((state) => ({
+          greetings: state.greetings.filter(greeting => greeting.id !== id)
+        }));
+      },
+
+      getGreetings: () => {
+        return get().greetings;
       },
     }),
     {
