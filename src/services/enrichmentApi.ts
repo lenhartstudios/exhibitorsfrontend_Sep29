@@ -35,12 +35,13 @@ export async function enrichContact(contact: Contact): Promise<EnrichContactApiR
  * Generate comprehensive research for a contact
  */
 async function generateResearch(contact: Contact): Promise<string> {
-  const url = contact.email.split('@')[1];
+  const domain = contact.email.split('@')[1];
+  const url = `https://www.${domain}`;
   // Use browser cache (localStorage) for research summaries
-  const cacheKey = `researchCache:${url}`;
+  const cacheKey = `researchCache:${domain}`;
   const cached = typeof window !== 'undefined' ? window.localStorage.getItem(cacheKey) : null;
   if (cached) {
-    console.log('Using cached research for:', url);
+    console.log('Using cached research for:', domain);
     return cached;
   }
 
@@ -97,7 +98,7 @@ async function generateResearch(contact: Contact): Promise<string> {
   // Cache the result for this URL
   if (typeof window !== 'undefined') {
     try {
-      const cacheKey = `researchCache:${url}`;
+      const cacheKey = `researchCache:${domain}`;
       const cacheValue = JSON.stringify(data);
       window.localStorage.setItem(cacheKey, cacheValue);
     } catch (e) {

@@ -1,7 +1,7 @@
 import { EmailGenerationParams, Contact, GenerateEmailApiResponse } from '../types';
 
 const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
-const NORMALIZE_ROW_API_ENDPOINT = '/api/v1/csv/normalize';
+const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
 
 /**
  * Normalize contact data fields
@@ -9,42 +9,56 @@ const NORMALIZE_ROW_API_ENDPOINT = '/api/v1/csv/normalize';
 export async function normalizeContact(contact: Contact): Promise<Contact> {
   console.log('+++++ Normalizing contact: +++++', Object.entries(contact));
 
-  const contactId = contact.id;
-  const headers: string[] = [];
-  const row: string[] = [];
+  try {
+    const contactId = contact.id;
+    const headers: string[] = [];
+    const row: string[] = [];
 
-  for (const [key, value] of Object.entries(contact)) {
-    if (key === 'id') continue; // skip the id field
-    headers.push(key);
-    row.push(value);
+    for (const [key, value] of Object.entries(contact)) {
+      if (key === 'id') continue; // skip the id field
+      headers.push(key);
+      row.push(value);
+    }
+
+    // Create FormData
+    const formData = new FormData();
+    formData.append('headers', headers.join(','));
+    formData.append('row', row.join(','));
+
+    const response = await fetch(NORMALIZE_ROW_API_ENDPOINT, {
+      method: 'POST',
+      body: formData, // Send as FormData instead of JSON
+    });
+
+    if (!response.ok) throw new Error('Failed to normalize contact: ' + row);
+
+    const data = await response.json();
+    // Create contact object with required fields for email generation
+    const normalizedContact: Contact = {
+      id: contactId,
+      name: data.prospectName,
+      email: data.prospectEmail,
+      company: data.prospectCompany,
+      role: data.prospectRole,
+      profile: data.prospectProfile,
+      notes: data.prospectNotes,
+    };
+
+    console.log('+++++ Normalized contact +++++ :', normalizedContact);
+    return normalizedContact;
+  } catch (error) {
+    // Handle network errors and other exceptions
+    if (error instanceof TypeError) {
+      // Network errors often manifest as TypeError
+      throw new Error(`Network error while normalizing contact: ${error.message}`);
+    } else if (error instanceof Error) {
+      // Re-throw existing Error objects
+      throw error;
+    } else {
+      // Handle any other type of error (like ProgressEvent)
+      throw new Error('Failed to normalize contact due to network or server error');
+    }
   }
-
-  // Create FormData
-  const formData = new FormData();
-  formData.append('headers', headers.join(','));
-  formData.append('row', row.join(','));
-
-  const response = await fetch(NORMALIZE_ROW_API_ENDPOINT, {
-    method: 'POST',
-    body: formData, // Send as FormData instead of JSON
-  });
-
-  if (!response.ok) throw new Error('Failed to normalize contact: ' + row);
-
-  const data = await response.json();
-  // Create contact object with required fields for email generation
-  const normalizedContact: Contact = {
-    id: contactId,
-    name: data.prospectName,
-    email: data.prospectEmail,
-    company: data.prospectCompany,
-    role: data.prospectRole,
-    profile: data.prospectProfile,
-    notes: data.prospectNotes,
-  };
-
-  console.log('+++++ Normalized contact +++++ :', normalizedContact);
-  return normalizedContact;
 }
 
 /**

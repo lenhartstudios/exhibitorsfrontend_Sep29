@@ -107,17 +107,37 @@ const ContactsView: React.FC = () => {
       // If there's only one contact, we already have the preview email
       if (pendingContactIds.length === 1) {
         // Store the preview email in the main emails store
-        if (previewEmail) {
-          // This would need to be added to the store - for now we'll just navigate
+        if (previewEmail && previewContact) {
+          // Save the preview email to the store
+          const { emails, updateEmailParams } = useContactStore.getState();
+          useContactStore.setState({
+            emails: {
+              ...emails,
+              [previewContact.id]: previewEmail
+            }
+          });
           toast.success('Email generated successfully');
         }
       } else {
+        // Save the preview email first
+        if (previewEmail && previewContact) {
+          const { emails } = useContactStore.getState();
+          useContactStore.setState({
+            emails: {
+              ...emails,
+              [previewContact.id]: previewEmail
+            }
+          });
+        }
+        
         // Generate emails for remaining contacts (skip the first one as we already have it)
         const remainingContactIds = pendingContactIds.slice(1);
         
-        // Enrich and generate emails for remaining contacts
-        await enrichContactsInList(list.id, remainingContactIds);
-        await generateEmails(list.id, remainingContactIds, selectedGreeting, selectedCallToAction);
+        if (remainingContactIds.length > 0) {
+          // Enrich and generate emails for remaining contacts
+          await enrichContactsInList(list.id, remainingContactIds);
+          await generateEmails(list.id, remainingContactIds, selectedGreeting, selectedCallToAction);
+        }
         
         toast.success(`${pendingContactIds.length} emails generated using API service`);
       }
