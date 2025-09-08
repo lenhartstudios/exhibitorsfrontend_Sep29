@@ -13,6 +13,7 @@ interface ContactState {
   userCallToAction: string;
   userCalendarLink: string;
   greetings: Array<{ id: string; name: string; content: string }>;
+  callToActions: Array<{ id: string; name: string; content: string }>;
 
   // List actions
   createList: (name: string, description: string, tradeshowName: string) => string;
@@ -36,7 +37,7 @@ interface ContactState {
   enrichContactsInList: (listId: string, contactIds: string[]) => Promise<void>;
 
   // Email actions
-  generateEmails: (listId: string, contactIds: string[], selectedGreeting?: string) => Promise<void>;
+  generateEmails: (listId: string, contactIds: string[], selectedGreeting?: string, selectedCallToAction?: string) => Promise<void>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
@@ -51,6 +52,12 @@ interface ContactState {
   updateGreeting: (id: string, name: string, content: string) => void;
   deleteGreeting: (id: string) => void;
   getGreetings: () => Array<{ id: string; name: string; content: string }>;
+
+  // Call To Action actions
+  addCallToAction: (name: string, content: string) => void;
+  updateCallToAction: (id: string, name: string, content: string) => void;
+  deleteCallToAction: (id: string) => void;
+  getCallToActions: () => Array<{ id: string; name: string; content: string }>;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -66,6 +73,11 @@ export const useContactStore = create<ContactState>()(
       greetings: [
         { id: 'standard', name: 'Standard Brand Greeting', content: 'Hello [Name], I hope this message finds you well.' },
         { id: 'asae', name: 'ASAE Greeting', content: 'Hi [Name], It was great meeting you at ASAE.' }
+      ],
+      callToActions: [
+        { id: 'schedule-meeting', name: 'Schedule a Meeting', content: 'Would you be available for a brief call next week to discuss how we can help?' },
+        { id: 'book-demo', name: 'Book a Demo', content: 'I\'d love to show you a quick demo of our solution. Are you free for a 15-minute call?' },
+        { id: 'learn-more', name: 'Learn More', content: 'I\'d be happy to share more information about how we can support your goals.' }
       ],
 
       createList: (name, tradeshowName, description) => {
@@ -373,10 +385,10 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
-      generateEmails: async (listId, contactIds, selectedGreeting) => {
+      generateEmails: async (listId, contactIds, selectedGreeting, selectedCallToAction) => {
         // @TODO: add userCallToAction, userCalendarLink to email later
         // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
-        const { lists, userCompanyProfile, userProfile, greetings } = get();
+        const { lists, userCompanyProfile, userProfile, greetings, callToActions } = get();
 
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -425,6 +437,14 @@ export const useContactStore = create<ContactState>()(
             const greeting = greetings.find(g => g.id === selectedGreeting);
             if (greeting) {
               params.selectedGreeting = greeting.content;
+            }
+          }
+
+          // Add selected call to action if provided
+          if (selectedCallToAction) {
+            const cta = callToActions.find(c => c.id === selectedCallToAction);
+            if (cta) {
+              params.selectedCallToAction = cta.content;
             }
           }
 
@@ -568,6 +588,31 @@ export const useContactStore = create<ContactState>()(
 
       getGreetings: () => {
         return get().greetings;
+      },
+
+      addCallToAction: (name: string, content: string) => {
+        const id = `cta-${Date.now()}`;
+        set((state) => ({
+          callToActions: [...state.callToActions, { id, name, content }]
+        }));
+      },
+
+      updateCallToAction: (id: string, name: string, content: string) => {
+        set((state) => ({
+          callToActions: state.callToActions.map(cta => 
+            cta.id === id ? { ...cta, name, content } : cta
+          )
+        }));
+      },
+
+      deleteCallToAction: (id: string) => {
+        set((state) => ({
+          callToActions: state.callToActions.filter(cta => cta.id !== id)
+        }));
+      },
+
+      getCallToActions: () => {
+        return get().callToActions;
       },
     }),
     {

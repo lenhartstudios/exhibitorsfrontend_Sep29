@@ -72,6 +72,7 @@ export interface EmailGenerationParams {
   phrasesToInclude?: string[];
   phrasesToExclude?: string[];
   selectedGreeting?: string;
+  selectedCallToAction?: string;
 }
 
 export interface EnrichContactApiResponse {

@@ -6,6 +6,7 @@ import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
 import GreetingDropdown from '../components/ui/GreetingDropdown';
+import CallToActionDropdown from '../components/ui/CallToActionDropdown';
 import toast from 'react-hot-toast';
 import { Contact } from '../types';
 
@@ -65,7 +66,7 @@ const ContactsView: React.FC = () => {
     try {
       // Enrich (summarize), then generate emails for each list
       await enrichContactsInList(list.id, contactIds);
-      await generateEmails(list.id, contactIds, selectedGreeting);
+      await generateEmails(list.id, contactIds, selectedGreeting, selectedCallToAction);
       toast.success(`${contactIds.length} emails generated using API service`);
       navigate(`/emails/${list.id}`);
     } catch (error) {
@@ -206,17 +207,10 @@ const ContactsView: React.FC = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Call To Action
                     </label>
-                    <select 
+                    <CallToActionDropdown
                       value={selectedCallToAction}
-                      onChange={(e) => setSelectedCallToAction(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white"
-                    >
-                      <option value="">Choose a Call To Action ...</option>
-                      <option value="schedule-meeting">Schedule a Meeting</option>
-                      <option value="book-demo">Book a Demo</option>
-                      <option value="learn-more">Learn More</option>
-                      <option value="contact-us">Contact Us</option>
-                    </select>
+                      onChange={setSelectedCallToAction}
+                    />
                   </div>
 
                   {/* Tone Dropdown */}

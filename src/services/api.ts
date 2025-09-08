@@ -88,6 +88,10 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
       requestBody.selectedGreeting = params.selectedGreeting;
     }
 
+    if (params.selectedCallToAction) {
+      requestBody.selectedCallToAction = params.selectedCallToAction;
+    }
+
     console.log('Email generation request body:', requestBody);
 
     // Create FormData instead of JSON
