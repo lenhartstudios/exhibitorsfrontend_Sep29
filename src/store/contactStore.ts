@@ -38,6 +38,7 @@ interface ContactState {
 
   // Email actions
   generateEmails: (listId: string, contactIds: string[], selectedGreeting?: string, selectedCallToAction?: string) => Promise<void>;
+  generatePreviewEmail: (listId: string, contactId: string, selectedGreeting?: string, selectedCallToAction?: string) => Promise<GeneratedEmail>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
@@ -385,6 +386,73 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
+      generatePreviewEmail: async (listId, contactId, selectedGreeting, selectedCallToAction) => {
+        const { lists, userCompanyProfile, userProfile, greetings, callToActions } = get();
+
+        // Add validation for user profiles
+        if (!userProfile.trim()) {
+          throw new Error('Please set up your personal profile in Settings before generating emails');
+        }
+
+        if (!userCompanyProfile.trim()) {
+          throw new Error('Please set up your company profile in Settings before generating emails');
+        }
+
+        const list = lists.find((l) => l.id === listId);
+        if (!list) {
+          throw new Error('Contact list not found');
+        }
+
+        const contact = list.contacts.find((c) => c.id === contactId);
+        if (!contact) {
+          throw new Error('Contact not found');
+        }
+
+        const params: EmailGenerationParams = {
+          userCompanyProfile,
+          userProfile,
+          prospectName: contact.name,
+          prospectEmail: contact.email,
+          prospectCompany: contact.company,
+          prospectRole: contact.role,
+          prospectProfile: contact.profile,
+          prospectNotes: contact.notes,
+          tradeshowName: list.tradeshowName,
+        };
+
+        // Add selected greeting if provided
+        if (selectedGreeting) {
+          const greeting = greetings.find(g => g.id === selectedGreeting);
+          if (greeting) {
+            params.selectedGreeting = greeting.content;
+          }
+        }
+
+        // Add selected call to action if provided
+        if (selectedCallToAction) {
+          const cta = callToActions.find(c => c.id === selectedCallToAction);
+          if (cta) {
+            params.selectedCallToAction = cta.content;
+          }
+        }
+
+        try {
+          const emailContent = await generateEmail(params);
+          
+          const generatedEmail: GeneratedEmail = {
+            contactId: contact.id,
+            emailContent,
+            lastGeneratedAt: new Date().toISOString(),
+            parameters: params,
+          };
+
+          return generatedEmail;
+        } catch (error) {
+          console.error(`Failed to generate preview email for ${contact.name}: ${error.message}`);
+          throw error;
+        }
+      },
+
       generateEmails: async (listId, contactIds, selectedGreeting, selectedCallToAction) => {
         // @TODO: add userCallToAction, userCalendarLink to email later
         // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
@@ -530,14 +598,21 @@ export const useContactStore = create<ContactState>()(
             emails: {
               ...state.emails,
               [contactId]: {
+                data: {
                 ...emailData,
                 emailContent,
                 lastGeneratedAt: new Date().toISOString(),
               },
+                }
             },
           }));
         } catch (error) {
           console.error(`Failed to regenerate email: ${error.message}`);
+          // Show user feedback for email regeneration failures
+          if (typeof window !== 'undefined' && window.alert) {
+            window.alert(`Failed to regenerate email: ${error.message}`);
+          }
+          throw error; // Re-throw to allow calling components to handle the error
         }
       },
 

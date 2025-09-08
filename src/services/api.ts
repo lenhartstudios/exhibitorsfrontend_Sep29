@@ -1,7 +1,7 @@
 import { EmailGenerationParams, Contact, GenerateEmailApiResponse } from '../types';
 
 const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
-const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
+const NORMALIZE_ROW_API_ENDPOINT = '/api/v1/csv/normalize';
 
 /**
  * Normalize contact data fields
@@ -57,6 +57,11 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
     environment: import.meta.env.MODE,
   });
 
+  const MAX_RETRIES = 3;
+  const RETRY_DELAY = 1000; // 1 second
+
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
   try {
     // Build request body with all parameters, including optional ones
     const requestBody: EmailGenerationParams = {
@@ -105,10 +110,36 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
       }
     });
 
-    const response = await fetch(GENERATE_EMAIL_API_ENDPOINT, {
-      method: 'POST',
-      body: formData,
-    });
+    let response: Response;
+    let lastError: Error | null = null;
+
+    // Retry mechanism
+    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        console.log(`Email generation attempt ${attempt}/${MAX_RETRIES}`);
+        
+        response = await fetch(GENERATE_EMAIL_API_ENDPOINT, {
+          method: 'POST',
+          body: formData,
+        });
+        
+        // If we get here, the fetch succeeded
+        break;
+      } catch (error) {
+        lastError = error as Error;
+        console.warn(`Email generation attempt ${attempt} failed:`, error);
+        
+        if (attempt < MAX_RETRIES) {
+          console.log(`Retrying in ${RETRY_DELAY}ms...`);
+          await sleep(RETRY_DELAY);
+        }
+      }
+    }
+
+    // If all retries failed, throw the last error
+    if (!response!) {
+      throw lastError || new Error('All retry attempts failed');
+    }
 
     console.log('Email generation API Response:', {
       status: response.status,
@@ -146,7 +177,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
     // Validate that we received a valid email body
     if (!data.data?.body) {
       console.error('Invalid email generation API Response:', data);
-      return { data: { subject: '', body: 'Invalid email generation API Response' } };
+      throw new Error('Invalid email generation API Response');
     }
 
     console.log('Email generation API Success:', {
@@ -157,15 +188,7 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
 
     return data;
   } catch (error) {
-    console.error('Email generation API Request Failed:', {
-      name: error.name,
-      message: error.message,
-      stack: error.stack,
-    });
-
-    // Provide a fallback email if the API fails
-    console.log('Returning email generation error message...');
-    const errorMessage = 'An email generation error occurred, please try again';
-    return { data: { subject: '', body: errorMessage } };
+    console.error('Email generation failed:', error);
+    throw error;
   }
 }

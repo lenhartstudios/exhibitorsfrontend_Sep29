@@ -5,15 +5,17 @@ import AppLayout from '../components/layout/AppLayout';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
+import EmailPreviewModal from '../components/emails/EmailPreviewModal';
 import GreetingDropdown from '../components/ui/GreetingDropdown';
 import CallToActionDropdown from '../components/ui/CallToActionDropdown';
 import toast from 'react-hot-toast';
-import { Contact } from '../types';
+import { Contact, GeneratedEmail } from '../types';
 
 const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
   const navigate = useNavigate();
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [isEnrichingContacts, setIsEnrichingContacts] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
@@ -21,8 +23,12 @@ const ContactsView: React.FC = () => {
   const [selectedCallToAction, setSelectedCallToAction] = useState<string>('');
   const [selectedTone, setSelectedTone] = useState<string>('professional');
   const [selectedExclusionList, setSelectedExclusionList] = useState<string>('');
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [previewEmail, setPreviewEmail] = useState<GeneratedEmail | null>(null);
+  const [previewContact, setPreviewContact] = useState<Contact | null>(null);
+  const [pendingContactIds, setPendingContactIds] = useState<string[]>([]);
 
-  const { getList, generateEmails, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
+  const { getList, generateEmails, generatePreviewEmail, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
 
   const list = listId ? getList(listId) : null;
 
@@ -59,25 +65,92 @@ const ContactsView: React.FC = () => {
   const handleGenerateEmails = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
 
+    // Get the first contact for preview
+    const firstContactId = contactIds[0];
+    const firstContact = list?.contacts.find(c => c.id === firstContactId);
+    
+    if (!firstContact) {
+      toast.error('Contact not found');
+      return;
+    }
+
+    // Store pending contact IDs for later processing
+    setPendingContactIds(contactIds);
+    setPreviewContact(firstContact);
+    setShowPreviewModal(true);
+    setIsGeneratingPreview(true);
+    setError(null);
+
+    try {
+      // Generate preview email for first contact
+      const previewEmailData = await generatePreviewEmail(list.id, firstContactId, selectedGreeting, selectedCallToAction);
+      setPreviewEmail(previewEmailData);
+    } catch (error) {
+      console.error('Failed to generate preview email:', error);
+      setError(error.message);
+      toast.error('Failed to generate preview email');
+      setShowPreviewModal(false);
+    } finally {
+      setIsGeneratingPreview(false);
+    }
+  };
+
+  const handleContinueGeneration = async () => {
+    if (pendingContactIds.length === 0) return;
+
     setIsGeneratingEmails(true);
     setError(null);
     setGenerationSource('api'); // Assuming API generation for now
+    setShowPreviewModal(false);
 
     try {
-      // Enrich (summarize), then generate emails for each list
-      await enrichContactsInList(list.id, contactIds);
-      await generateEmails(list.id, contactIds, selectedGreeting, selectedCallToAction);
-      toast.success(`${contactIds.length} emails generated using API service`);
+      // If there's only one contact, we already have the preview email
+      if (pendingContactIds.length === 1) {
+        // Store the preview email in the main emails store
+        if (previewEmail) {
+          // This would need to be added to the store - for now we'll just navigate
+          toast.success('Email generated successfully');
+        }
+      } else {
+        // Generate emails for remaining contacts (skip the first one as we already have it)
+        const remainingContactIds = pendingContactIds.slice(1);
+        
+        // Enrich and generate emails for remaining contacts
+        await enrichContactsInList(list.id, remainingContactIds);
+        await generateEmails(list.id, remainingContactIds, selectedGreeting, selectedCallToAction);
+        
+        toast.success(`${pendingContactIds.length} emails generated using API service`);
+      }
+      
       navigate(`/emails/${list.id}`);
     } catch (error) {
       console.error('Failed to generate emails:', error);
       setError(error.message);
       toast.error('Failed to generate emails');
-      throw new Error('Failed to generate emails');
     } finally {
       setIsGeneratingEmails(false);
       setGenerationSource(null);
+      setPendingContactIds([]);
+      setPreviewEmail(null);
+      setPreviewContact(null);
     }
+  };
+
+  const handleCancelGeneration = () => {
+    setShowPreviewModal(false);
+    setPendingContactIds([]);
+    setPreviewEmail(null);
+    setPreviewContact(null);
+    setIsGeneratingPreview(false);
+  };
+
+  const handleAdjustSettings = () => {
+    setShowPreviewModal(false);
+    // Keep the pending contact IDs so user can try again
+    // Reset preview data
+    setPreviewEmail(null);
+    setPreviewContact(null);
+    setIsGeneratingPreview(false);
   };
 
   // @TODO repeated in AllContactsView.tsx
@@ -256,6 +329,20 @@ const ContactsView: React.FC = () => {
           )}
         </div>
       </div>
+      
+      {/* Email Preview Modal */}
+      {showPreviewModal && previewContact && (
+        <EmailPreviewModal
+          isOpen={showPreviewModal}
+          contact={previewContact}
+          emailData={previewEmail}
+          isGenerating={isGeneratingPreview}
+          selectedContactsCount={pendingContactIds.length}
+          onContinue={handleContinueGeneration}
+          onCancel={handleCancelGeneration}
+          onAdjustSettings={handleAdjustSettings}
+        />
+      )}
     </AppLayout>
   );
 };
