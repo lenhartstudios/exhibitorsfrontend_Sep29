@@ -8,6 +8,7 @@ import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
 import EmailPreviewModal from '../components/emails/EmailPreviewModal';
 import GreetingDropdown from '../components/ui/GreetingDropdown';
 import CallToActionDropdown from '../components/ui/CallToActionDropdown';
+import GenerationProfileDropdown from '../components/ui/GenerationProfileDropdown';
 import toast from 'react-hot-toast';
 import { Contact, GeneratedEmail } from '../types';
 
@@ -21,6 +22,7 @@ const ContactsView: React.FC = () => {
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [selectedGreeting, setSelectedGreeting] = useState<string>('');
   const [selectedCallToAction, setSelectedCallToAction] = useState<string>('');
+  const [selectedGenerationProfile, setSelectedGenerationProfile] = useState<string>('');
   const [selectedTone, setSelectedTone] = useState<string>('professional');
   const [selectedExclusionList, setSelectedExclusionList] = useState<string>('');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -29,6 +31,7 @@ const ContactsView: React.FC = () => {
   const [pendingContactIds, setPendingContactIds] = useState<string[]>([]);
 
   const { getList, generateEmails, generatePreviewEmail, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
+  const { generationProfiles } = useContactStore();
 
   const list = listId ? getList(listId) : null;
 
@@ -54,10 +57,15 @@ const ContactsView: React.FC = () => {
   const userCompanyProfile = getUserCompanyProfile();
 
   useEffect(() => {
-    if (userProfile.length === 0 || userCompanyProfile.length === 0) {
+    // Check if any generation profile exists and has content
+    const hasValidProfile = generationProfiles.some(profile => 
+      profile.userProfile.trim().length > 0 && profile.userCompanyProfile.trim().length > 0
+    );
+    
+    if (!hasValidProfile) {
       setError("Please first set up your profile in Settings");
     }
-  }, [userProfile.length, userCompanyProfile.length]);
+  }, [generationProfiles]);
 
   if (!list) return null;
 
@@ -83,7 +91,7 @@ const ContactsView: React.FC = () => {
 
     try {
       // Generate preview email for first contact
-      const previewEmailData = await generatePreviewEmail(list.id, firstContactId, selectedGreeting, selectedCallToAction);
+      const previewEmailData = await generatePreviewEmail(list.id, firstContactId, selectedGreeting, selectedCallToAction, selectedGenerationProfile);
       setPreviewEmail(previewEmailData);
     } catch (error) {
       console.error('Failed to generate preview email:', error);
@@ -136,7 +144,7 @@ const ContactsView: React.FC = () => {
         if (remainingContactIds.length > 0) {
           // Enrich and generate emails for remaining contacts
           await enrichContactsInList(list.id, remainingContactIds);
-          await generateEmails(list.id, remainingContactIds, selectedGreeting, selectedCallToAction);
+          await generateEmails(list.id, remainingContactIds, selectedGreeting, selectedCallToAction, selectedGenerationProfile);
         }
         
         toast.success(`${pendingContactIds.length} emails generated using API service`);

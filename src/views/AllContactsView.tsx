@@ -69,6 +69,7 @@ const AllContactsView: React.FC = () => {
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
         await enrichContactsInList(listId, contactIdsInList);
         await generateEmails(listId, contactIdsInList, '', '');
+        await generateEmails(listId, contactIdsInList, '', '', '');
       }
       
       toast.success(`${contactIds.length} emails generated using API service`);

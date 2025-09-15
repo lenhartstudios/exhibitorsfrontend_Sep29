@@ -14,6 +14,7 @@ interface ContactState {
   userCalendarLink: string;
   greetings: Array<{ id: string; name: string; content: string }>;
   callToActions: Array<{ id: string; name: string; content: string }>;
+  generationProfiles: Array<{ id: string; name: string; userProfile: string; userCompanyProfile: string }>;
 
   // List actions
   createList: (name: string, description: string, tradeshowName: string) => string;
@@ -38,7 +39,7 @@ interface ContactState {
 
   // Email actions
   generateEmails: (listId: string, contactIds: string[], selectedGreeting?: string, selectedCallToAction?: string) => Promise<void>;
-  generatePreviewEmail: (listId: string, contactId: string, selectedGreeting?: string, selectedCallToAction?: string) => Promise<GeneratedEmail>;
+  generatePreviewEmail: (listId: string, contactId: string, selectedGreeting?: string, selectedCallToAction?: string, selectedGenerationProfile?: string) => Promise<GeneratedEmail>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
@@ -59,6 +60,12 @@ interface ContactState {
   updateCallToAction: (id: string, name: string, content: string) => void;
   deleteCallToAction: (id: string) => void;
   getCallToActions: () => Array<{ id: string; name: string; content: string }>;
+
+  // Generation Profile actions
+  addGenerationProfile: (name: string, userProfile: string, userCompanyProfile: string) => void;
+  updateGenerationProfile: (id: string, name: string, userProfile: string, userCompanyProfile: string) => void;
+  deleteGenerationProfile: (id: string) => void;
+  getGenerationProfiles: () => Array<{ id: string; name: string; userProfile: string; userCompanyProfile: string }>;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -79,6 +86,14 @@ export const useContactStore = create<ContactState>()(
         { id: 'schedule-meeting', name: 'Schedule a Meeting', content: 'Would you be available for a brief call next week to discuss how we can help?' },
         { id: 'book-demo', name: 'Book a Demo', content: 'I\'d love to show you a quick demo of our solution. Are you free for a 15-minute call?' },
         { id: 'learn-more', name: 'Learn More', content: 'I\'d be happy to share more information about how we can support your goals.' }
+      ],
+      generationProfiles: [
+        { 
+          id: 'default', 
+          name: 'Default Profile', 
+          userProfile: '', 
+          userCompanyProfile: '' 
+        }
       ],
 
       createList: (name, tradeshowName, description) => {
@@ -386,8 +401,19 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
-      generatePreviewEmail: async (listId, contactId, selectedGreeting, selectedCallToAction) => {
-        const { lists, userCompanyProfile, userProfile, greetings, callToActions } = get();
+      generatePreviewEmail: async (listId, contactId, selectedGreeting, selectedCallToAction, selectedGenerationProfile) => {
+        const { lists, generationProfiles, greetings, callToActions } = get();
+        
+        // Get the selected generation profile or use the first one as default
+        const profile = selectedGenerationProfile 
+          ? generationProfiles.find(p => p.id === selectedGenerationProfile)
+          : generationProfiles[0];
+        
+        if (!profile) {
+          throw new Error('No generation profile found. Please create a profile in Settings.');
+        }
+        
+        const { userProfile, userCompanyProfile } = profile;
 
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -453,10 +479,21 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
-      generateEmails: async (listId, contactIds, selectedGreeting, selectedCallToAction) => {
+      generateEmails: async (listId, contactIds, selectedGreeting, selectedCallToAction, selectedGenerationProfile) => {
         // @TODO: add userCallToAction, userCalendarLink to email later
         // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
-        const { lists, userCompanyProfile, userProfile, greetings, callToActions } = get();
+        const { lists, generationProfiles, greetings, callToActions } = get();
+        
+        // Get the selected generation profile or use the first one as default
+        const profile = selectedGenerationProfile 
+          ? generationProfiles.find(p => p.id === selectedGenerationProfile)
+          : generationProfiles[0];
+        
+        if (!profile) {
+          throw new Error('No generation profile found. Please create a profile in Settings.');
+        }
+        
+        const { userProfile, userCompanyProfile } = profile;
 
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -578,7 +615,15 @@ export const useContactStore = create<ContactState>()(
       },
 
       regenerateEmail: async (contactId) => {
-        const { emails, userCompanyProfile, userProfile } = get();
+        const { emails, generationProfiles } = get();
+        
+        // Use the first generation profile as default for regeneration
+        const profile = generationProfiles[0];
+        if (!profile) {
+          throw new Error('No generation profile found. Please create a profile in Settings.');
+        }
+        
+        const { userProfile, userCompanyProfile } = profile;
         // Add validation for user profiles
         if (!userProfile.trim()) {
           throw new Error('Please set up your personal profile in Settings before regenerating emails');
@@ -688,6 +733,31 @@ export const useContactStore = create<ContactState>()(
 
       getCallToActions: () => {
         return get().callToActions;
+      },
+
+      addGenerationProfile: (name: string, userProfile: string, userCompanyProfile: string) => {
+        const id = `profile-${Date.now()}`;
+        set((state) => ({
+          generationProfiles: [...state.generationProfiles, { id, name, userProfile, userCompanyProfile }]
+        }));
+      },
+
+      updateGenerationProfile: (id: string, name: string, userProfile: string, userCompanyProfile: string) => {
+        set((state) => ({
+          generationProfiles: state.generationProfiles.map(profile => 
+            profile.id === id ? { ...profile, name, userProfile, userCompanyProfile } : profile
+          )
+        }));
+      },
+
+      deleteGenerationProfile: (id: string) => {
+        set((state) => ({
+          generationProfiles: state.generationProfiles.filter(profile => profile.id !== id)
+        }));
+      },
+
+      getGenerationProfiles: () => {
+        return get().generationProfiles;
       },
     }),
     {
