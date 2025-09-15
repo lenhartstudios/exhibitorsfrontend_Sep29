@@ -1,6 +1,6 @@
 import { EmailGenerationParams, Contact, GenerateEmailApiResponse } from '../types';
 
-const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
+const GENERATE_EMAIL_API_ENDPOINT = 'https://api-staging.exhibitors.ai/api/v1/emails/generate';
 const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
 
 /**

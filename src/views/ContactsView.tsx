@@ -57,15 +57,11 @@ const ContactsView: React.FC = () => {
   const userCompanyProfile = getUserCompanyProfile();
 
   useEffect(() => {
-    // Check if any generation profile exists and has content
-    const hasValidProfile = generationProfiles.some(profile => 
-      profile.userProfile.trim().length > 0 && profile.userCompanyProfile.trim().length > 0
-    );
-    
-    if (!hasValidProfile) {
-      setError("Please first set up your profile in Settings");
+    // Initialize with the first available generation profile if none is selected
+    if (!selectedGenerationProfile && generationProfiles.length > 0) {
+      setSelectedGenerationProfile(generationProfiles[0].id);
     }
-  }, [generationProfiles]);
+  }, [selectedGenerationProfile, generationProfiles]);
 
   if (!list) return null;
 
@@ -292,6 +288,16 @@ const ContactsView: React.FC = () => {
 
               <div className="w-full md:w-1/4">
                 <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Generation Profile
+                    </label>
+                    <GenerationProfileDropdown
+                      value={selectedGenerationProfile}
+                      onChange={setSelectedGenerationProfile}
+                    />
+                  </div>
+
                   {/* Greeting Dropdown */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">

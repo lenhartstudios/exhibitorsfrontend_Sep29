@@ -15,6 +15,13 @@ interface ContactState {
   greetings: Array<{ id: string; name: string; content: string }>;
   callToActions: Array<{ id: string; name: string; content: string }>;
   generationProfiles: Array<{ id: string; name: string; userProfile: string; userCompanyProfile: string }>;
+  generationProfiles: Array<{ 
+    id: string; 
+    name: string; 
+    userName: string; 
+    userJobTitle: string; 
+    userCompanyProfile: string; 
+  }>;
 
   // List actions
   createList: (name: string, description: string, tradeshowName: string) => string;
@@ -62,10 +69,17 @@ interface ContactState {
   getCallToActions: () => Array<{ id: string; name: string; content: string }>;
 
   // Generation Profile actions
-  addGenerationProfile: (name: string, userProfile: string, userCompanyProfile: string) => void;
-  updateGenerationProfile: (id: string, name: string, userProfile: string, userCompanyProfile: string) => void;
+  addGenerationProfile: (name: string, userName: string, userJobTitle: string, userCompanyProfile: string) => void;
+  updateGenerationProfile: (id: string, name: string, userName: string, userJobTitle: string, userCompanyProfile: string) => void;
   deleteGenerationProfile: (id: string) => void;
-  getGenerationProfiles: () => Array<{ id: string; name: string; userProfile: string; userCompanyProfile: string }>;
+  getGenerationProfiles: () => Array<{ 
+    id: string; 
+    name: string; 
+    userName: string; 
+    userJobTitle: string; 
+    userCompanyProfile: string; 
+  }>;
+  scrapeCompanyFromUrl: (url: string) => Promise<string>;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -91,8 +105,9 @@ export const useContactStore = create<ContactState>()(
         { 
           id: 'default', 
           name: 'Default Profile', 
-          userProfile: '', 
-          userCompanyProfile: '' 
+          userName: '',
+          userJobTitle: '',
+          userCompanyProfile: ''
         }
       ],
 
@@ -413,14 +428,16 @@ export const useContactStore = create<ContactState>()(
           throw new Error('No generation profile found. Please create a profile in Settings.');
         }
         
-        const { userProfile, userCompanyProfile } = profile;
+        // Construct userProfile from userName and userJobTitle
+        const userProfile = `${profile.userName || ''}, ${profile.userJobTitle || ''}`.trim();
+        const userCompanyProfile = profile.userCompanyProfile;
 
         // Add validation for user profiles
-        if (!userProfile.trim()) {
+        if (!userProfile || !userProfile.trim()) {
           throw new Error('Please set up your personal profile in Settings before generating emails');
         }
 
-        if (!userCompanyProfile.trim()) {
+        if (!userCompanyProfile || !userCompanyProfile.trim()) {
           throw new Error('Please set up your company profile in Settings before generating emails');
         }
 
@@ -496,11 +513,11 @@ export const useContactStore = create<ContactState>()(
         const { userProfile, userCompanyProfile } = profile;
 
         // Add validation for user profiles
-        if (!userProfile.trim()) {
+        if (!userProfile || !userProfile.trim()) {
           throw new Error('Please set up your personal profile in Settings before generating emails');
         }
 
-        if (!userCompanyProfile.trim()) {
+        if (!userCompanyProfile || !userCompanyProfile.trim()) {
           throw new Error('Please set up your company profile in Settings before generating emails');
         }
 
@@ -623,13 +640,14 @@ export const useContactStore = create<ContactState>()(
           throw new Error('No generation profile found. Please create a profile in Settings.');
         }
         
-        const { userProfile, userCompanyProfile } = profile;
+        // Construct userProfile from userName and userJobTitle
+        const constructedUserProfile = `${profile.userName || ''}, ${profile.userJobTitle || ''}`.trim();
         // Add validation for user profiles
-        if (!userProfile.trim()) {
+        if (!profile.userName || !profile.userName.trim() || !profile.userJobTitle || !profile.userJobTitle.trim()) {
           throw new Error('Please set up your personal profile in Settings before regenerating emails');
         }
 
-        if (!userCompanyProfile.trim()) {
+        if (!profile.userCompanyProfile || !profile.userCompanyProfile.trim()) {
           throw new Error('Please set up your company profile in Settings before regenerating emails');
         }
 
@@ -643,12 +661,10 @@ export const useContactStore = create<ContactState>()(
             emails: {
               ...state.emails,
               [contactId]: {
-                data: {
                 ...emailData,
                 emailContent,
                 lastGeneratedAt: new Date().toISOString(),
               },
-                }
             },
           }));
         } catch (error) {
@@ -735,17 +751,17 @@ export const useContactStore = create<ContactState>()(
         return get().callToActions;
       },
 
-      addGenerationProfile: (name: string, userProfile: string, userCompanyProfile: string) => {
+      addGenerationProfile: (name: string, userName: string, userJobTitle: string, userCompanyProfile: string) => {
         const id = `profile-${Date.now()}`;
         set((state) => ({
-          generationProfiles: [...state.generationProfiles, { id, name, userProfile, userCompanyProfile }]
+          generationProfiles: [...state.generationProfiles, { id, name, userName, userJobTitle, userCompanyProfile }]
         }));
       },
 
-      updateGenerationProfile: (id: string, name: string, userProfile: string, userCompanyProfile: string) => {
+      updateGenerationProfile: (id: string, name: string, userName: string, userJobTitle: string, userCompanyProfile: string) => {
         set((state) => ({
           generationProfiles: state.generationProfiles.map(profile => 
-            profile.id === id ? { ...profile, name, userProfile, userCompanyProfile } : profile
+            profile.id === id ? { ...profile, name, userName, userJobTitle, userCompanyProfile } : profile
           )
         }));
       },
@@ -758,6 +774,49 @@ export const useContactStore = create<ContactState>()(
 
       getGenerationProfiles: () => {
         return get().generationProfiles;
+      },
+
+      scrapeCompanyFromUrl: async (url: string) => {
+        try {
+          const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer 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'
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are a helpful assistant that analyzes company websites and provides comprehensive company descriptions. Focus on what the company does, their values, and their product/service offerings with descriptions.'
+                },
+                {
+                  role: 'user',
+                  content: `Please visit this website: ${url} and provide a comprehensive company description that includes:
+                  1. What the company does (main business/industry)
+                  2. Their core values and mission
+                  3. A detailed list of their products/services with descriptions
+                  4. Their target market or customer base
+                  
+                  Format this as a professional company description that could be used for business outreach and email generation.`
+                }
+              ],
+              max_tokens: 1000,
+              temperature: 0.7
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+          }
+
+          const data = await response.json();
+          return data.choices[0]?.message?.content || 'Unable to generate company description from the provided URL.';
+        } catch (error) {
+          console.error('Error scraping company information:', error);
+          throw new Error(`Failed to analyze company website: ${error.message}`);
+        }
       },
     }),
     {

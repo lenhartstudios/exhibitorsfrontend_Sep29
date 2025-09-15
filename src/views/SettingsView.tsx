@@ -9,15 +9,19 @@ import toast from 'react-hot-toast';
 const SettingsView: React.FC = () => {
   const [selectedProfileId, setSelectedProfileId] = useState<string>('');
   const [profileName, setProfileName] = useState('');
-  const [userProfile, setUserProfile] = useState('');
+  const [userName, setUserName] = useState('');
+  const [userJobTitle, setUserJobTitle] = useState('');
+  const [companyUrl, setCompanyUrl] = useState('');
   const [userCompanyProfile, setUserCompanyProfile] = useState('');
+  const [isScrapingUrl, setIsScrapingUrl] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
   const { 
     generationProfiles,
     addGenerationProfile,
     updateGenerationProfile,
-    deleteGenerationProfile
+    deleteGenerationProfile,
+    scrapeCompanyFromUrl
   } = useContactStore();
   const selectedProfile = generationProfiles.find(p => p.id === selectedProfileId);
   
@@ -26,8 +30,10 @@ const SettingsView: React.FC = () => {
     if (profile) {
       setSelectedProfileId(profileId);
       setProfileName(profile.name);
-      setUserProfile(profile.userProfile);
+      setUserName(profile.userName);
+      setUserJobTitle(profile.userJobTitle);
       setUserCompanyProfile(profile.userCompanyProfile);
+      setCompanyUrl('');
       setIsEditing(true);
     }
   };
@@ -35,29 +41,33 @@ const SettingsView: React.FC = () => {
   const handleNewProfile = () => {
     setSelectedProfileId('');
     setProfileName('');
-    setUserProfile('');
+    setUserName('');
+    setUserJobTitle('');
+    setCompanyUrl('');
     setUserCompanyProfile('');
     setIsEditing(true);
   };
   
   const handleSave = () => {
-    if (!profileName.trim() || !userProfile.trim() || !userCompanyProfile.trim()) {
+    if (!profileName.trim() || !userName.trim() || !userJobTitle.trim() || !userCompanyProfile.trim()) {
       toast.error('Please fill in all fields');
       return;
     }
     
     if (selectedProfileId) {
-      updateGenerationProfile(selectedProfileId, profileName, userProfile, userCompanyProfile);
+      updateGenerationProfile(selectedProfileId, profileName, userName, userJobTitle, userCompanyProfile);
       toast.success('Generation profile updated successfully');
     } else {
-      addGenerationProfile(profileName, userProfile, userCompanyProfile);
+      addGenerationProfile(profileName, userName, userJobTitle, userCompanyProfile);
       toast.success('Generation profile added successfully');
     }
     
     setIsEditing(false);
     setSelectedProfileId('');
     setProfileName('');
-    setUserProfile('');
+    setUserName('');
+    setUserJobTitle('');
+    setCompanyUrl('');
     setUserCompanyProfile('');
   };
   
@@ -65,7 +75,9 @@ const SettingsView: React.FC = () => {
     setIsEditing(false);
     setSelectedProfileId('');
     setProfileName('');
-    setUserProfile('');
+    setUserName('');
+    setUserJobTitle('');
+    setCompanyUrl('');
     setUserCompanyProfile('');
   };
   
@@ -81,6 +93,24 @@ const SettingsView: React.FC = () => {
       if (selectedProfileId === profileId) {
         handleCancel();
       }
+    }
+  };
+  
+  const handleScrapeUrl = async () => {
+    if (!companyUrl.trim()) {
+      toast.error('Please enter a company website URL');
+      return;
+    }
+    
+    setIsScrapingUrl(true);
+    try {
+      const description = await scrapeCompanyFromUrl(companyUrl);
+      setUserCompanyProfile(description);
+      toast.success('Company description generated successfully');
+    } catch (error) {
+      toast.error(`Failed to analyze website: ${error.message}`);
+    } finally {
+      setIsScrapingUrl(false);
     }
   };
   
@@ -171,31 +201,76 @@ const SettingsView: React.FC = () => {
                   </div>
                   
                   <div>
-                    <label htmlFor="userProfile" className="block text-sm font-medium text-gray-700 mb-1">
-                      Name and Title
+                    <label htmlFor="userName" className="block text-sm font-medium text-gray-700 mb-1">
+                      Name
                     </label>
-                    <textarea
-                      id="userProfile"
-                      value={userProfile}
-                      onChange={(e) => setUserProfile(e.target.value)}
-                      placeholder="Your name and title..."
-                      rows={4}
+                    <input
+                      id="userName"
+                      type="text"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      placeholder="e.g., John Smith"
                       className="input w-full"
                     />
                   </div>
                   
                   <div>
+                    <label htmlFor="userJobTitle" className="block text-sm font-medium text-gray-700 mb-1">
+                      Job Title
+                    </label>
+                    <input
+                      id="userJobTitle"
+                      type="text"
+                      value={userJobTitle}
+                      onChange={(e) => setUserJobTitle(e.target.value)}
+                      placeholder="e.g., Sales Manager"
+                      className="input w-full"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label htmlFor="companyUrl" className="block text-sm font-medium text-gray-700 mb-1">
+                      Company Website (Optional)
+                    </label>
+                    <div className="flex space-x-2">
+                      <input
+                        id="companyUrl"
+                        type="url"
+                        value={companyUrl}
+                        onChange={(e) => setCompanyUrl(e.target.value)}
+                        placeholder="https://www.company.com"
+                        className="input flex-1"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleScrapeUrl}
+                        disabled={!companyUrl.trim() || isScrapingUrl}
+                        isLoading={isScrapingUrl}
+                      >
+                        {isScrapingUrl ? 'Analyzing...' : 'Analyze'}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Enter your company website to automatically generate a description
+                    </p>
+                  </div>
+                  
+                  <div>
                     <label htmlFor="userCompanyProfile" className="block text-sm font-medium text-gray-700 mb-1">
-                      Company Name and Industry
+                      Company Description
                     </label>
                     <textarea
                       id="userCompanyProfile"
                       value={userCompanyProfile}
                       onChange={(e) => setUserCompanyProfile(e.target.value)}
-                      placeholder="Your company name, primary product or service, and value proposition..."
-                      rows={4}
+                      placeholder="Describe your company, what it does, its values, and product/service offerings..."
+                      rows={6}
                       className="input w-full"
                     />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Include company mission, values, products/services, and target market
+                    </p>
                   </div>
                   
                   <div className="flex justify-end space-x-3">
