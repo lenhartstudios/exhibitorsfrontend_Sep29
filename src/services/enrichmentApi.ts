@@ -27,8 +27,8 @@ export async function enrichContact(contact: Contact, token?: string): Promise<E
     // });
   } catch (error) {
     console.error('Enrichment process failed:', error);
-    // throw new Error(`Failed to enrich contacts: ${error.message}`);
-    return { contactId: contact.id, research: 'Failed to generate research' };
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    return { contactId: contact.id, research: `Failed to generate research: ${errorMessage}` };
   }
 }
 
@@ -80,8 +80,9 @@ async function generateResearch(contact: Contact, token?: string): Promise<strin
       error: errorData,
     });
 
-    console.error(`Summarize API Error occurred: ${response.status} ${errorData?.message || response.statusText}`);
-    throw new Error(`Summarize API Error occurred: ${errorData}`);
+    const errorMessage = errorData?.error || errorData?.message || response.statusText || 'Unknown error';
+    console.error(`Summarize API Error occurred: ${response.status} ${errorMessage}`);
+    throw new Error(`Summarize API Error occurred: ${errorMessage}`);
   }
 
   const data = await response.json();

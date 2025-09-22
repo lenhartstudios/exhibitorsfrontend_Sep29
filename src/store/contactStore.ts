@@ -13,6 +13,15 @@ interface ContactState {
   userProfile: string;
   userCallToAction: string;
   userCalendarLink: string;
+  greetings: Array<{ id: string; name: string; content: string }>;
+  callToActions: Array<{ id: string; name: string; content: string }>;
+  generationProfiles: Array<{
+    id: string;
+    name: string;
+    userName: string;
+    userJobTitle: string;
+    userCompanyProfile: string;
+  }>;
   getToken: (() => Promise<string | null>) | null;
 
   // List actions
@@ -37,7 +46,20 @@ interface ContactState {
   enrichContactsInList: (listId: string, contactIds: string[]) => Promise<void>;
 
   // Email actions
-  generateEmails: (listId: string, contactIds: string[]) => Promise<void>;
+  generateEmails: (
+    listId: string,
+    contactIds: string[],
+    selectedGreeting?: string,
+    selectedCallToAction?: string,
+    selectedGenerationProfile?: string,
+  ) => Promise<void>;
+  generatePreviewEmail: (
+    listId: string,
+    contactId: string,
+    selectedGreeting?: string,
+    selectedCallToAction?: string,
+    selectedGenerationProfile?: string,
+  ) => Promise<GeneratedEmail>;
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
@@ -46,6 +68,39 @@ interface ContactState {
   getUserCompanyProfile: () => string;
   setUserProfile: (profile: string) => void;
   setUserCompanyProfile: (profile: string) => void;
+
+  // Greeting actions
+  addGreeting: (name: string, content: string) => void;
+  updateGreeting: (id: string, name: string, content: string) => void;
+  deleteGreeting: (id: string) => void;
+  getGreetings: () => Array<{ id: string; name: string; content: string }>;
+
+  // Call To Action actions
+  addCallToAction: (name: string, content: string) => void;
+  updateCallToAction: (id: string, name: string, content: string) => void;
+  deleteCallToAction: (id: string) => void;
+  getCallToActions: () => Array<{ id: string; name: string; content: string }>;
+
+  // Generation Profile actions
+  addGenerationProfile: (name: string, userName: string, userJobTitle: string, userCompanyProfile: string) => void;
+  updateGenerationProfile: (
+    id: string,
+    name: string,
+    userName: string,
+    userJobTitle: string,
+    userCompanyProfile: string,
+  ) => void;
+  deleteGenerationProfile: (id: string) => void;
+  getGenerationProfiles: () => Array<{
+    id: string;
+    name: string;
+    userName: string;
+    userJobTitle: string;
+    userCompanyProfile: string;
+  }>;
+  scrapeCompanyFromUrl: (url: string) => Promise<string>;
+
+  // Token actions
   setTokenGetter: (getToken: () => Promise<string | null>) => void;
 }
 
@@ -59,6 +114,41 @@ export const useContactStore = create<ContactState>()(
       userCallToAction: '',
       userCalendarLink: '',
       ignoredDuplicates: new Set(),
+      greetings: [
+        {
+          id: 'standard',
+          name: 'Standard Brand Greeting',
+          content: 'Hello [Name], I hope this message finds you well.',
+        },
+        // { id: 'asae', name: 'ASAE Greeting', content: 'Hi [Name], It was great meeting you at ASAE.' }
+      ],
+      callToActions: [
+        {
+          id: 'schedule-meeting',
+          name: 'Schedule a Meeting',
+          content: 'Would you be available for a brief call next week to discuss how we can help?',
+        },
+        {
+          id: 'book-demo',
+          name: 'Book a Demo',
+          content: "I'd love to show you a quick demo of our solution. Are you free for a 15-minute call?",
+        },
+        {
+          id: 'learn-more',
+          name: 'Learn More',
+          content: "I'd be happy to share more information about how we can support your goals.",
+        },
+      ],
+      generationProfiles: [
+        {
+          id: 'default',
+          name: 'Default Profile',
+          userName: '',
+          userJobTitle: '',
+          userCompanyProfile: '',
+        },
+      ],
+
       getToken: null,
       createList: (name, tradeshowName, description) => {
         const id = `list-${Date.now()}`;
@@ -373,10 +463,14 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
-      generateEmails: async (listId, contactIds) => {
-        // @TODO: add userCallToAction, userCalendarLink to email later
-        // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
-        const { lists, userCompanyProfile, userProfile, getToken } = get();
+      generatePreviewEmail: async (
+        listId,
+        contactId,
+        selectedGreeting,
+        selectedCallToAction,
+        selectedGenerationProfile,
+      ) => {
+        const { lists, generationProfiles, greetings, callToActions, getToken } = get();
 
         if (!getToken) {
           throw new Error('Authentication token getter not set. Please ensure you are logged in.');
@@ -384,12 +478,112 @@ export const useContactStore = create<ContactState>()(
 
         const apiService = createAuthenticatedApiService(getToken);
 
+        // Get the selected generation profile or use the first one as default
+        const profile = selectedGenerationProfile
+          ? generationProfiles.find((p) => p.id === selectedGenerationProfile)
+          : generationProfiles[0];
+
+        if (!profile) {
+          throw new Error('No generation profile found. Please create a profile in Settings.');
+        }
+
+        // Construct userProfile from userName and userJobTitle
+        const userProfile = `${profile.userName || ''}, ${profile.userJobTitle || ''}`.trim();
+        const userCompanyProfile = profile.userCompanyProfile;
+
         // Add validation for user profiles
-        if (!userProfile.trim()) {
+        if (!userProfile || !userProfile.trim()) {
           throw new Error('Please set up your personal profile in Settings before generating emails');
         }
 
-        if (!userCompanyProfile.trim()) {
+        if (!userCompanyProfile || !userCompanyProfile.trim()) {
+          throw new Error('Please set up your company profile in Settings before generating emails');
+        }
+
+        const list = lists.find((l) => l.id === listId);
+        if (!list) {
+          throw new Error('Contact list not found');
+        }
+
+        const contact = list.contacts.find((c) => c.id === contactId);
+        if (!contact) {
+          throw new Error('Contact not found');
+        }
+
+        const params: EmailGenerationParams = {
+          userCompanyProfile,
+          userProfile,
+          prospectName: contact.name,
+          prospectEmail: contact.email,
+          prospectCompany: contact.company,
+          prospectRole: contact.role,
+          prospectProfile: contact.profile,
+          prospectNotes: contact.notes,
+          tradeshowName: list.tradeshowName,
+        };
+
+        // Add selected greeting if provided
+        if (selectedGreeting) {
+          const greeting = greetings.find((g) => g.id === selectedGreeting);
+          if (greeting) {
+            params.selectedGreeting = greeting.content;
+          }
+        }
+
+        // Add selected call to action if provided
+        if (selectedCallToAction) {
+          const cta = callToActions.find((c) => c.id === selectedCallToAction);
+          if (cta) {
+            params.selectedCallToAction = cta.content;
+          }
+        }
+
+        try {
+          const emailContent = await apiService.generateEmail(params);
+
+          const generatedEmail: GeneratedEmail = {
+            contactId: contact.id,
+            emailContent,
+            lastGeneratedAt: new Date().toISOString(),
+            parameters: params,
+          };
+
+          return generatedEmail;
+        } catch (error) {
+          console.error(`Failed to generate preview email for ${contact.name}: ${error.message}`);
+          throw error;
+        }
+      },
+
+      generateEmails: async (listId, contactIds, selectedGreeting, selectedCallToAction, selectedGenerationProfile) => {
+        // @TODO: add userCallToAction, userCalendarLink to email later
+        // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
+        const { lists, generationProfiles, greetings, callToActions, getToken } = get();
+
+        if (!getToken) {
+          throw new Error('Authentication token getter not set. Please ensure you are logged in.');
+        }
+
+        const apiService = createAuthenticatedApiService(getToken);
+
+        // Get the selected generation profile or use the first one as default
+        const profile = selectedGenerationProfile
+          ? generationProfiles.find((p) => p.id === selectedGenerationProfile)
+          : generationProfiles[0];
+
+        if (!profile) {
+          throw new Error('No generation profile found. Please create a profile in Settings.');
+        }
+        const { userCompanyProfile } = profile;
+
+        const userProfile = `${profile.userName || ''}, ${profile.userJobTitle || ''}`.trim();
+
+        // Add validation for user profiles
+        if (!userProfile || !userProfile.trim()) {
+          throw new Error('Please set up your personal profile in Settings before generating emails');
+        }
+
+        if (!userCompanyProfile || !userCompanyProfile.trim()) {
           throw new Error('Please set up your company profile in Settings before generating emails');
         }
 
@@ -425,6 +619,22 @@ export const useContactStore = create<ContactState>()(
             prospectNotes: contact.notes,
             tradeshowName: list.tradeshowName,
           };
+
+          // Add selected greeting if provided
+          if (selectedGreeting) {
+            const greeting = greetings.find((g) => g.id === selectedGreeting);
+            if (greeting) {
+              params.selectedGreeting = greeting.content;
+            }
+          }
+
+          // Add selected call to action if provided
+          if (selectedCallToAction) {
+            const cta = callToActions.find((c) => c.id === selectedCallToAction);
+            if (cta) {
+              params.selectedCallToAction = cta.content;
+            }
+          }
 
           const generateEmailRetryQueue: [Contact, EmailGenerationParams, number][] = [];
           try {
@@ -495,7 +705,7 @@ export const useContactStore = create<ContactState>()(
       },
 
       regenerateEmail: async (contactId) => {
-        const { emails, userCompanyProfile, userProfile, getToken } = get();
+        const { emails, generationProfiles, getToken } = get();
 
         if (!getToken) {
           throw new Error('Authentication token getter not set. Please ensure you are logged in.');
@@ -503,12 +713,18 @@ export const useContactStore = create<ContactState>()(
 
         const apiService = createAuthenticatedApiService(getToken);
 
+        // Use the first generation profile as default for regeneration
+        const profile = generationProfiles[0];
+        if (!profile) {
+          throw new Error('No generation profile found. Please create a profile in Settings.');
+        }
+
         // Add validation for user profiles
-        if (!userProfile.trim()) {
+        if (!profile.userName || !profile.userName.trim() || !profile.userJobTitle || !profile.userJobTitle.trim()) {
           throw new Error('Please set up your personal profile in Settings before regenerating emails');
         }
 
-        if (!userCompanyProfile.trim()) {
+        if (!profile.userCompanyProfile || !profile.userCompanyProfile.trim()) {
           throw new Error('Please set up your company profile in Settings before regenerating emails');
         }
 
@@ -533,6 +749,8 @@ export const useContactStore = create<ContactState>()(
           }));
         } catch (error) {
           console.error(`Failed to regenerate email: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          // Show user feedback for email regeneration failures
+          throw error; // Re-throw to allow calling components to handle the error
         }
       },
 
@@ -562,6 +780,130 @@ export const useContactStore = create<ContactState>()(
 
       setTokenGetter: (getToken: () => Promise<string | null>) => {
         set({ getToken });
+      },
+
+      addGreeting: (name: string, content: string) => {
+        const id = `greeting-${Date.now()}`;
+        set((state) => ({
+          greetings: [...state.greetings, { id, name, content }],
+        }));
+      },
+
+      updateGreeting: (id: string, name: string, content: string) => {
+        set((state) => ({
+          greetings: state.greetings.map((greeting) =>
+            greeting.id === id ? { ...greeting, name, content } : greeting,
+          ),
+        }));
+      },
+
+      deleteGreeting: (id: string) => {
+        set((state) => ({
+          greetings: state.greetings.filter((greeting) => greeting.id !== id),
+        }));
+      },
+
+      getGreetings: () => {
+        return get().greetings;
+      },
+
+      addCallToAction: (name: string, content: string) => {
+        const id = `cta-${Date.now()}`;
+        set((state) => ({
+          callToActions: [...state.callToActions, { id, name, content }],
+        }));
+      },
+
+      updateCallToAction: (id: string, name: string, content: string) => {
+        set((state) => ({
+          callToActions: state.callToActions.map((cta) => (cta.id === id ? { ...cta, name, content } : cta)),
+        }));
+      },
+
+      deleteCallToAction: (id: string) => {
+        set((state) => ({
+          callToActions: state.callToActions.filter((cta) => cta.id !== id),
+        }));
+      },
+
+      getCallToActions: () => {
+        return get().callToActions;
+      },
+
+      addGenerationProfile: (name: string, userName: string, userJobTitle: string, userCompanyProfile: string) => {
+        const id = `profile-${Date.now()}`;
+        set((state) => ({
+          generationProfiles: [...state.generationProfiles, { id, name, userName, userJobTitle, userCompanyProfile }],
+        }));
+      },
+
+      updateGenerationProfile: (
+        id: string,
+        name: string,
+        userName: string,
+        userJobTitle: string,
+        userCompanyProfile: string,
+      ) => {
+        set((state) => ({
+          generationProfiles: state.generationProfiles.map((profile) =>
+            profile.id === id ? { ...profile, name, userName, userJobTitle, userCompanyProfile } : profile,
+          ),
+        }));
+      },
+
+      deleteGenerationProfile: (id: string) => {
+        set((state) => ({
+          generationProfiles: state.generationProfiles.filter((profile) => profile.id !== id),
+        }));
+      },
+
+      getGenerationProfiles: () => {
+        return get().generationProfiles;
+      },
+
+      scrapeCompanyFromUrl: async (url: string) => {
+        try {
+          const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization:
+                'Bearer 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',
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              messages: [
+                {
+                  role: 'system',
+                  content:
+                    'You are a helpful assistant that analyzes company websites and provides comprehensive company descriptions. Focus on what the company does, their values, and their product/service offerings with descriptions.',
+                },
+                {
+                  role: 'user',
+                  content: `Please visit this website: ${url} and provide a comprehensive company description that includes:
+                  1. What the company does (main business/industry)
+                  2. Their core values and mission
+                  3. A detailed list of their products/services with descriptions
+                  4. Their target market or customer base
+                  
+                  Format this as a professional company description that could be used for business outreach and email generation.`,
+                },
+              ],
+              max_tokens: 1000,
+              temperature: 0.7,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+          }
+
+          const data = await response.json();
+          return data.choices[0]?.message?.content || 'Unable to generate company description from the provided URL.';
+        } catch (error) {
+          console.error('Error scraping company information:', error);
+          throw new Error(`Failed to analyze company website: ${error.message}`);
+        }
       },
     }),
     {

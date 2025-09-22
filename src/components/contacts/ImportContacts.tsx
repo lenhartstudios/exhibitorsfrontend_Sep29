@@ -102,7 +102,12 @@ const ImportContacts: React.FC<ImportContactsProps> = ({
       }
     } catch (err) {
       console.error('Error importing contacts:', err);
-      setError('Failed to import contacts. Please check your spreadsheet format.');
+      // Provide more specific error messages based on error type
+      if (err instanceof Error) {
+        setError(`Failed to import contacts: ${err.message}`);
+      } else {
+        setError('Failed to import contacts. Please check your spreadsheet format and network connection.');
+      }
     } finally {
       setIsProcessing(false);
     }
