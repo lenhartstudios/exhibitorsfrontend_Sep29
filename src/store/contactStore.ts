@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Contact, ContactList, GeneratedEmail, EmailGenerationParams, EnrichContactApiResponse } from '../types';
-import { generateEmail } from '../services/api';
-import { enrichContact } from '../services/enrichmentApi';
+// import { generateEmail } from '../services/api';
+// import { enrichContact } from '../services/enrichmentApi';
+import { createAuthenticatedApiService } from '../services/authenticatedApiService';
 
 interface ContactState {
   lists: ContactList[];
@@ -12,6 +13,7 @@ interface ContactState {
   userProfile: string;
   userCallToAction: string;
   userCalendarLink: string;
+  getToken: (() => Promise<string | null>) | null;
 
   // List actions
   createList: (name: string, description: string, tradeshowName: string) => string;
@@ -44,6 +46,7 @@ interface ContactState {
   getUserCompanyProfile: () => string;
   setUserProfile: (profile: string) => void;
   setUserCompanyProfile: (profile: string) => void;
+  setTokenGetter: (getToken: () => Promise<string | null>) => void;
 }
 
 export const useContactStore = create<ContactState>()(
@@ -56,6 +59,7 @@ export const useContactStore = create<ContactState>()(
       userCallToAction: '',
       userCalendarLink: '',
       ignoredDuplicates: new Set(),
+      getToken: null,
       createList: (name, tradeshowName, description) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
@@ -273,7 +277,13 @@ export const useContactStore = create<ContactState>()(
       },
 
       enrichContactsInList: async (listId, contactIds) => {
-        const { lists, userCompanyProfile, userProfile } = get();
+        const { lists, userCompanyProfile, userProfile, getToken } = get();
+
+        if (!getToken) {
+          throw new Error('Authentication token getter not set. Please ensure you are logged in.');
+        }
+
+        const apiService = createAuthenticatedApiService(getToken);
 
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -296,6 +306,8 @@ export const useContactStore = create<ContactState>()(
           throw new Error('No contacts selected for enrichment');
         }
 
+        const SUMMARIZE_RETRY_ATTEMPTS = 2;
+
         try {
           const summarizeRetryQueue: [Contact, number][] = [];
           // resolve each Promise individually
@@ -304,11 +316,11 @@ export const useContactStore = create<ContactState>()(
             try {
               console.log('contact to enrich:', contact);
               await new Promise((resolve) => setTimeout(resolve, 250));
-              const enrichmentResult = await enrichContact(contact);
+              const enrichmentResult = await apiService.enrichContact(contact);
               enrichmentResults.push(enrichmentResult);
             } catch (error) {
               console.error('Failed to enrich contact:', contact.id, error);
-              summarizeRetryQueue.push([contact, 2]);
+              summarizeRetryQueue.push([contact, SUMMARIZE_RETRY_ATTEMPTS]);
             }
           }
 
@@ -321,7 +333,7 @@ export const useContactStore = create<ContactState>()(
             if (retriesLeft > 0) {
               try {
                 await new Promise((resolve) => setTimeout(resolve, 250));
-                const enrichmentResult = await enrichContact(contact);
+                const enrichmentResult = await apiService.enrichContact(contact);
                 enrichmentResults.push(enrichmentResult);
               } catch (error) {
                 console.error('Failed to enrich contact:', contact.id, error);
@@ -357,14 +369,20 @@ export const useContactStore = create<ContactState>()(
             }),
           }));
         } catch (error) {
-          console.error(`Failed to enrich contacts: ${error.message}`);
+          console.error(`Failed to enrich contacts: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
       },
 
       generateEmails: async (listId, contactIds) => {
         // @TODO: add userCallToAction, userCalendarLink to email later
         // const { lists, userCompanyProfile, userProfile, userCallToAction, userCalendarLink } = get();
-        const { lists, userCompanyProfile, userProfile } = get();
+        const { lists, userCompanyProfile, userProfile, getToken } = get();
+
+        if (!getToken) {
+          throw new Error('Authentication token getter not set. Please ensure you are logged in.');
+        }
+
+        const apiService = createAuthenticatedApiService(getToken);
 
         // Add validation for user profiles
         if (!userProfile.trim()) {
@@ -411,7 +429,7 @@ export const useContactStore = create<ContactState>()(
           const generateEmailRetryQueue: [Contact, EmailGenerationParams, number][] = [];
           try {
             await new Promise((resolve) => setTimeout(resolve, 250));
-            const emailContent = await generateEmail(params);
+            const emailContent = await apiService.generateEmail(params);
 
             console.log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! emailcontent', emailContent);
 
@@ -424,7 +442,7 @@ export const useContactStore = create<ContactState>()(
               if (retriesLeft > 0) {
                 try {
                   await new Promise((resolve) => setTimeout(resolve, 250));
-                  await generateEmail(params);
+                  await apiService.generateEmail(params);
                 } catch (error) {
                   console.error('Failed to generate email:', error);
                   generateEmailRetryQueue.push([contact, params, retriesLeft - 1]);
@@ -436,15 +454,19 @@ export const useContactStore = create<ContactState>()(
               emails: {
                 ...state.emails,
                 [contact.id]: {
-                  contactId: contact.id,
-                  emailContent,
-                  lastGeneratedAt: new Date().toISOString(),
-                  parameters: params,
+                  data: {
+                    contactId: contact.id,
+                    emailContent,
+                    lastGeneratedAt: new Date().toISOString(),
+                    parameters: params,
+                  },
                 },
               },
             }));
           } catch (error) {
-            console.error(`Failed to generate email for ${contact.name}: ${error.message}`);
+            console.error(
+              `Failed to generate email for ${contact.name}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+            );
           }
         }
       },
@@ -459,9 +481,12 @@ export const useContactStore = create<ContactState>()(
               ...state.emails,
               [contactId]: {
                 ...existingEmail,
-                parameters: {
-                  ...existingEmail.parameters,
-                  ...params,
+                data: {
+                  ...existingEmail.data,
+                  parameters: {
+                    ...existingEmail.data.parameters,
+                    ...params,
+                  },
                 },
               },
             },
@@ -470,7 +495,14 @@ export const useContactStore = create<ContactState>()(
       },
 
       regenerateEmail: async (contactId) => {
-        const { emails, userCompanyProfile, userProfile } = get();
+        const { emails, userCompanyProfile, userProfile, getToken } = get();
+
+        if (!getToken) {
+          throw new Error('Authentication token getter not set. Please ensure you are logged in.');
+        }
+
+        const apiService = createAuthenticatedApiService(getToken);
+
         // Add validation for user profiles
         if (!userProfile.trim()) {
           throw new Error('Please set up your personal profile in Settings before regenerating emails');
@@ -485,19 +517,22 @@ export const useContactStore = create<ContactState>()(
         if (!emailData) return;
 
         try {
-          const emailContent = await generateEmail(emailData.parameters);
+          const emailContent = await apiService.generateEmail(emailData.data.parameters);
           set((state) => ({
             emails: {
               ...state.emails,
               [contactId]: {
                 ...emailData,
-                emailContent,
-                lastGeneratedAt: new Date().toISOString(),
+                data: {
+                  ...emailData.data,
+                  emailContent,
+                  lastGeneratedAt: new Date().toISOString(),
+                },
               },
             },
           }));
         } catch (error) {
-          console.error(`Failed to regenerate email: ${error.message}`);
+          console.error(`Failed to regenerate email: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
       },
 
@@ -523,6 +558,10 @@ export const useContactStore = create<ContactState>()(
 
       setUserCalendarLink: (link: string) => {
         set({ userCalendarLink: link });
+      },
+
+      setTokenGetter: (getToken: () => Promise<string | null>) => {
+        set({ getToken });
       },
     }),
     {

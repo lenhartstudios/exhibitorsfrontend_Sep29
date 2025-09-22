@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, AlertCircle, Globe, Server, List, Plus } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
@@ -9,6 +9,7 @@ import DuplicateContactsPanel from '../components/contacts/DuplicateContactsPane
 import toast from 'react-hot-toast';
 import { Contact } from '../types';
 import { findDuplicateContacts, getDuplicateStats } from '../utils/duplicateDetection';
+import { useAuth } from '@clerk/clerk-react';
 
 const AllContactsView: React.FC = () => {
   const [isGeneratingEmails, setIsGeneratingEmails] = useState(false);
@@ -16,65 +17,75 @@ const AllContactsView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
   const [showDuplicates, setShowDuplicates] = useState(true);
-  
-  const { lists, generateEmails, enrichContactsInList, isGroupIgnored, deleteContacts } = useContactStore();
-  
+
+  const { getToken } = useAuth();
+  const { lists, generateEmails, enrichContactsInList, isGroupIgnored, deleteContacts, setTokenGetter } =
+    useContactStore();
+
+  // Set the token getter in the store
+  useEffect(() => {
+    setTokenGetter(getToken);
+  }, [getToken, setTokenGetter]);
+
   // @TODO duplicate code
   // Aggregate all contacts from all lists with list information
-  const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap(list => 
-    list.contacts.map(contact => ({
+  const allContacts: (Contact & { listId: string; listName: string })[] = lists.flatMap((list) =>
+    list.contacts.map((contact) => ({
       ...contact,
       listId: list.id,
-      listName: list.name
-    }))
+      listName: list.name,
+    })),
   );
-  
+
   // Find duplicate contacts
   const duplicateGroups = useMemo(() => {
     return findDuplicateContacts(allContacts);
   }, [allContacts]);
-  
+
   // Filter out ignored groups for stats
-  const visibleDuplicateGroups = duplicateGroups.filter(group => !isGroupIgnored(group.id));
-  
+  const visibleDuplicateGroups = duplicateGroups.filter((group) => !isGroupIgnored(group.id));
+
   const duplicateStats = useMemo(() => {
     return getDuplicateStats(visibleDuplicateGroups);
   }, [visibleDuplicateGroups]);
-  
+
   const totalContacts = allContacts.length;
   const totalLists = lists.length;
-  
+
   // @TODO repeated in AllContactsView.tsx
   const handleGenerateEmails = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
-    
+
     setIsGeneratingEmails(true);
     setError(null);
     setGenerationSource('api');
-    
+
     try {
       // Group contacts by their list ID for batch generation
-      const contactsByList = contactIds.reduce((acc, contactId) => {
-        const contact = allContacts.find(c => c.id === contactId);
-        if (contact) {
-          if (!acc[contact.listId]) {
-            acc[contact.listId] = [];
+      const contactsByList = contactIds.reduce(
+        (acc, contactId) => {
+          const contact = allContacts.find((c) => c.id === contactId);
+          if (contact) {
+            if (!acc[contact.listId]) {
+              acc[contact.listId] = [];
+            }
+            acc[contact.listId].push(contactId);
           }
-          acc[contact.listId].push(contactId);
-        }
-        return acc;
-      }, {} as Record<string, string[]>);
-      
+          return acc;
+        },
+        {} as Record<string, string[]>,
+      );
+
       // Enrich (summarize), then generate emails for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
         await enrichContactsInList(listId, contactIdsInList);
         await generateEmails(listId, contactIdsInList);
       }
-      
+
       toast.success(`${contactIds.length} emails generated using API service`);
     } catch (error) {
       console.error('Failed to generate emails:', error);
-      setError(error.message);
+      setError(error instanceof Error ? error.message : 'Failed to generate emails');
       toast.error('Failed to generate emails');
       throw new Error('Failed to generate emails');
     } finally {
@@ -86,47 +97,48 @@ const AllContactsView: React.FC = () => {
   // @TODO repeated in ContactsView.tsx
   const handleEnrichContacts = async (contactIds: string[]) => {
     if (contactIds.length === 0) return;
-   
+
     setIsEnrichingContacts(true);
     setError(null);
-    
+
     try {
       // Group contacts by their list ID for batch enrichment
-      const contactsByList = contactIds.reduce((acc, contactId) => {
-        const contact = allContacts.find(c => c.id === contactId);
-        if (contact) {
-          if (!acc[contact.listId]) {
-            acc[contact.listId] = [];
+      const contactsByList = contactIds.reduce(
+        (acc, contactId) => {
+          const contact = allContacts.find((c) => c.id === contactId);
+          if (contact) {
+            if (!acc[contact.listId]) {
+              acc[contact.listId] = [];
+            }
+            acc[contact.listId].push(contactId);
           }
-          acc[contact.listId].push(contactId);
-        }
-        return acc;
-      }, {} as Record<string, string[]>);
-      
+          return acc;
+        },
+        {} as Record<string, string[]>,
+      );
+
       // Enrich contacts for each list
       for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
         await enrichContactsInList(listId, contactIdsInList);
       }
-      
+
       toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
     } catch (error) {
       console.error('Failed to enrich contacts:', error);
-      setError(error.message);
+      setError(error instanceof Error ? error.message : 'Failed to enrich contacts');
       toast.error('Failed to enrich contacts');
     } finally {
       setIsEnrichingContacts(false);
     }
   };
-  
+
   return (
     <AppLayout>
       <div className="mb-6">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-2xl font-semibold">All Contacts</h1>
-            <p className="text-gray-600 mt-1">
-              View and manage contacts from all your lists
-            </p>
+            <p className="text-gray-600 mt-1">View and manage contacts from all your lists</p>
           </div>
           <Link to="/lists">
             <Button variant="outline" leftIcon={<List size={16} />}>
@@ -134,7 +146,7 @@ const AllContactsView: React.FC = () => {
             </Button>
           </Link>
         </div>
-        
+
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="bg-white p-6 rounded-lg border shadow-sm">
@@ -149,7 +161,7 @@ const AllContactsView: React.FC = () => {
               across {totalLists} {totalLists === 1 ? 'list' : 'lists'}
             </p>
           </div>
-          
+
           <div className="bg-white p-6 rounded-lg border shadow-sm">
             <div className="flex items-center mb-4">
               <div className="bg-primary/10 p-2 rounded-full mr-3">
@@ -162,7 +174,7 @@ const AllContactsView: React.FC = () => {
               View all lists
             </Link>
           </div>
-          
+
           <div className="bg-white p-6 rounded-lg border shadow-sm">
             <div className="flex items-center mb-4">
               <div className="bg-warning/10 p-2 rounded-full mr-3">
@@ -171,24 +183,21 @@ const AllContactsView: React.FC = () => {
               <h2 className="font-medium">Potential Duplicates</h2>
             </div>
             <p className="text-3xl font-semibold">{duplicateStats.totalGroups}</p>
-            <p className="text-sm text-gray-500 mt-1">
-              {duplicateStats.totalDuplicates} contacts affected
-            </p>
-          </div>   
-        
+            <p className="text-sm text-gray-500 mt-1">{duplicateStats.totalDuplicates} contacts affected</p>
+          </div>
         </div>
-        
+
         {/* Duplicate Detection Panel */}
         {duplicateGroups.length > 0 && (
           <div className="mb-6">
-            <DuplicateContactsPanel 
+            <DuplicateContactsPanel
               duplicateGroups={duplicateGroups}
               isVisible={showDuplicates}
               onToggleVisibility={() => setShowDuplicates(!showDuplicates)}
             />
           </div>
         )}
-        
+
         {/* Email Generation Status */}
         {isGeneratingEmails && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -209,14 +218,13 @@ const AllContactsView: React.FC = () => {
               </div>
             </div>
             <p className="text-sm text-blue-600 mt-2 ml-8">
-              {generationSource === 'api' 
+              {generationSource === 'api'
                 ? 'Using external AI service for personalized email generation'
-                : 'Using local templates and processing'
-              }
+                : 'Using local templates and processing'}
             </p>
           </div>
         )}
-        
+
         {error && (
           <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg flex items-start">
             <AlertCircle className="text-error mr-3 mt-0.5 flex-shrink-0" size={18} />
@@ -226,23 +234,23 @@ const AllContactsView: React.FC = () => {
             </div>
           </div>
         )}
-        
+
         {/* Main Content */}
         {lists.length === 0 || totalContacts === 0 ? (
           <div className="bg-white rounded-lg border shadow-sm p-8 text-center">
             <Users size={40} className="mx-auto mb-3 text-gray-400" />
             <h3 className="text-lg font-medium mb-2">No contacts found</h3>
             <p className="text-gray-500 mb-4">
-              {lists.length === 0 ? 'Create a contact list and import contacts to get started' : 'Import contacts into a contact list to get started'}
+              {lists.length === 0
+                ? 'Create a contact list and import contacts to get started'
+                : 'Import contacts into a contact list to get started'}
             </p>
             <Link to="/lists">
-              <Button leftIcon={<Plus size={16} />}>
-                Create Your First List
-              </Button>
+              <Button leftIcon={<Plus size={16} />}>Create Your First List</Button>
             </Link>
           </div>
         ) : (
-          <ContactsDataGrid 
+          <ContactsDataGrid
             contacts={allContacts}
             onGenerateEmails={handleGenerateEmails}
             onEnrichContacts={handleEnrichContacts}

@@ -7,6 +7,7 @@ import ImportContacts from '../components/contacts/ImportContacts';
 import ContactsDataGrid from '../components/contacts/ContactsDataGrid';
 import toast from 'react-hot-toast';
 import { Contact } from '../types';
+import { useAuth } from '@clerk/clerk-react';
 
 const ContactsView: React.FC = () => {
   const { listId } = useParams<{ listId: string }>();
@@ -16,7 +17,22 @@ const ContactsView: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [generationSource, setGenerationSource] = useState<'api' | 'local' | null>(null);
 
-  const { getList, generateEmails, enrichContactsInList, deleteContacts, lists, getUserProfile, getUserCompanyProfile } = useContactStore();
+  const { getToken } = useAuth();
+  const {
+    getList,
+    generateEmails,
+    enrichContactsInList,
+    deleteContacts,
+    lists,
+    getUserProfile,
+    getUserCompanyProfile,
+    setTokenGetter,
+  } = useContactStore();
+
+  // Set the token getter in the store
+  useEffect(() => {
+    setTokenGetter(getToken);
+  }, [getToken, setTokenGetter]);
 
   const list = listId ? getList(listId) : null;
 
@@ -43,7 +59,7 @@ const ContactsView: React.FC = () => {
 
   useEffect(() => {
     if (userProfile.length === 0 || userCompanyProfile.length === 0) {
-      setError("Please first set up your profile in Settings");
+      setError('Please first set up your profile in Settings');
     }
   }, [userProfile.length, userCompanyProfile.length]);
 
@@ -65,7 +81,7 @@ const ContactsView: React.FC = () => {
       navigate(`/emails/${list.id}`);
     } catch (error) {
       console.error('Failed to generate emails:', error);
-      setError(error.message);
+      setError(error instanceof Error ? error.message : 'Failed to generate emails');
       toast.error('Failed to generate emails');
       throw new Error('Failed to generate emails');
     } finally {
@@ -105,7 +121,7 @@ const ContactsView: React.FC = () => {
       toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
     } catch (error) {
       console.error('Failed to enrich contacts:', error);
-      setError(error.message);
+      setError(error instanceof Error ? error.message : 'Failed to enrich contacts');
       toast.error('Failed to enrich contacts');
     } finally {
       setIsEnrichingContacts(false);
@@ -166,7 +182,11 @@ const ContactsView: React.FC = () => {
           {list.contacts.length === 0 ? (
             // if empty list, show import contacts module
             <div className="w-full md:w-2/3">
-              <ImportContacts listId={list.id} onSuccess={() => console.log('Contacts successfully imported')} isProfileIncomplete={userProfile.length === 0 || userCompanyProfile.length === 0} />
+              <ImportContacts
+                listId={list.id}
+                onSuccess={() => console.log('Contacts successfully imported')}
+                isProfileIncomplete={userProfile.length === 0 || userCompanyProfile.length === 0}
+              />
             </div>
           ) : (
             // if not empty list, show contacts data grid

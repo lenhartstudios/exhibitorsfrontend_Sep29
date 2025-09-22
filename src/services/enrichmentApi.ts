@@ -1,15 +1,15 @@
 import { Contact, EnrichContactApiResponse } from '../types';
 
-const SUMMARIZE_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/website/summarize';
+const SUMMARIZE_API_ENDPOINT = 'https://api-staging.exhibitors.ai/api/v1/website/summarize';
 
 /**
  * Enrich a contact with research based on user's email address
  */
-export async function enrichContact(contact: Contact): Promise<EnrichContactApiResponse> {
+export async function enrichContact(contact: Contact, token?: string): Promise<EnrichContactApiResponse> {
   console.log('##### Researching contact #####', Object.entries(contact));
 
   try {
-    const research = await generateResearch(contact);
+    const research = await generateResearch(contact, token);
 
     console.log('##### Research generated #####', research);
 
@@ -17,6 +17,7 @@ export async function enrichContact(contact: Contact): Promise<EnrichContactApiR
       contactId: contact.id,
       research,
     };
+
     // enrichedNote: generateEnrichedNote(contact, userProfile, userCompanyProfile),
     // };
 
@@ -34,21 +35,33 @@ export async function enrichContact(contact: Contact): Promise<EnrichContactApiR
 /**
  * Generate comprehensive research for a contact
  */
-async function generateResearch(contact: Contact): Promise<string> {
+async function generateResearch(contact: Contact, token?: string): Promise<string> {
   const url = contact.email.split('@')[1];
   // Use browser cache (localStorage) for research summaries
   const cacheKey = `researchCache:${url}`;
   const cached = typeof window !== 'undefined' ? window.localStorage.getItem(cacheKey) : null;
   if (cached) {
     console.log('Using cached research for:', url);
-    return cached;
+    try {
+      const cachedData = JSON.parse(cached);
+      return cachedData.summary || cachedData; // Handle both old string format and new object format
+    } catch {
+      // If parsing fails, return the cached string directly (backward compatibility)
+      return cached;
+    }
   }
 
   const formData = new FormData();
   formData.append('url', url);
 
+  const headers: HeadersInit = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
   const response = await fetch(SUMMARIZE_API_ENDPOINT, {
     method: 'POST',
+    headers,
     body: formData,
   });
 
@@ -75,20 +88,21 @@ async function generateResearch(contact: Contact): Promise<string> {
 
   console.log('Summarize API Response:', data);
 
-  // // Validate that we received a valid summary body
-  // if (!data.data?.summary) {
-  //   console.error('Invalid Summarize API Response:', {
-  //     received: data,
-  //   });
-  //   // throw new Error('API returned an invalid response: Missing summary');
-  //   return '';
-  // }
+  // Validate that we received a valid summary body
+  // Handle both nested (data.summary) and direct (summary) response formats
+  const summary = data.data?.summary || data.summary;
+  if (!summary) {
+    console.error('Invalid Summarize API Response:', {
+      received: data,
+    });
+    throw new Error('API returned an invalid response: Missing summary');
+  }
 
   console.log('Summarize API Success:', {
-    summary: data.summary,
-    aboutUs: data.aboutUs,
-    meetTheTeam: data.meetTheTeam,
-    socials: Object.entries(data.socials)
+    summary: summary,
+    aboutUs: data.data?.aboutUs || data.aboutUs,
+    meetTheTeam: data.data?.meetTheTeam || data.meetTheTeam,
+    socials: Object.entries(data.data?.socials || data.socials || {})
       .map(([key, value]) => `${key}: ${value}`)
       .join(', '),
   });
@@ -104,7 +118,7 @@ async function generateResearch(contact: Contact): Promise<string> {
     }
   }
 
-  return data.summary;
+  return summary;
 }
 
 //   return `**MOCK RESEARCH DATA - Configure LLM API for real enrichment**

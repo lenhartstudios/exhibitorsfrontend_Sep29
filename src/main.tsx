@@ -4,31 +4,41 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import './index.css';
+import { ClerkProvider } from '@clerk/clerk-react';
+
+// Import ClerkJS Publishable Key
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+if (!PUBLISHABLE_KEY) {
+  throw new Error('Add your Clerk Publishable Key to the .env file');
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
-      <Toaster 
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: {
-            background: '#1E3A8A',
-            color: '#fff',
-          },
-          success: {
+      <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
+        <App />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3000,
             style: {
-              background: '#059669',
+              background: '#1E3A8A',
+              color: '#fff',
             },
-          },
-          error: {
-            style: {
-              background: '#DC2626',
+            success: {
+              style: {
+                background: '#059669',
+              },
             },
-          }
-        }}
-      />
+            error: {
+              style: {
+                background: '#DC2626',
+              },
+            },
+          }}
+        />
+      </ClerkProvider>
     </BrowserRouter>
-  </StrictMode>
+  </StrictMode>,
 );

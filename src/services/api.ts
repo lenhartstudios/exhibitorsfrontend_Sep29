@@ -1,31 +1,37 @@
 import { EmailGenerationParams, Contact, GenerateEmailApiResponse } from '../types';
 
-const GENERATE_EMAIL_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/emails/generate';
-const NORMALIZE_ROW_API_ENDPOINT = 'https://api.exhibitors.ai/api/v1/csv/normalize';
+const GENERATE_EMAIL_API_ENDPOINT = 'https://api-staging.exhibitors.ai/api/v1/emails/generate';
+const NORMALIZE_ROW_API_ENDPOINT = 'https://api-staging.exhibitors.ai/api/v1/csv/normalize';
 
 /**
  * Normalize contact data fields
  */
-export async function normalizeContact(contact: Contact): Promise<Contact> {
+export async function normalizeContact(contact: Contact, token?: string): Promise<Contact> {
   console.log('+++++ Normalizing contact: +++++', Object.entries(contact));
 
   const contactId = contact.id;
-  const headers: string[] = [];
+  const csvHeaders: string[] = [];
   const row: string[] = [];
 
   for (const [key, value] of Object.entries(contact)) {
     if (key === 'id') continue; // skip the id field
-    headers.push(key);
+    csvHeaders.push(key);
     row.push(value);
   }
 
   // Create FormData
   const formData = new FormData();
-  formData.append('headers', headers.join(','));
+  formData.append('headers', csvHeaders.join(','));
   formData.append('row', row.join(','));
+
+  const headers: HeadersInit = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
 
   const response = await fetch(NORMALIZE_ROW_API_ENDPOINT, {
     method: 'POST',
+    headers,
     body: formData, // Send as FormData instead of JSON
   });
 
@@ -50,7 +56,8 @@ export async function normalizeContact(contact: Contact): Promise<Contact> {
 /**
  * Generate an email using the Exhibitors AI API
  */
-export async function generateEmail(params: EmailGenerationParams): Promise<GenerateEmailApiResponse> {
+// export async function generateEmail(params: EmailGenerationParams, token?: string): Promise<GenerateEmailApiResponse> {
+export async function generateEmail(params: EmailGenerationParams, token?: string): Promise<GenerateEmailApiResponse> {
   console.log('@@@@@ Generating email: @@@@@');
   console.log('API Configuration:', {
     endpoint: GENERATE_EMAIL_API_ENDPOINT,
@@ -97,8 +104,14 @@ export async function generateEmail(params: EmailGenerationParams): Promise<Gene
       }
     });
 
+    const headers: HeadersInit = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(GENERATE_EMAIL_API_ENDPOINT, {
       method: 'POST',
+      headers,
       body: formData,
     });
 
