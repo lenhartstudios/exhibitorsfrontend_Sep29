@@ -17,23 +17,26 @@ interface EmailsCardViewProps {
 const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
   const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
-  
+
   const handleCopy = (emailContent: string, contactId: string) => {
     navigator.clipboard.writeText(emailContent);
     setCopiedEmailId(contactId);
-    
+
     setTimeout(() => {
       setCopiedEmailId(null);
     }, 2000);
   };
-  
-  const selectedEmailData = selectedEmailId ? emailsData.find(item => item.contactId === selectedEmailId) : null;
-  
+
+  const selectedEmailData = selectedEmailId ? emailsData.find((item) => item.contactId === selectedEmailId) : null;
+
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {emailsData.map(({ contactId, emailData, contact, listInfo }) => (
-          <div key={contactId} className="bg-white rounded-lg border shadow-sm overflow-hidden transition-all hover:shadow-md">
+          <div
+            key={contactId}
+            className="bg-white rounded-lg border shadow-sm overflow-hidden transition-all hover:shadow-md"
+          >
             {/* Header */}
             <div className="p-4 border-b bg-gray-50">
               <div className="flex justify-between items-start mb-2">
@@ -48,7 +51,7 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Contact Details */}
               <div className="space-y-1">
                 {emailData.parameters?.prospectCompany && emailData.parameters.prospectCompany !== '' && (
@@ -65,7 +68,7 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
                 )}
                 {listInfo && (
                   <div className="flex items-center text-sm">
-                    <Link 
+                    <Link
                       to={`/emails/${listInfo.id}`}
                       className="text-primary hover:text-primary/80 flex items-center truncate"
                     >
@@ -76,7 +79,7 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
                 )}
               </div>
             </div>
-            
+
             {/* Email Preview */}
             <div className="p-4">
               <div className="h-32 overflow-hidden relative">
@@ -87,7 +90,7 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
                 <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>
               </div>
             </div>
-            
+
             {/* Footer */}
             <div className="p-4 border-t bg-gray-50">
               <div className="flex items-center justify-between mb-3">
@@ -95,11 +98,9 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
                   <Calendar size={12} className="mr-1" />
                   {new Date(emailData.lastGeneratedAt).toLocaleDateString()}
                 </div>
-                <div className="text-xs text-gray-500">
-                  {new Date(emailData.lastGeneratedAt).toLocaleTimeString()}
-                </div>
+                <div className="text-xs text-gray-500">{new Date(emailData.lastGeneratedAt).toLocaleTimeString()}</div>
               </div>
-              
+
               <div className="flex space-x-2">
                 <Button
                   variant="outline"
@@ -124,7 +125,7 @@ const EmailsCardView: React.FC<EmailsCardViewProps> = ({ emailsData }) => {
           </div>
         ))}
       </div>
-      
+
       {/* Email Editor Modal */}
       {selectedEmailData && selectedEmailData.contact && (
         <EmailEditor

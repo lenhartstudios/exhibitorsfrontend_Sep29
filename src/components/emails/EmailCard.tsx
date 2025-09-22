@@ -13,19 +13,19 @@ interface EmailCardProps {
 const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData, parameters }) => {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  
+
   const handleCopy = () => {
     navigator.clipboard.writeText(emailData.emailContent.data.body);
     setIsCopied(true);
-    
+
     setTimeout(() => {
       setIsCopied(false);
     }, 2000);
   };
-  
+
   // Determine generation source (for now, assume API since we're using external service)
   const generationSource = 'api'; // This could be determined from emailData.parameters or other metadata
-  
+
   return (
     <>
       <div className="bg-white rounded-lg border shadow-sm overflow-hidden transition-all hover:shadow-md">
@@ -46,27 +46,23 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData, parameters })
                   </div>
                 )}
               </div>
-              <div className="text-xs text-gray-500">
-                {new Date(emailData.lastGeneratedAt).toLocaleDateString()}
-              </div>
+              <div className="text-xs text-gray-500">{new Date(emailData.lastGeneratedAt).toLocaleDateString()}</div>
             </div>
           </div>
-          <div className="text-sm text-gray-600 mt-1">
-            {parameters.prospectEmail}
-          </div>
+          <div className="text-sm text-gray-600 mt-1">{parameters.prospectEmail}</div>
         </div>
-        
+
         <div className="p-4">
           <div className="h-32 overflow-hidden relative">
             <pre className="whitespace-pre-wrap font-sans text-sm">
               {emailData.emailContent.data.body.substring(0, 250)}
               {emailData.emailContent.data.body.length > 250 && '...'}
             </pre>
-            
+
             <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>
           </div>
         </div>
-        
+
         <div className="flex p-3 border-t bg-gray-50">
           <Button
             variant="outline"
@@ -88,14 +84,8 @@ const EmailCard: React.FC<EmailCardProps> = ({ contact, emailData, parameters })
           </Button>
         </div>
       </div>
-      
-      {isEditorOpen && (
-        <EmailEditor
-          contact={contact}
-          emailData={emailData}
-          onClose={() => setIsEditorOpen(false)}
-        />
-      )}
+
+      {isEditorOpen && <EmailEditor contact={contact} emailData={emailData} onClose={() => setIsEditorOpen(false)} />}
     </>
   );
 };

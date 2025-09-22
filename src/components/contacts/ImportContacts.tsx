@@ -14,7 +14,11 @@ interface ImportContactsProps {
   isProfileIncomplete: boolean;
 }
 
-const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isProfileIncomplete: isProfileInComplete }) => {
+const ImportContacts: React.FC<ImportContactsProps> = ({
+  listId,
+  onSuccess,
+  isProfileIncomplete: isProfileInComplete,
+}) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -65,7 +69,7 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isPr
         }
       }
 
-      while (normalizeRetryQueue.length > 0) { 
+      while (normalizeRetryQueue.length > 0) {
         const retryItem = normalizeRetryQueue.shift();
         if (!retryItem) continue;
         const [contact, retriesLeft] = retryItem;
@@ -148,7 +152,9 @@ const ImportContacts: React.FC<ImportContactsProps> = ({ listId, onSuccess, isPr
               <Button variant="outline" onClick={() => setFile(null)}>
                 Remove
               </Button>
-              <Button disabled={isProfileInComplete} onClick={handleImport}>Import Contacts</Button>
+              <Button disabled={isProfileInComplete} onClick={handleImport}>
+                Import Contacts
+              </Button>
             </div>
           </div>
         ) : (
