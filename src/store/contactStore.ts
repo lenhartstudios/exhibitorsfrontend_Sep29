@@ -175,9 +175,23 @@ export const useContactStore = create<ContactState>()(
       },
 
       deleteList: (id) => {
-        set((state) => ({
-          lists: state.lists.filter((list) => list.id !== id),
-        }));
+        set((state) => {
+          // Find the list to get all contact IDs
+          const listToDelete = state.lists.find((list) => list.id === id);
+
+          // Remove emails for all contacts in the deleted list
+          const updatedEmails = { ...state.emails };
+          if (listToDelete) {
+            listToDelete.contacts.forEach((contact) => {
+              delete updatedEmails[contact.id];
+            });
+          }
+
+          return {
+            lists: state.lists.filter((list) => list.id !== id),
+            emails: updatedEmails,
+          };
+        });
       },
 
       getList: (id) => {
@@ -215,35 +229,51 @@ export const useContactStore = create<ContactState>()(
       },
 
       deleteContact: (listId, contactId) => {
-        set((state) => ({
-          lists: state.lists.map((list) => {
-            if (list.id === listId) {
-              return {
-                ...list,
-                contacts: list.contacts.filter((contact) => contact.id !== contactId),
-              };
-            }
-            return list;
-          }),
-        }));
+        set((state) => {
+          // Remove email for the deleted contact
+          const updatedEmails = { ...state.emails };
+          delete updatedEmails[contactId];
+
+          return {
+            lists: state.lists.map((list) => {
+              if (list.id === listId) {
+                return {
+                  ...list,
+                  contacts: list.contacts.filter((contact) => contact.id !== contactId),
+                };
+              }
+              return list;
+            }),
+            emails: updatedEmails,
+          };
+        });
       },
 
       deleteContacts: (listId, contactIds) => {
-        set((state) => ({
-          lists: state.lists.map((list) => {
-            if (list.id === listId) {
-              return {
-                ...list,
-                contacts: (() => {
-                  if (!contactIds || contactIds.length === 0) return list.contacts;
-                  const idSet = new Set(contactIds);
-                  return list.contacts.filter((contact) => !idSet.has(contact.id));
-                })(),
-              };
-            }
-            return list;
-          }),
-        }));
+        set((state) => {
+          // Remove emails for all deleted contacts
+          const updatedEmails = { ...state.emails };
+          contactIds.forEach((contactId) => {
+            delete updatedEmails[contactId];
+          });
+
+          return {
+            lists: state.lists.map((list) => {
+              if (list.id === listId) {
+                return {
+                  ...list,
+                  contacts: (() => {
+                    if (!contactIds || contactIds.length === 0) return list.contacts;
+                    const idSet = new Set(contactIds);
+                    return list.contacts.filter((contact) => !idSet.has(contact.id));
+                  })(),
+                };
+              }
+              return list;
+            }),
+            emails: updatedEmails,
+          };
+        });
       },
 
       mergeContacts: (primaryContactId, duplicateContactIds) => {
@@ -367,7 +397,7 @@ export const useContactStore = create<ContactState>()(
       },
 
       enrichContactsInList: async (listId, contactIds) => {
-        const { lists, userCompanyProfile, userProfile, getToken } = get();
+        const { lists, generationProfiles, getToken } = get();
 
         if (!getToken) {
           throw new Error('Authentication token getter not set. Please ensure you are logged in.');
@@ -375,12 +405,17 @@ export const useContactStore = create<ContactState>()(
 
         const apiService = createAuthenticatedApiService(getToken);
 
-        // Add validation for user profiles
-        if (!userProfile.trim()) {
+        // Add validation for generation profiles
+        if (!generationProfiles || generationProfiles.length === 0) {
+          throw new Error('Please create a generation profile in Settings before enriching contacts');
+        }
+
+        const defaultProfile = generationProfiles[0];
+        if (!defaultProfile.userName?.trim() || !defaultProfile.userJobTitle?.trim()) {
           throw new Error('Please set up your personal profile in Settings before enriching contacts');
         }
 
-        if (!userCompanyProfile.trim()) {
+        if (!defaultProfile.userCompanyProfile?.trim()) {
           throw new Error('Please set up your company profile in Settings before enriching contacts');
         }
 
@@ -542,10 +577,12 @@ export const useContactStore = create<ContactState>()(
           const emailContent = await apiService.generateEmail(params);
 
           const generatedEmail: GeneratedEmail = {
-            contactId: contact.id,
-            emailContent,
-            lastGeneratedAt: new Date().toISOString(),
-            parameters: params,
+            data: {
+              contactId: contact.id,
+              emailContent,
+              lastGeneratedAt: new Date().toISOString(),
+              parameters: params,
+            },
           };
 
           return generatedEmail;

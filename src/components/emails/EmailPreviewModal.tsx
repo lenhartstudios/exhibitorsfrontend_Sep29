@@ -23,7 +23,7 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
   selectedContactsCount,
   onContinue,
   onCancel,
-  onAdjustSettings
+  onAdjustSettings,
 }) => {
   if (!isOpen) return null;
 
@@ -39,7 +39,7 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
             <X size={20} />
           </button>
         </div>
-        
+
         <div className="flex-1 overflow-auto p-6">
           {isGenerating ? (
             <div className="flex flex-col items-center justify-center h-64">
@@ -86,11 +86,13 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
                 <div className="bg-white border rounded-lg p-6 shadow-sm">
                   <div className="mb-4 pb-4 border-b">
                     <div className="text-sm text-gray-500 mb-1">Subject:</div>
-                    <div className="font-medium">{emailData.emailContent.data.subject || 'No subject generated'}</div>
+                    <div className="font-medium">
+                      {emailData.data.emailContent.data.subject || 'No subject generated'}
+                    </div>
                   </div>
                   <div className="prose max-w-none">
                     <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
-                      {emailData.emailContent.data.body}
+                      {emailData.data.emailContent.data.body}
                     </pre>
                   </div>
                 </div>
@@ -103,8 +105,8 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
                   <span className="font-medium text-blue-900">Preview Generated Successfully</span>
                 </div>
                 <p className="text-sm text-blue-800">
-                  This email was generated using your current settings. If you're satisfied with the result, 
-                  click "Continue" to generate emails for all {selectedContactsCount} selected contacts.
+                  This email was generated using your current settings. If you're satisfied with the result, click
+                  "Continue" to generate emails for all {selectedContactsCount} selected contacts.
                 </p>
               </div>
             </div>
@@ -115,15 +117,11 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
             </div>
           )}
         </div>
-        
+
         {/* Actions */}
         <div className="border-t p-4 flex justify-between items-center">
           <div className="text-sm text-gray-600">
-            {selectedContactsCount > 1 && (
-              <>
-                Preview for 1 of {selectedContactsCount} selected contacts
-              </>
-            )}
+            {selectedContactsCount > 1 && <>Preview for 1 of {selectedContactsCount} selected contacts</>}
           </div>
           <div className="flex space-x-3">
             <Button
@@ -134,22 +132,11 @@ const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
             >
               Adjust Settings
             </Button>
-            <Button
-              variant="outline"
-              onClick={onCancel}
-              disabled={isGenerating}
-            >
+            <Button variant="outline" onClick={onCancel} disabled={isGenerating}>
               Cancel
             </Button>
-            <Button
-              onClick={onContinue}
-              disabled={isGenerating || !emailData}
-              leftIcon={<CheckCircle size={16} />}
-            >
-              {selectedContactsCount > 1 
-                ? `Continue & Generate ${selectedContactsCount - 1} More`
-                : 'Complete'
-              }
+            <Button onClick={onContinue} disabled={isGenerating || !emailData} leftIcon={<CheckCircle size={16} />}>
+              {selectedContactsCount > 1 ? `Continue & Generate ${selectedContactsCount - 1} More` : 'Complete'}
             </Button>
           </div>
         </div>

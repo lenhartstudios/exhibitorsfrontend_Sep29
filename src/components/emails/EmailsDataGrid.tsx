@@ -56,21 +56,21 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({ emailsData, sortField, 
     const selectedData = emailsData.filter((item) => selectedRows.has(item.contactId));
 
     const exportData = selectedData.map((item) => ({
-      'Contact Name': item.emailData.data.parameters.prospectName,
-      Email: item.emailData.data.parameters.prospectEmail,
-      Company: item.emailData.data.parameters.prospectCompany,
-      Role: item.emailData.data.parameters.prospectRole,
-      Profile: item.emailData.data.parameters.prospectProfile,
-      Notes: item.emailData.data.parameters.prospectNotes,
-      'Generated Date': new Date(item.emailData.data.lastGeneratedAt).toLocaleDateString(),
-      // 'Email Subject': item.emailData.data.emailContent.data.subject,
-      'Email Body': item.emailData.data.emailContent.data.body,
-      // 'User Company Profile': item.emailData.data.parameters.userCompanyProfile,
-      // 'User Profile': item.emailData.data.parameters.userProfile,
-      // 'Tradeshow Name': item.emailData.data.parameters.tradeshowName,
-      // 'Tone': item.emailData.data.parameters.tone || 'N/A',
-      // 'Phrases to Include': item.emailData.data.parameters.phrasesToInclude?.join(', ') || 'N/A',
-      // 'Phrases to Exclude': item.emailData.data.parameters.phrasesToExclude?.join(', ') || 'N/A'
+      'Contact Name': item.emailData.data?.parameters?.prospectName || 'N/A',
+      Email: item.emailData.data?.parameters?.prospectEmail || 'N/A',
+      Company: item.emailData.data?.parameters?.prospectCompany || 'N/A',
+      Role: item.emailData.data?.parameters?.prospectRole || 'N/A',
+      Profile: item.emailData.data?.parameters?.prospectProfile || 'N/A',
+      Notes: item.emailData.data?.parameters?.prospectNotes || 'N/A',
+      'Generated Date': new Date(item.emailData.data?.lastGeneratedAt || Date.now()).toLocaleDateString(),
+      // 'Email Subject': item.emailData.data?.emailContent?.data?.subject,
+      'Email Body': item.emailData.data?.emailContent?.data?.body || 'N/A',
+      // 'User Company Profile': item.emailData.data?.parameters?.userCompanyProfile,
+      // 'User Profile': item.emailData.data?.parameters?.userProfile,
+      // 'Tradeshow Name': item.emailData.data?.parameters?.tradeshowName,
+      // 'Tone': item.emailData.data?.parameters?.tone || 'N/A',
+      // 'Phrases to Include': item.emailData.data?.parameters?.phrasesToInclude?.join(', ') || 'N/A',
+      // 'Phrases to Exclude': item.emailData.data?.parameters?.phrasesToExclude?.join(', ') || 'N/A'
     }));
 
     const ws = XLSX.utils.json_to_sheet(exportData);
@@ -88,7 +88,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({ emailsData, sortField, 
     // ws['!cols'] = colWidths;
 
     const listName = emailsData[0].listInfo?.name || 'contact-emails-export';
-    const tradeshowName = emailsData[0].emailData.data.parameters.tradeshowName;
+    const tradeshowName = emailsData[0].emailData.data?.parameters?.tradeshowName || 'unknown-tradeshow';
 
     XLSX.writeFile(
       wb,
@@ -182,12 +182,15 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({ emailsData, sortField, 
                   </td>
                   <td className="px-4 py-3">
                     <div>
-                      <div className="font-medium text-gray-900">{emailData.data.parameters.prospectName}</div>
-                      <div className="text-sm text-gray-500">{emailData.data.parameters.prospectEmail}</div>
+                      <div className="font-medium text-gray-900">
+                        {emailData.data?.parameters?.prospectName || 'N/A'}
+                      </div>
+                      <div className="text-sm text-gray-500">{emailData.data?.parameters?.prospectEmail || 'N/A'}</div>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-900">
-                    {emailData.data.parameters.prospectCompany === '' ? (
+                    {emailData.data?.parameters?.prospectCompany === '' ||
+                    !emailData.data?.parameters?.prospectCompany ? (
                       <span className="text-gray-400 italic">No company provided</span>
                     ) : (
                       emailData.data.parameters.prospectCompany
@@ -208,18 +211,22 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({ emailsData, sortField, 
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-900 max-w-xs">
                     <div className="truncate">
-                      {emailData.data.emailContent.data.body
+                      {emailData.data?.emailContent?.data?.body
                         ? `${emailData.data.emailContent.data.body.substring(0, 100)}...`
-                        : ''}
+                        : 'No email content available'}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-500">
                     <div className="flex items-center">
                       <Globe size={12} className="text-green-600 mr-1" />
-                      {new Date(emailData.data.lastGeneratedAt).toLocaleDateString()}
+                      {emailData.data?.lastGeneratedAt
+                        ? new Date(emailData.data.lastGeneratedAt).toLocaleDateString()
+                        : 'N/A'}
                     </div>
                     <div className="text-xs text-gray-400">
-                      {new Date(emailData.data.lastGeneratedAt).toLocaleTimeString()}
+                      {emailData.data?.lastGeneratedAt
+                        ? new Date(emailData.data.lastGeneratedAt).toLocaleTimeString()
+                        : 'N/A'}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm">
@@ -228,7 +235,7 @@ const EmailsDataGrid: React.FC<EmailsDataGridProps> = ({ emailsData, sortField, 
                         variant="outline"
                         size="sm"
                         leftIcon={copiedEmailId === contactId ? <CheckCircle size={14} /> : <Copy size={14} />}
-                        onClick={() => handleCopy(emailData.data.emailContent.data.body, contactId)}
+                        onClick={() => handleCopy(emailData.data?.emailContent?.data?.body || '', contactId)}
                       >
                         {copiedEmailId === contactId ? 'Copied!' : 'Copy'}
                       </Button>

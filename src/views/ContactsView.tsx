@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Mail, AlertCircle, Globe, Server } from 'lucide-react';
+import { ArrowLeft, AlertCircle, Globe, Server } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import { useContactStore } from '../store/contactStore';
 import ImportContacts from '../components/contacts/ImportContacts';
@@ -39,8 +39,6 @@ const ContactsView: React.FC = () => {
     enrichContactsInList,
     deleteContacts,
     lists,
-    getUserProfile,
-    getUserCompanyProfile,
     generationProfiles,
     setTokenGetter,
   } = useContactStore();
@@ -70,8 +68,14 @@ const ContactsView: React.FC = () => {
     }
   }, [listId, list, navigate]);
 
-  const userProfile = getUserProfile();
-  const userCompanyProfile = getUserCompanyProfile();
+  const selectedProfile = selectedGenerationProfile
+    ? generationProfiles.find((p) => p.id === selectedGenerationProfile)
+    : generationProfiles[0];
+  const isProfileIncomplete =
+    !selectedProfile ||
+    !selectedProfile.userName.trim() ||
+    !selectedProfile.userJobTitle.trim() ||
+    !selectedProfile.userCompanyProfile.trim();
 
   useEffect(() => {
     if (userProfile.length === 0 || userCompanyProfile.length === 0) {
@@ -113,7 +117,7 @@ const ContactsView: React.FC = () => {
       setPreviewEmail(previewEmailData);
     } catch (error) {
       console.error('Failed to generate preview email:', error);
-      setError(error.message);
+      setError(error instanceof Error ? error.message : 'Failed to generate preview email');
       toast.error('Failed to generate preview email');
       setShowPreviewModal(false);
     } finally {
@@ -135,7 +139,7 @@ const ContactsView: React.FC = () => {
         // Store the preview email in the main emails store
         if (previewEmail && previewContact) {
           // Save the preview email to the store
-          const { emails, updateEmailParams } = useContactStore.getState();
+          const { emails } = useContactStore.getState();
           useContactStore.setState({
             emails: {
               ...emails,
@@ -300,7 +304,7 @@ const ContactsView: React.FC = () => {
               <ImportContacts
                 listId={list.id}
                 onSuccess={() => console.log('Contacts successfully imported')}
-                isProfileIncomplete={userProfile.length === 0 || userCompanyProfile.length === 0}
+                isProfileIncomplete={isProfileIncomplete}
               />
             </div>
           ) : (
