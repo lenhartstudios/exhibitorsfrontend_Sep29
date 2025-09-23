@@ -899,13 +899,19 @@ export const useContactStore = create<ContactState>()(
       },
 
       scrapeCompanyFromUrl: async (url: string) => {
+        // Import Open AI key
+        const OPEN_AI_KEY = import.meta.env.VITE_OPEN_AI_KEY;
+
+        if (!OPEN_AI_KEY) {
+          throw new Error('Add your Open AI Key to the .env file, ex: VITE_OPEN_AI_KEY=abcdefghi');
+        }
+
         try {
           const response = await fetch('https://api.openai.com/v1/chat/completions', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              Authorization:
-                'Bearer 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',
+              Authorization: `Bearer ${OPEN_AI_KEY}`,
             },
             body: JSON.stringify({
               model: 'gpt-4o-mini',
