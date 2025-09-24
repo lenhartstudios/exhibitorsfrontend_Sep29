@@ -78,10 +78,10 @@ const ContactsView: React.FC = () => {
     !selectedProfile.userCompanyProfile.trim();
 
   useEffect(() => {
-    if (userProfile.length === 0 || userCompanyProfile.length === 0) {
+    if (isProfileIncomplete) {
       setError('Please first set up your profile in Settings');
     }
-  }, [selectedGenerationProfile, generationProfiles]);
+  }, [selectedGenerationProfile, generationProfiles, isProfileIncomplete]);
 
   if (!list) return null;
 

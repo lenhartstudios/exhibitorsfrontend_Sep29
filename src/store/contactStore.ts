@@ -9,8 +9,6 @@ interface ContactState {
   lists: ContactList[];
   emails: Record<string, GeneratedEmail>;
   ignoredDuplicates: Set<string>; // Store ignored duplicate group IDs
-  userCompanyProfile: string;
-  userProfile: string;
   userCallToAction: string;
   userCalendarLink: string;
   greetings: Array<{ id: string; name: string; content: string }>;
@@ -63,12 +61,6 @@ interface ContactState {
   updateEmailParams: (contactId: string, params: Partial<EmailGenerationParams>) => void;
   regenerateEmail: (contactId: string) => Promise<void>;
 
-  // User profile actions
-  getUserProfile: () => string;
-  getUserCompanyProfile: () => string;
-  setUserProfile: (profile: string) => void;
-  setUserCompanyProfile: (profile: string) => void;
-
   // Greeting actions
   addGreeting: (name: string, content: string) => void;
   updateGreeting: (id: string, name: string, content: string) => void;
@@ -109,8 +101,6 @@ export const useContactStore = create<ContactState>()(
     (set, get) => ({
       lists: [],
       emails: {},
-      userCompanyProfile: '',
-      userProfile: '',
       userCallToAction: '',
       userCalendarLink: '',
       ignoredDuplicates: new Set(),
@@ -587,7 +577,9 @@ export const useContactStore = create<ContactState>()(
 
           return generatedEmail;
         } catch (error) {
-          console.error(`Failed to generate preview email for ${contact.name}: ${error.message}`);
+          console.error(
+            `Failed to generate preview email for ${contact.name}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          );
           throw error;
         }
       },
@@ -791,22 +783,6 @@ export const useContactStore = create<ContactState>()(
         }
       },
 
-      getUserProfile: () => {
-        return get().userProfile;
-      },
-
-      getUserCompanyProfile: () => {
-        return get().userCompanyProfile;
-      },
-
-      setUserProfile: (profile) => {
-        set({ userProfile: profile });
-      },
-
-      setUserCompanyProfile: (profile) => {
-        set({ userCompanyProfile: profile });
-      },
-
       setUserCallToAction: (cta: string) => {
         set({ userCallToAction: cta });
       },
@@ -945,7 +921,9 @@ export const useContactStore = create<ContactState>()(
           return data.choices[0]?.message?.content || 'Unable to generate company description from the provided URL.';
         } catch (error) {
           console.error('Error scraping company information:', error);
-          throw new Error(`Failed to analyze company website: ${error.message}`);
+          throw new Error(
+            `Failed to analyze company website: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          );
         }
       },
     }),

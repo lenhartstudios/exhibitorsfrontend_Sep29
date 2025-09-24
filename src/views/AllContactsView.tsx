@@ -52,86 +52,86 @@ const AllContactsView: React.FC = () => {
   const totalContacts = allContacts.length;
   const totalLists = lists.length;
 
-  // @TODO repeated in AllContactsView.tsx
-  const handleGenerateEmails = async (contactIds: string[]) => {
-    if (contactIds.length === 0) return;
+  // // @TODO repeated in ContactsView.tsx
+  // const handleGenerateEmails = async (contactIds: string[]) => {
+  //   if (contactIds.length === 0) return;
 
-    setIsGeneratingEmails(true);
-    setError(null);
-    setGenerationSource('api');
+  //   setIsGeneratingEmails(true);
+  //   setError(null);
+  //   setGenerationSource('api');
 
-    try {
-      // Group contacts by their list ID for batch generation
-      const contactsByList = contactIds.reduce(
-        (acc, contactId) => {
-          const contact = allContacts.find((c) => c.id === contactId);
-          if (contact) {
-            if (!acc[contact.listId]) {
-              acc[contact.listId] = [];
-            }
-            acc[contact.listId].push(contactId);
-          }
-          return acc;
-        },
-        {} as Record<string, string[]>,
-      );
+  //   try {
+  //     // Group contacts by their list ID for batch generation
+  //     const contactsByList = contactIds.reduce(
+  //       (acc, contactId) => {
+  //         const contact = allContacts.find((c) => c.id === contactId);
+  //         if (contact) {
+  //           if (!acc[contact.listId]) {
+  //             acc[contact.listId] = [];
+  //           }
+  //           acc[contact.listId].push(contactId);
+  //         }
+  //         return acc;
+  //       },
+  //       {} as Record<string, string[]>,
+  //     );
 
-      // Enrich (summarize), then generate emails for each list
-      for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
-        await enrichContactsInList(listId, contactIdsInList);
-        await generateEmails(listId, contactIdsInList, '', '');
-        await generateEmails(listId, contactIdsInList, '', '', '');
-      }
+  //     // Enrich (summarize), then generate emails for each list
+  //     for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
+  //       await enrichContactsInList(listId, contactIdsInList);
+  //       await generateEmails(listId, contactIdsInList, '', '');
+  //       await generateEmails(listId, contactIdsInList, '', '', '');
+  //     }
 
-      toast.success(`${contactIds.length} emails generated using API service`);
-    } catch (error) {
-      console.error('Failed to generate emails:', error);
-      setError(error instanceof Error ? error.message : 'Failed to generate emails');
-      toast.error('Failed to generate emails');
-      throw new Error('Failed to generate emails');
-    } finally {
-      setIsGeneratingEmails(false);
-      setGenerationSource(null);
-    }
-  };
+  //     toast.success(`${contactIds.length} emails generated using API service`);
+  //   } catch (error) {
+  //     console.error('Failed to generate emails:', error);
+  //     setError(error instanceof Error ? error.message : 'Failed to generate emails');
+  //     toast.error('Failed to generate emails');
+  //     throw new Error('Failed to generate emails');
+  //   } finally {
+  //     setIsGeneratingEmails(false);
+  //     setGenerationSource(null);
+  //   }
+  // };
 
-  // @TODO repeated in ContactsView.tsx
-  const handleEnrichContacts = async (contactIds: string[]) => {
-    if (contactIds.length === 0) return;
+  // // @TODO repeated in ContactsView.tsx
+  // const handleEnrichContacts = async (contactIds: string[]) => {
+  //   if (contactIds.length === 0) return;
 
-    setIsEnrichingContacts(true);
-    setError(null);
+  //   setIsEnrichingContacts(true);
+  //   setError(null);
 
-    try {
-      // Group contacts by their list ID for batch enrichment
-      const contactsByList = contactIds.reduce(
-        (acc, contactId) => {
-          const contact = allContacts.find((c) => c.id === contactId);
-          if (contact) {
-            if (!acc[contact.listId]) {
-              acc[contact.listId] = [];
-            }
-            acc[contact.listId].push(contactId);
-          }
-          return acc;
-        },
-        {} as Record<string, string[]>,
-      );
+  //   try {
+  //     // Group contacts by their list ID for batch enrichment
+  //     const contactsByList = contactIds.reduce(
+  //       (acc, contactId) => {
+  //         const contact = allContacts.find((c) => c.id === contactId);
+  //         if (contact) {
+  //           if (!acc[contact.listId]) {
+  //             acc[contact.listId] = [];
+  //           }
+  //           acc[contact.listId].push(contactId);
+  //         }
+  //         return acc;
+  //       },
+  //       {} as Record<string, string[]>,
+  //     );
 
-      // Enrich contacts for each list
-      for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
-        await enrichContactsInList(listId, contactIdsInList);
-      }
+  //     // Enrich contacts for each list
+  //     for (const [listId, contactIdsInList] of Object.entries(contactsByList)) {
+  //       await enrichContactsInList(listId, contactIdsInList);
+  //     }
 
-      toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
-    } catch (error) {
-      console.error('Failed to enrich contacts:', error);
-      setError(error instanceof Error ? error.message : 'Failed to enrich contacts');
-      toast.error('Failed to enrich contacts');
-    } finally {
-      setIsEnrichingContacts(false);
-    }
-  };
+  //     toast.success(`${contactIds.length} contacts enriched with research and enhanced notes`);
+  //   } catch (error) {
+  //     console.error('Failed to enrich contacts:', error);
+  //     setError(error instanceof Error ? error.message : 'Failed to enrich contacts');
+  //     toast.error('Failed to enrich contacts');
+  //   } finally {
+  //     setIsEnrichingContacts(false);
+  //   }
+  // };
 
   return (
     <AppLayout>
@@ -139,7 +139,7 @@ const AllContactsView: React.FC = () => {
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-2xl font-semibold">All Contacts</h1>
-            <p className="text-gray-600 mt-1">View and manage contacts from all your lists</p>
+            <p className="text-gray-600 mt-1">View contacts from all your lists</p>
           </div>
           <Link to="/lists">
             <Button variant="outline" leftIcon={<List size={16} />}>
@@ -253,8 +253,8 @@ const AllContactsView: React.FC = () => {
         ) : (
           <ContactsDataGrid
             contacts={allContacts}
-            onGenerateEmails={handleGenerateEmails}
-            onEnrichContacts={handleEnrichContacts}
+            onGenerateEmails={null}
+            onEnrichContacts={null}
             isGeneratingEmails={isGeneratingEmails}
             isEnrichingContacts={isEnrichingContacts}
             deleteContacts={deleteContacts}
