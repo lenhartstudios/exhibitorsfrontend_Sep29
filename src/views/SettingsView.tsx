@@ -16,17 +16,17 @@ const SettingsView: React.FC = () => {
   const [isScrapingUrl, setIsScrapingUrl] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  const { 
+  const {
     generationProfiles,
     addGenerationProfile,
     updateGenerationProfile,
     deleteGenerationProfile,
-    scrapeCompanyFromUrl
+    scrapeCompanyFromUrl,
   } = useContactStore();
-  const selectedProfile = generationProfiles.find(p => p.id === selectedProfileId);
-  
+  const selectedProfile = generationProfiles.find((p) => p.id === selectedProfileId);
+
   const handleSelectProfile = (profileId: string) => {
-    const profile = generationProfiles.find(p => p.id === profileId);
+    const profile = generationProfiles.find((p) => p.id === profileId);
     if (profile) {
       setSelectedProfileId(profileId);
       setProfileName(profile.name);
@@ -37,7 +37,7 @@ const SettingsView: React.FC = () => {
       setIsEditing(true);
     }
   };
-  
+
   const handleNewProfile = () => {
     setSelectedProfileId('');
     setProfileName('');
@@ -47,13 +47,13 @@ const SettingsView: React.FC = () => {
     setUserCompanyProfile('');
     setIsEditing(true);
   };
-  
+
   const handleSave = () => {
     if (!profileName.trim() || !userName.trim() || !userJobTitle.trim() || !userCompanyProfile.trim()) {
       toast.error('Please fill in all fields');
       return;
     }
-    
+
     if (selectedProfileId) {
       updateGenerationProfile(selectedProfileId, profileName, userName, userJobTitle, userCompanyProfile);
       toast.success('Generation profile updated successfully');
@@ -61,7 +61,7 @@ const SettingsView: React.FC = () => {
       addGenerationProfile(profileName, userName, userJobTitle, userCompanyProfile);
       toast.success('Generation profile added successfully');
     }
-    
+
     setIsEditing(false);
     setSelectedProfileId('');
     setProfileName('');
@@ -70,7 +70,7 @@ const SettingsView: React.FC = () => {
     setCompanyUrl('');
     setUserCompanyProfile('');
   };
-  
+
   const handleCancel = () => {
     setIsEditing(false);
     setSelectedProfileId('');
@@ -80,13 +80,13 @@ const SettingsView: React.FC = () => {
     setCompanyUrl('');
     setUserCompanyProfile('');
   };
-  
+
   const handleDelete = (profileId: string) => {
     if (generationProfiles.length <= 1) {
       toast.error('Cannot delete the last generation profile');
       return;
     }
-    
+
     if (window.confirm('Are you sure you want to delete this generation profile?')) {
       deleteGenerationProfile(profileId);
       toast.success('Generation profile deleted successfully');
@@ -95,13 +95,13 @@ const SettingsView: React.FC = () => {
       }
     }
   };
-  
+
   const handleScrapeUrl = async () => {
     if (!companyUrl.trim()) {
       toast.error('Please enter a company website URL');
       return;
     }
-    
+
     setIsScrapingUrl(true);
     try {
       const description = await scrapeCompanyFromUrl(companyUrl);
@@ -113,13 +113,12 @@ const SettingsView: React.FC = () => {
       setIsScrapingUrl(false);
     }
   };
-  
-  
+
   return (
     <AppLayout>
       <div className="mb-6">
         <h1 className="text-2xl font-semibold mb-6">Settings</h1>
-        
+
         <div className="bg-white rounded-lg border shadow-sm">
           <div className="p-6 border-b">
             <h2 className="text-lg font-medium mb-2">Generation Profiles</h2>
@@ -127,16 +126,16 @@ const SettingsView: React.FC = () => {
               Create and manage profiles with your information for email generation
             </div>
           </div>
-          
+
           <div className="flex">
             {/* Profile List */}
             <div className="w-1/3 border-r bg-gray-50">
-              <div className="p-4 border-b">
+              <div className="p-2 border-b">
                 <Button
                   onClick={handleNewProfile}
                   leftIcon={<Plus size={16} />}
-                  className="w-full"
-                  size="sm"
+                  className="w-full md:py-4 py-6"
+                  size="md"
                 >
                   New Profile
                 </Button>
@@ -181,7 +180,7 @@ const SettingsView: React.FC = () => {
                 ))}
               </div>
             </div>
-            
+
             {/* Profile Editor */}
             <div className="flex-1 p-6">
               {isEditing ? (
@@ -199,7 +198,7 @@ const SettingsView: React.FC = () => {
                       className="input w-full"
                     />
                   </div>
-                  
+
                   <div>
                     <label htmlFor="userName" className="block text-sm font-medium text-gray-700 mb-1">
                       Name
@@ -213,7 +212,7 @@ const SettingsView: React.FC = () => {
                       className="input w-full"
                     />
                   </div>
-                  
+
                   <div>
                     <label htmlFor="userJobTitle" className="block text-sm font-medium text-gray-700 mb-1">
                       Job Title
@@ -227,7 +226,7 @@ const SettingsView: React.FC = () => {
                       className="input w-full"
                     />
                   </div>
-                  
+
                   <div>
                     <label htmlFor="companyUrl" className="block text-sm font-medium text-gray-700 mb-1">
                       Company Website (Optional)
@@ -255,7 +254,7 @@ const SettingsView: React.FC = () => {
                       Enter your company website to automatically generate a description
                     </p>
                   </div>
-                  
+
                   <div>
                     <label htmlFor="userCompanyProfile" className="block text-sm font-medium text-gray-700 mb-1">
                       Company Description
@@ -272,23 +271,19 @@ const SettingsView: React.FC = () => {
                       Include company mission, values, products/services, and target market
                     </p>
                   </div>
-                  
+
                   <div className="flex justify-end space-x-3">
                     <Button variant="outline" onClick={handleCancel}>
                       Cancel
                     </Button>
-                    <Button onClick={handleSave}>
-                      Save Profile
-                    </Button>
+                    <Button onClick={handleSave}>Save Profile</Button>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-center h-full text-gray-500">
                   <div className="text-center">
                     <p className="mb-4">Select a profile to edit or create a new one</p>
-                    <Button onClick={handleNewProfile}>
-                      Create New Profile
-                    </Button>
+                    <Button onClick={handleNewProfile}>Create New Profile</Button>
                   </div>
                 </div>
               )}

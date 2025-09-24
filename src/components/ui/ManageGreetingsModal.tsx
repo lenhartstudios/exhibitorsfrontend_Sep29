@@ -14,15 +14,15 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
   const [greetingName, setGreetingName] = useState('');
   const [greetingContent, setGreetingContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  
+
   const { greetings, addGreeting, updateGreeting, deleteGreeting } = useContactStore();
-  
+
   if (!isOpen) return null;
-  
-  const selectedGreeting = greetings.find(g => g.id === selectedGreetingId);
-  
+
+  const selectedGreeting = greetings.find((g) => g.id === selectedGreetingId);
+
   const handleSelectGreeting = (greetingId: string) => {
-    const greeting = greetings.find(g => g.id === greetingId);
+    const greeting = greetings.find((g) => g.id === greetingId);
     if (greeting) {
       setSelectedGreetingId(greetingId);
       setGreetingName(greeting.name);
@@ -30,20 +30,20 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
       setIsEditing(true);
     }
   };
-  
+
   const handleNewGreeting = () => {
     setSelectedGreetingId('');
     setGreetingName('');
     setGreetingContent('');
     setIsEditing(true);
   };
-  
+
   const handleSave = () => {
     if (!greetingName.trim() || !greetingContent.trim()) {
       toast.error('Please fill in both greeting name and content');
       return;
     }
-    
+
     if (selectedGreetingId) {
       updateGreeting(selectedGreetingId, greetingName, greetingContent);
       toast.success('Greeting updated successfully');
@@ -51,20 +51,20 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
       addGreeting(greetingName, greetingContent);
       toast.success('Greeting added successfully');
     }
-    
+
     setIsEditing(false);
     setSelectedGreetingId('');
     setGreetingName('');
     setGreetingContent('');
   };
-  
+
   const handleCancel = () => {
     setIsEditing(false);
     setSelectedGreetingId('');
     setGreetingName('');
     setGreetingContent('');
   };
-  
+
   const handleDelete = (greetingId: string) => {
     if (window.confirm('Are you sure you want to delete this greeting?')) {
       deleteGreeting(greetingId);
@@ -74,7 +74,7 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
       }
     }
   };
-  
+
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 fade-in">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col relative slide-in">
@@ -84,16 +84,12 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
             <X size={20} />
           </button>
         </div>
-        
+
         <div className="flex-1 overflow-hidden flex">
           {/* Greeting List */}
           <div className="w-1/3 border-r bg-gray-50">
             <div className="p-4 border-b">
-              <Button
-                onClick={handleNewGreeting}
-                className="w-full"
-                size="sm"
-              >
+              <Button onClick={handleNewGreeting} className="w-full" size="sm">
                 New Greeting
               </Button>
             </div>
@@ -135,7 +131,7 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
               ))}
             </div>
           </div>
-          
+
           {/* Greeting Editor */}
           <div className="flex-1 p-4">
             {isEditing ? (
@@ -153,7 +149,7 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
                     className="input w-full"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="greetingContent" className="block text-sm font-medium text-gray-700 mb-1">
                     Greeting Content
@@ -170,23 +166,19 @@ const ManageGreetingsModal: React.FC<ManageGreetingsModalProps> = ({ isOpen, onC
                     You can use [Name] as a placeholder for the contact's name
                   </p>
                 </div>
-                
+
                 <div className="flex justify-end space-x-3">
                   <Button variant="outline" onClick={handleCancel}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSave}>
-                    Save Greeting
-                  </Button>
+                  <Button onClick={handleSave}>Save Greeting</Button>
                 </div>
               </div>
             ) : (
               <div className="flex items-center justify-center h-full text-gray-500">
                 <div className="text-center">
                   <p className="mb-4">Select a greeting to edit or create a new one</p>
-                  <Button onClick={handleNewGreeting}>
-                    Create New Greeting
-                  </Button>
+                  <Button onClick={handleNewGreeting}>Create New Greeting</Button>
                 </div>
               </div>
             )}

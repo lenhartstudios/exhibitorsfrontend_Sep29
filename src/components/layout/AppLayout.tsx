@@ -80,7 +80,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               <div className="flex justify-between items-center">
                 <h1 className="text-xl font-semibold text-gray-800 md:hidden">Exhibitors AI</h1>
                 <div className="flex items-center gap-4">
-                  <span className="bg-primary text-white text-xs font-medium px-2 py-1 rounded">BETA v0.08.12.05</span>
+                  <span className="bg-primary text-white text-xs font-medium px-2 py-1 rounded">BETA v0.09.24.01</span>
                   <UserButton />
                 </div>
               </div>

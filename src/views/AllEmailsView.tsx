@@ -118,7 +118,9 @@ const AllEmailsView: React.FC = () => {
               <h2 className="font-medium">Generated Emails</h2>
             </div>
             <p className="text-3xl font-semibold">{totalEmails}</p>
-            <p className="text-sm text-gray-500 mt-1">from {totalContacts} contacts</p>
+            <p className="text-sm text-gray-500 mt-1">
+              from {totalContacts} {totalContacts === 1 ? 'contact' : 'contacts'}
+            </p>
           </div>
 
           <div className="bg-white p-6 rounded-lg border shadow-sm">
@@ -156,8 +158,8 @@ const AllEmailsView: React.FC = () => {
           <div className="bg-white rounded-lg border shadow-sm p-8 text-center">
             <Mail size={40} className="mx-auto mb-3 text-gray-400" />
             <h3 className="text-lg font-medium mb-2">No emails generated yet</h3>
-            <p className="text-gray-500 mb-4">Generate emails from your contacts to see them here</p>
-            <Link to="/contacts">
+            <p className="text-gray-500 mb-4">Select a list and generate emails to see them here</p>
+            <Link to="/lists">
               <Button leftIcon={<Plus size={16} />}>Generate Emails</Button>
             </Link>
           </div>

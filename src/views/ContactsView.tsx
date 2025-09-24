@@ -9,6 +9,8 @@ import EmailPreviewModal from '../components/emails/EmailPreviewModal';
 import GreetingDropdown from '../components/ui/GreetingDropdown';
 import CallToActionDropdown from '../components/ui/CallToActionDropdown';
 import GenerationProfileDropdown from '../components/ui/GenerationProfileDropdown';
+import ToneDropdown from '../components/ui/ToneDropdown';
+import ExclusionListDropdown from '../components/ui/ExclusionListDropdown';
 import toast from 'react-hot-toast';
 import { Contact, GeneratedEmail } from '../types';
 import { useAuth } from '@clerk/clerk-react';
@@ -257,6 +259,9 @@ const ContactsView: React.FC = () => {
           <h2 className="text-2xl mx-2">/</h2>
           <h1 className="text-2xl font-semibold">Contacts for {list.name}</h1>
         </div>
+        <div>
+          <p className="text-gray-600 mt-1">Select contacts, then customize settings before generating emails</p>
+        </div>
 
         <p className="text-gray-600 mb-6">{list.description}</p>
 
@@ -322,8 +327,11 @@ const ContactsView: React.FC = () => {
                 />
               </div>
 
+              {/* <div className="space-y-4"> */}
+              {/* <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6"> */}
               <div className="w-full md:w-1/4">
                 <div className="space-y-4">
+                  {/* Generation Profile Dropdown */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Generation Profile</label>
                     <GenerationProfileDropdown
@@ -347,31 +355,13 @@ const ContactsView: React.FC = () => {
                   {/* Tone Dropdown */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Tone</label>
-                    <select
-                      value={selectedTone}
-                      onChange={(e) => setSelectedTone(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white"
-                    >
-                      <option value="professional">Professional (Default)</option>
-                      <option value="casual">Casual</option>
-                      <option value="formal">Formal</option>
-                      <option value="friendly">Friendly</option>
-                    </select>
+                    <ToneDropdown value={selectedTone} onChange={setSelectedTone} />
                   </div>
 
                   {/* Exclusion List Dropdown */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Exclusion List</label>
-                    <select
-                      value={selectedExclusionList}
-                      onChange={(e) => setSelectedExclusionList(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-white"
-                    >
-                      <option value="">Choose an Exclusion List ...</option>
-                      <option value="competitors">Competitors</option>
-                      <option value="existing-customers">Existing Customers</option>
-                      <option value="do-not-contact">Do Not Contact</option>
-                    </select>
+                    <ExclusionListDropdown value={selectedExclusionList} onChange={setSelectedExclusionList} />
                   </div>
                 </div>
                 {/* <ImportContacts 

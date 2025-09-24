@@ -6,16 +6,16 @@ import { Contact } from '../../types';
 
 interface ContactsDataGridProps {
   contacts: (Contact & { listId?: string; listName?: string })[];
-  onGenerateEmails: (contactIds: string[]) => void;
-  onEnrichContacts: (contactIds: string[]) => void;
+  onGenerateEmails: ((contactIds: string[]) => void) | null;
+  onEnrichContacts: ((contactIds: string[]) => void) | null;
   deleteContacts: (listId: string, contactIds: string[]) => void;
   isGeneratingEmails?: boolean;
   isEnrichingContacts?: boolean;
   listId: string;
 }
 
-const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({ 
-  contacts, 
+const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
+  contacts,
   onGenerateEmails,
   onEnrichContacts,
   deleteContacts,
@@ -30,23 +30,23 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
 
   // @TODO remove this after testing
   const [isEnrichmentField, setIsEnrichmentField] = useState(false);
-  
+
   const toggleSelectAll = () => {
     if (selectedContactIds.length === contacts.length) {
       setSelectedContactIds([]);
     } else {
-      setSelectedContactIds(contacts.map(contact => contact.id));
+      setSelectedContactIds(contacts.map((contact) => contact.id));
     }
   };
-  
+
   const toggleSelectContact = (contactId: string) => {
     if (selectedContactIds.includes(contactId)) {
-      setSelectedContactIds(selectedContactIds.filter(id => id !== contactId));
+      setSelectedContactIds(selectedContactIds.filter((id) => id !== contactId));
     } else {
       setSelectedContactIds([...selectedContactIds, contactId]);
     }
   };
-  
+
   const handleSort = (field: keyof Contact) => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
@@ -55,7 +55,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
       setSortDirection('asc');
     }
   };
-  
+
   const toggleMergedContactExpansion = (contactId: string) => {
     const newExpanded = new Set(expandedMergedContacts);
     if (newExpanded.has(contactId)) {
@@ -65,11 +65,11 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
     }
     setExpandedMergedContacts(newExpanded);
   };
-  
+
   const sortedContacts = [...contacts].sort((a, b) => {
     const aValue = a[sortField]?.toString() || '';
     const bValue = b[sortField]?.toString() || '';
-    
+
     if (sortDirection === 'asc') {
       return aValue.localeCompare(bValue);
     } else {
@@ -79,63 +79,59 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
 
   // // Define core fields in the order we want them displayed
   // const coreFields = ['name', 'email', 'company', 'role', 'profile', 'notes', 'research', 'enrichedNote'];
-  
+
   // Get all unique field names from contacts, excluding duplicates and internal fields
-  const allFields = Array.from(new Set(
-    contacts.flatMap(contact => Object.keys(contact))
-  ))
-  
+  const allFields = Array.from(new Set(contacts.flatMap((contact) => Object.keys(contact))));
+
   // Combine core fields with any additional unique fields, maintaining order
-  const displayFields = allFields.filter(field => field !== 'id');
-  
+  const displayFields = allFields.filter((field) => field !== 'id');
+
   // Show list info if we have contacts from multiple lists
-  const showListInfo = contacts.some(contact => contact.listName);
-  
+  const showListInfo = contacts.some((contact) => contact.listName);
+
   // Check if a contact is merged
   const isMergedContact = (contact: Contact) => {
     return contact.originalRecords && Array.isArray(contact.originalRecords) && contact.originalRecords.length > 1;
   };
-  
+
   // Helper function to safely render field values
   const renderFieldValue = (value: any): string => {
     if (value === null || value === undefined || value === '') {
       return '';
     }
 
-    if (typeof value === 'object' && "summary" in value) {
+    if (typeof value === 'object' && 'summary' in value) {
       return value.summary;
     }
-    
+
     if (Array.isArray(value)) {
       return value.join(', ');
     }
-    
+
     if (typeof value === 'object') {
       return JSON.stringify(value);
     }
-    
+
     return String(value);
   };
-  
+
   return (
     <div className="bg-white rounded-lg border shadow-sm">
       <div className="flex items-center justify-between p-4 border-b">
         <div className="flex items-center">
           <label className="inline-flex items-center">
-            <input 
-              type="checkbox" 
+            <input
+              type="checkbox"
               className="rounded border-gray-300 text-primary focus:ring-primary"
               checked={selectedContactIds.length === contacts.length && contacts.length > 0}
               onChange={toggleSelectAll}
             />
-            <span className="ml-2 text-sm font-medium">
-              {selectedContactIds.length} selected
-            </span>
+            <span className="ml-2 text-sm font-medium">{selectedContactIds.length} selected</span>
           </label>
         </div>
-        
+
         <div className="flex items-center space-x-3">
-          {(
+          {
             <>
               <Button
                 variant="danger"
@@ -165,26 +161,30 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
               >
                 {isEnrichingContacts ? 'Enriching...' : 'Enrich Contacts'}
               </Button> */}
-              
-              <Button
-                variant="primary"
-                leftIcon={isGeneratingEmails ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                ) : (
-                  <div className="flex items-center">
-                    <Mail size={14} className="mr-1" />
-                  </div>
-                )}
-                onClick={() => onGenerateEmails(selectedContactIds)}
-                disabled={selectedContactIds.length === 0 || isGeneratingEmails || isEnrichingContacts}
-              >
-                {isGeneratingEmails ? 'Generating...' : 'Generate Emails (API)'}
-              </Button>
+
+              {onGenerateEmails !== null && (
+                <Button
+                  variant="primary"
+                  leftIcon={
+                    isGeneratingEmails ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                    ) : (
+                      <div className="flex items-center">
+                        <Mail size={14} className="mr-1" />
+                      </div>
+                    )
+                  }
+                  onClick={() => onGenerateEmails(selectedContactIds)}
+                  disabled={selectedContactIds.length === 0 || isGeneratingEmails || isEnrichingContacts}
+                >
+                  {isGeneratingEmails ? 'Generating...' : 'Generate Emails (API)'}
+                </Button>
+              )}
             </>
-          )}
+          }
         </div>
       </div>
-      
+
       <div className="overflow-x-auto max-h-[70vh]">
         <table className="w-full border-collapse min-w-max">
           <thead className="sticky top-0 bg-white z-10">
@@ -201,7 +201,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                 </th>
               )}
               {displayFields.map((field) => (
-                <th 
+                <th
                   key={field + Math.random().toString(36)}
                   className={`px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b bg-gray-50 whitespace-nowrap cursor-pointer hover:bg-gray-100 ${
                     field === 'research' || field === 'enrichedNote' ? 'bg-blue-50' : ''
@@ -209,9 +209,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                   onClick={() => handleSort(field as keyof Contact)}
                 >
                   {field}
-                  {sortField === field && (
-                    <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
+                  {sortField === field && <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>}
                 </th>
               ))}
               {/* <th className="w-10 px-4 py-3 border-b bg-gray-50">
@@ -229,12 +227,10 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
             ) : (
               sortedContacts.map((contact) => (
                 <React.Fragment key={contact.id}>
-                  <tr 
-                    className={`hover:bg-gray-50 ${selectedContactIds.includes(contact.id) ? 'bg-primary/5' : ''}`}
-                  >
+                  <tr className={`hover:bg-gray-50 ${selectedContactIds.includes(contact.id) ? 'bg-primary/5' : ''}`}>
                     <td className="w-10 px-4 py-3 text-center">
-                      <input 
-                        type="checkbox" 
+                      <input
+                        type="checkbox"
                         className="rounded border-gray-300 text-primary focus:ring-primary"
                         checked={selectedContactIds.includes(contact.id)}
                         onChange={() => toggleSelectContact(contact.id)}
@@ -259,7 +255,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                       <td className="px-4 py-3 text-sm whitespace-nowrap">
                         {contact.listName && contact.listId ? (
                           <div className="flex items-center">
-                            <Link 
+                            <Link
                               to={`/contacts/${contact.listId}`}
                               className="text-primary hover:text-primary/80 flex items-center"
                             >
@@ -280,17 +276,13 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                     {displayFields.map((field) => {
                       const value = renderFieldValue(contact[field]);
                       return (
-                        <td 
-                          key={field} 
-                          className={`px-4 py-3 text-sm whitespace-nowrap ${
-                            isEnrichmentField ? 'bg-blue-50/50' : ''
-                          }`}
+                        <td
+                          key={field}
+                          className={`px-4 py-3 text-sm whitespace-nowrap ${isEnrichmentField ? 'bg-blue-50/50' : ''}`}
                           title={value !== '' && value.length > 100 ? contact[field] : undefined}
                         >
                           {value === '' ? (
-                            <span className="text-gray-400 italic">
-                              {isEnrichmentField ? 'Not enriched' : ''}
-                            </span>
+                            <span className="text-gray-400 italic">{isEnrichmentField ? 'Not enriched' : ''}</span>
                           ) : (
                             value
                           )}
@@ -298,7 +290,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                       );
                     })}
                   </tr>
-                  
+
                   {/* Expanded merged contact details */}
                   {isMergedContact(contact) && expandedMergedContacts.has(contact.id) && (
                     <tr className="bg-blue-50">
@@ -308,7 +300,7 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                             <Users size={16} className="mr-2" />
                             Original Records ({contact.originalRecords?.length || 0})
                           </div>
-                          
+
                           {contact.originalRecords?.map((originalRecord, index) => (
                             <div key={`${originalRecord.id}-${index}`} className="bg-white rounded-lg border p-4 ml-6">
                               <div className="flex items-center justify-between mb-3">
@@ -317,27 +309,21 @@ const ContactsDataGrid: React.FC<ContactsDataGridProps> = ({
                                     Record {index + 1}
                                   </span>
                                   {originalRecord.listName && (
-                                    <span className="ml-2 text-sm text-gray-600">
-                                      from {originalRecord.listName}
-                                    </span>
+                                    <span className="ml-2 text-sm text-gray-600">from {originalRecord.listName}</span>
                                   )}
                                 </div>
                               </div>
-                              
+
                               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
                                 {displayFields.map((field) => {
                                   // @TODO fix this
                                   const value = renderFieldValue(originalRecord[field], field);
                                   if (!value || value === '') return null;
-                                  
+
                                   return (
                                     <div key={field}>
-                                      <div className="text-gray-500 text-xs uppercase tracking-wider mb-1">
-                                        {field}
-                                      </div>
-                                      <div className="text-gray-900">
-                                        {value}
-                                      </div>
+                                      <div className="text-gray-500 text-xs uppercase tracking-wider mb-1">{field}</div>
+                                      <div className="text-gray-900">{value}</div>
                                     </div>
                                   );
                                 })}

@@ -14,15 +14,15 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
   const [ctaName, setCtaName] = useState('');
   const [ctaContent, setCtaContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  
+
   const { callToActions, addCallToAction, updateCallToAction, deleteCallToAction } = useContactStore();
-  
+
   if (!isOpen) return null;
-  
-  const selectedCta = callToActions.find(cta => cta.id === selectedCtaId);
-  
+
+  const selectedCta = callToActions.find((cta) => cta.id === selectedCtaId);
+
   const handleSelectCta = (ctaId: string) => {
-    const cta = callToActions.find(cta => cta.id === ctaId);
+    const cta = callToActions.find((cta) => cta.id === ctaId);
     if (cta) {
       setSelectedCtaId(ctaId);
       setCtaName(cta.name);
@@ -30,20 +30,20 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
       setIsEditing(true);
     }
   };
-  
+
   const handleNewCta = () => {
     setSelectedCtaId('');
     setCtaName('');
     setCtaContent('');
     setIsEditing(true);
   };
-  
+
   const handleSave = () => {
     if (!ctaName.trim() || !ctaContent.trim()) {
       toast.error('Please fill in both call to action name and content');
       return;
     }
-    
+
     if (selectedCtaId) {
       updateCallToAction(selectedCtaId, ctaName, ctaContent);
       toast.success('Call to action updated successfully');
@@ -51,20 +51,20 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
       addCallToAction(ctaName, ctaContent);
       toast.success('Call to action added successfully');
     }
-    
+
     setIsEditing(false);
     setSelectedCtaId('');
     setCtaName('');
     setCtaContent('');
   };
-  
+
   const handleCancel = () => {
     setIsEditing(false);
     setSelectedCtaId('');
     setCtaName('');
     setCtaContent('');
   };
-  
+
   const handleDelete = (ctaId: string) => {
     if (window.confirm('Are you sure you want to delete this call to action?')) {
       deleteCallToAction(ctaId);
@@ -74,7 +74,7 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
       }
     }
   };
-  
+
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 fade-in">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col relative slide-in">
@@ -84,16 +84,12 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
             <X size={20} />
           </button>
         </div>
-        
+
         <div className="flex-1 overflow-hidden flex">
           {/* CTA List */}
           <div className="w-1/3 border-r bg-gray-50">
             <div className="p-4 border-b">
-              <Button
-                onClick={handleNewCta}
-                className="w-full"
-                size="sm"
-              >
+              <Button onClick={handleNewCta} className="w-full" size="sm">
                 New Call To Action
               </Button>
             </div>
@@ -135,7 +131,7 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
               ))}
             </div>
           </div>
-          
+
           {/* CTA Editor */}
           <div className="flex-1 p-4">
             {isEditing ? (
@@ -153,7 +149,7 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
                     className="input w-full"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="ctaContent" className="block text-sm font-medium text-gray-700 mb-1">
                     Call To Action Content
@@ -170,23 +166,19 @@ const ManageCallToActionsModal: React.FC<ManageCallToActionsModalProps> = ({ isO
                     You can use [Name] as a placeholder for the contact's name
                   </p>
                 </div>
-                
+
                 <div className="flex justify-end space-x-3">
                   <Button variant="outline" onClick={handleCancel}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSave}>
-                    Save Call To Action
-                  </Button>
+                  <Button onClick={handleSave}>Save Call To Action</Button>
                 </div>
               </div>
             ) : (
               <div className="flex items-center justify-center h-full text-gray-500">
                 <div className="text-center">
                   <p className="mb-4">Select a call to action to edit or create a new one</p>
-                  <Button onClick={handleNewCta}>
-                    Create New Call To Action
-                  </Button>
+                  <Button onClick={handleNewCta}>Create New Call To Action</Button>
                 </div>
               </div>
             )}
